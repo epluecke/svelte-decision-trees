@@ -1,0 +1,387 @@
+{
+  "index": [
+    "tennis-mixed",
+    "iris"
+  ],
+  "datasets": [
+    {
+      "id": "tennis-mixed",
+      "title": "Tennis Mixed",
+      "hierarchy": {
+        "id": 0,
+        "feature": "outlook",
+        "featureType": "categorical",
+        "threshold": [
+          "sunny",
+          "overcast",
+          "rain"
+        ],
+        "impurity": 0.4591836734693877,
+        "samples": 14,
+        "value": {
+          "true": 9,
+          "false": 5
+        },
+        "label": "true",
+        "children": [
+          {
+            "id": 1,
+            "feature": "humidity",
+            "featureType": "numerical",
+            "threshold": 77.5,
+            "impurity": 0.48,
+            "samples": 5,
+            "value": {
+              "true": 2,
+              "false": 3
+            },
+            "label": "false",
+            "children": [
+              {
+                "id": 2,
+                "impurity": 0,
+                "samples": 2,
+                "value": {
+                  "true": 2,
+                  "false": 0
+                },
+                "label": true,
+                "children": null
+              },
+              {
+                "id": 3,
+                "impurity": 0,
+                "samples": 3,
+                "value": {
+                  "true": 0,
+                  "false": 3
+                },
+                "label": false,
+                "children": null
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "impurity": 0,
+            "samples": 4,
+            "value": {
+              "true": 4,
+              "false": 0
+            },
+            "label": true,
+            "children": null
+          },
+          {
+            "id": 5,
+            "feature": "wind",
+            "featureType": "categorical",
+            "threshold": [
+              true,
+              false
+            ],
+            "impurity": 0.48,
+            "samples": 5,
+            "value": {
+              "true": 3,
+              "false": 2
+            },
+            "label": "true",
+            "children": [
+              {
+                "id": 6,
+                "impurity": 0,
+                "samples": 2,
+                "value": {
+                  "true": 0,
+                  "false": 2
+                },
+                "label": false,
+                "children": null
+              },
+              {
+                "id": 7,
+                "impurity": 0,
+                "samples": 3,
+                "value": {
+                  "true": 3,
+                  "false": 0
+                },
+                "label": true,
+                "children": null
+              }
+            ]
+          }
+        ]
+      },
+      "properties": {
+        "num_samples": 14,
+        "feature_names": [
+          "outlook",
+          "temperature",
+          "humidity",
+          "wind"
+        ],
+        "class_names": [
+          "true",
+          "false"
+        ]
+      }
+    },
+    {
+      "id": "iris",
+      "title": "Iris",
+      "hierarchy": {
+        "id": 0,
+        "feature": "petal-length",
+        "featureType": "numerical",
+        "threshold": 2.45,
+        "impurity": 0.6666666666666665,
+        "samples": 150,
+        "value": {
+          "setosa": 50,
+          "versicolor": 50,
+          "virginica": 50
+        },
+        "label": "setosa",
+        "children": [
+          {
+            "id": 1,
+            "impurity": 0,
+            "samples": 50,
+            "value": {
+              "setosa": 50,
+              "versicolor": 0,
+              "virginica": 0
+            },
+            "label": "setosa",
+            "children": null
+          },
+          {
+            "id": 2,
+            "feature": "petal-width",
+            "featureType": "numerical",
+            "threshold": 1.75,
+            "impurity": 0.5,
+            "samples": 100,
+            "value": {
+              "setosa": 0,
+              "versicolor": 50,
+              "virginica": 50
+            },
+            "label": "versicolor",
+            "children": [
+              {
+                "id": 3,
+                "feature": "petal-length",
+                "featureType": "numerical",
+                "threshold": 4.95,
+                "impurity": 0.1680384087791495,
+                "samples": 54,
+                "value": {
+                  "setosa": 0,
+                  "versicolor": 49,
+                  "virginica": 5
+                },
+                "label": "versicolor",
+                "children": [
+                  {
+                    "id": 4,
+                    "feature": "petal-width",
+                    "featureType": "numerical",
+                    "threshold": 1.65,
+                    "impurity": 0.040798611111111174,
+                    "samples": 48,
+                    "value": {
+                      "setosa": 0,
+                      "versicolor": 47,
+                      "virginica": 1
+                    },
+                    "label": "versicolor",
+                    "children": [
+                      {
+                        "id": 5,
+                        "impurity": 0,
+                        "samples": 47,
+                        "value": {
+                          "setosa": 0,
+                          "versicolor": 47,
+                          "virginica": 0
+                        },
+                        "label": "versicolor",
+                        "children": null
+                      },
+                      {
+                        "id": 6,
+                        "impurity": 0,
+                        "samples": 1,
+                        "value": {
+                          "setosa": 0,
+                          "versicolor": 0,
+                          "virginica": 1
+                        },
+                        "label": "virginica",
+                        "children": null
+                      }
+                    ]
+                  },
+                  {
+                    "id": 7,
+                    "feature": "petal-width",
+                    "featureType": "numerical",
+                    "threshold": 1.55,
+                    "impurity": 0.4444444444444444,
+                    "samples": 6,
+                    "value": {
+                      "setosa": 0,
+                      "versicolor": 2,
+                      "virginica": 4
+                    },
+                    "label": "virginica",
+                    "children": [
+                      {
+                        "id": 8,
+                        "impurity": 0,
+                        "samples": 3,
+                        "value": {
+                          "setosa": 0,
+                          "versicolor": 0,
+                          "virginica": 3
+                        },
+                        "label": "virginica",
+                        "children": null
+                      },
+                      {
+                        "id": 9,
+                        "feature": "sepal-length",
+                        "featureType": "numerical",
+                        "threshold": 6.95,
+                        "impurity": 0.4444444444444445,
+                        "samples": 3,
+                        "value": {
+                          "setosa": 0,
+                          "versicolor": 2,
+                          "virginica": 1
+                        },
+                        "label": "versicolor",
+                        "children": [
+                          {
+                            "id": 10,
+                            "impurity": 0,
+                            "samples": 2,
+                            "value": {
+                              "setosa": 0,
+                              "versicolor": 2,
+                              "virginica": 0
+                            },
+                            "label": "versicolor",
+                            "children": null
+                          },
+                          {
+                            "id": 11,
+                            "impurity": 0,
+                            "samples": 1,
+                            "value": {
+                              "setosa": 0,
+                              "versicolor": 0,
+                              "virginica": 1
+                            },
+                            "label": "virginica",
+                            "children": null
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": 12,
+                "feature": "petal-length",
+                "featureType": "numerical",
+                "threshold": 4.85,
+                "impurity": 0.04253308128544431,
+                "samples": 46,
+                "value": {
+                  "setosa": 0,
+                  "versicolor": 1,
+                  "virginica": 45
+                },
+                "label": "virginica",
+                "children": [
+                  {
+                    "id": 13,
+                    "feature": "sepal-length",
+                    "featureType": "numerical",
+                    "threshold": 5.95,
+                    "impurity": 0.4444444444444444,
+                    "samples": 3,
+                    "value": {
+                      "setosa": 0,
+                      "versicolor": 1,
+                      "virginica": 2
+                    },
+                    "label": "virginica",
+                    "children": [
+                      {
+                        "id": 14,
+                        "impurity": 0,
+                        "samples": 1,
+                        "value": {
+                          "setosa": 0,
+                          "versicolor": 1,
+                          "virginica": 0
+                        },
+                        "label": "versicolor",
+                        "children": null
+                      },
+                      {
+                        "id": 15,
+                        "impurity": 0,
+                        "samples": 2,
+                        "value": {
+                          "setosa": 0,
+                          "versicolor": 0,
+                          "virginica": 2
+                        },
+                        "label": "virginica",
+                        "children": null
+                      }
+                    ]
+                  },
+                  {
+                    "id": 16,
+                    "impurity": 0,
+                    "samples": 43,
+                    "value": {
+                      "setosa": 0,
+                      "versicolor": 0,
+                      "virginica": 43
+                    },
+                    "label": "virginica",
+                    "children": null
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+      ,
+      "properties": {
+        "num_samples": 150,
+        "feature_names": [
+          "sepal length",
+          "sepal width",
+          "petal length",
+          "petal width"
+        ],
+        "class_names": [
+          "setosa",
+          "versicolor",
+          "virginica"
+        ]
+      }
+    }
+  ]
+}
