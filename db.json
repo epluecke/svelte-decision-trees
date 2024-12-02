@@ -1,13 +1,25 @@
 {
-  "index": [
-    "tennis-mixed",
-    "iris"
-  ],
-  "datasets": [
+  "datasets": 
+  [
     {
-      "id": "tennis-mixed",
+      "id": 0,
       "title": "Tennis Mixed",
-      "hierarchy": {
+      "properties": 
+      {
+        "num_samples": 14,
+        "feature_names": [
+          "outlook",
+          "temperature",
+          "humidity",
+          "wind"
+        ],
+        "class_names": [
+          "true",
+          "false"
+        ]
+      },
+      "hierarchy": 
+      {
         "id": 0,
         "feature": "outlook",
         "featureType": "categorical",
@@ -113,25 +125,28 @@
             ]
           }
         ]
-      },
-      "properties": {
-        "num_samples": 14,
-        "feature_names": [
-          "outlook",
-          "temperature",
-          "humidity",
-          "wind"
-        ],
-        "class_names": [
-          "true",
-          "false"
-        ]
       }
     },
     {
-      "id": "iris",
+      "id": 1,
       "title": "Iris",
-      "hierarchy": {
+      "properties": 
+      {
+        "num_samples": 150,
+        "feature_names": [
+          "sepal length",
+          "sepal width",
+          "petal length",
+          "petal width"
+        ],
+        "class_names": [
+          "setosa",
+          "versicolor",
+          "virginica"
+        ]
+      },
+      "hierarchy": 
+      {
         "id": 0,
         "feature": "petal-length",
         "featureType": "numerical",
@@ -365,21 +380,6 @@
               }
             ]
           }
-        ]
-      }
-      ,
-      "properties": {
-        "num_samples": 150,
-        "feature_names": [
-          "sepal length",
-          "sepal width",
-          "petal length",
-          "petal width"
-        ],
-        "class_names": [
-          "setosa",
-          "versicolor",
-          "virginica"
         ]
       }
     }
