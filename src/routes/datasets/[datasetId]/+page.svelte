@@ -100,7 +100,7 @@
         rectHeight = 20, 
         leafRectHeight = rectHeight;
   const maxLinkWidthFactor = 
-        rectWidth / dataset.properties.num_samples;
+        rectWidth / dataset.properties.train_samples;
   
   let linkWidthFactor = $state(maxLinkWidthFactor);
 

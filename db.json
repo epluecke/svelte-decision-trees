@@ -6,12 +6,27 @@
       "title": "Tennis Mixed",
       "properties": 
       {
-        "num_samples": 14,
-        "feature_names": [
-          "outlook",
-          "temperature",
-          "humidity",
-          "wind"
+        "total_samples": 14,
+        "train_samples": 14,
+        "prune_samples": 0,
+        "test_samples": 0,
+        "features": [
+          {
+            "name": "outlook", 
+            "type": "categorical"
+          },
+          {
+            "name": "temperature", 
+            "type": "numerical"
+          },
+          {
+            "name": "humidity", 
+            "type": "numerical"
+          },
+          {
+            "name": "wind", 
+            "type": "categorical"
+          }
         ],
         "class_names": [
           "true",
@@ -132,12 +147,27 @@
       "title": "Iris",
       "properties": 
       {
-        "num_samples": 150,
-        "feature_names": [
-          "sepal length",
-          "sepal width",
-          "petal length",
-          "petal width"
+        "total_samples": 150,
+        "train_samples": 150,
+        "prune_samples": 0,
+        "test_samples": 0,
+        "features": [
+          {
+            "name": "sepal length", 
+            "type": "numerical"
+          },
+          {
+            "name": "sepal width", 
+            "type": "numerical"
+          },
+          {
+            "name": "petal length",
+            "type": "numerical"
+          },
+          {
+            "name": "petal width", 
+            "type": "numerical"
+          }
         ],
         "class_names": [
           "setosa",
@@ -379,6 +409,3587 @@
                 ]
               }
             ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "title": "Image Segmentation",
+      "properties":
+      {
+        "total_samples": 2310,
+        "train_samples": 924,
+        "prune_samples": 693,
+        "test_samples": 693,
+        "features": [
+          {
+            "name": "region-centroid-col",
+            "type": "numerical"
+          },
+          {
+            "name": "region-centroid-row",
+            "type": "numerical"
+          },
+          {
+            "name": "region-pixel-count",
+            "type": "numerical"
+          },
+          {
+            "name": "short-line-density-5",
+            "type": "numerical"
+          },
+          {
+            "name": "short-line-density-2",
+            "type": "numerical"
+          },
+          {
+            "name": "vedge-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "vedge-sd",
+            "type": "numerical"
+          },
+          {
+            "name": "hedge-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "hedge-sd",
+            "type": "numerical"
+          },
+          {
+            "name": "intensity-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "rawred-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "rawblue-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "rawgreen-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "exred-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "exblue-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "exgreen-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "value-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "saturation-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "hue-mean",
+            "type": "numerical"
+          }
+        ],
+        "class_names": [
+          "brickface",
+          "cement",
+          "foliage",
+          "grass",
+          "path",
+          "sky",
+          "window"
+        ]
+      },
+      "hierarchy":
+      {
+        "id": 0,
+        "feature": "rawred-mean",
+        "featureType": "numerical",
+        "threshold": 71.444445,
+        "impurity": 0.857142857142857,
+        "samples": 924,
+        "value": {
+          "brickface": 132,
+          "cement": 132,
+          "foliage": 132,
+          "grass": 132,
+          "path": 132,
+          "sky": 132,
+          "window": 132
+        },
+        "label": "brickface",
+        "children": [
+          {
+            "id": 1,
+            "feature": "exgreen-mean",
+            "featureType": "numerical",
+            "threshold": 1.0555555699999999,
+            "impurity": 0.8333333333333333,
+            "samples": 792,
+            "value": {
+              "brickface": 132,
+              "cement": 132,
+              "foliage": 132,
+              "grass": 132,
+              "path": 132,
+              "sky": 0,
+              "window": 132
+            },
+            "label": "brickface",
+            "children": [
+              {
+                "id": 2,
+                "feature": "region-centroid-row",
+                "featureType": "numerical",
+                "threshold": 158.5,
+                "impurity": 0.8011975064119532,
+                "samples": 662,
+                "value": {
+                  "brickface": 132,
+                  "cement": 132,
+                  "foliage": 132,
+                  "grass": 2,
+                  "path": 132,
+                  "sky": 0,
+                  "window": 132
+                },
+                "label": "brickface",
+                "children": [
+                  {
+                    "id": 3,
+                    "feature": "hue-mean",
+                    "featureType": "numerical",
+                    "threshold": -1.8548388,
+                    "impurity": 0.7499891569922942,
+                    "samples": 526,
+                    "value": {
+                      "brickface": 132,
+                      "cement": 130,
+                      "foliage": 132,
+                      "grass": 0,
+                      "path": 0,
+                      "sky": 0,
+                      "window": 132
+                    },
+                    "label": "brickface",
+                    "children": [
+                      {
+                        "id": 4,
+                        "feature": "rawred-mean",
+                        "featureType": "numerical",
+                        "threshold": 24.8333345,
+                        "impurity": 0.6730568586976918,
+                        "samples": 365,
+                        "value": {
+                          "brickface": 4,
+                          "cement": 119,
+                          "foliage": 128,
+                          "grass": 0,
+                          "path": 0,
+                          "sky": 0,
+                          "window": 114
+                        },
+                        "label": "foliage",
+                        "children": [
+                          {
+                            "id": 5,
+                            "feature": "hue-mean",
+                            "featureType": "numerical",
+                            "threshold": -2.22114325,
+                            "impurity": 0.5802281604563208,
+                            "samples": 254,
+                            "value": {
+                              "brickface": 4,
+                              "cement": 19,
+                              "foliage": 119,
+                              "grass": 0,
+                              "path": 0,
+                              "sky": 0,
+                              "window": 112
+                            },
+                            "label": "foliage",
+                            "children": [
+                              {
+                                "id": 6,
+                                "feature": "intensity-mean",
+                                "featureType": "numerical",
+                                "threshold": 26.074075,
+                                "impurity": 0.10609567901234568,
+                                "samples": 72,
+                                "value": {
+                                  "brickface": 0,
+                                  "cement": 1,
+                                  "foliage": 68,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 3
+                                },
+                                "label": "foliage",
+                                "children": [
+                                  {
+                                    "id": 7,
+                                    "impurity": 0,
+                                    "samples": 68,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 0,
+                                      "foliage": 68,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 0
+                                    },
+                                    "label": "foliage",
+                                    "children": null
+                                  },
+                                  {
+                                    "id": 8,
+                                    "feature": "region-centroid-col",
+                                    "featureType": "numerical",
+                                    "threshold": 195.5,
+                                    "impurity": 0.375,
+                                    "samples": 4,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 1,
+                                      "foliage": 0,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 3
+                                    },
+                                    "label": "window",
+                                    "children": [
+                                      {
+                                        "id": 9,
+                                        "impurity": 0,
+                                        "samples": 3,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 0,
+                                          "foliage": 0,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 3
+                                        },
+                                        "label": "window",
+                                        "children": null
+                                      },
+                                      {
+                                        "id": 10,
+                                        "impurity": 0,
+                                        "samples": 1,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 1,
+                                          "foliage": 0,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 0
+                                        },
+                                        "label": "cement",
+                                        "children": null
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": 11,
+                                "feature": "saturation-mean",
+                                "featureType": "numerical",
+                                "threshold": 0.77407408,
+                                "impurity": 0.5525298876947229,
+                                "samples": 182,
+                                "value": {
+                                  "brickface": 4,
+                                  "cement": 18,
+                                  "foliage": 51,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 109
+                                },
+                                "label": "window",
+                                "children": [
+                                  {
+                                    "id": 12,
+                                    "feature": "region-centroid-row",
+                                    "featureType": "numerical",
+                                    "threshold": 145.5,
+                                    "impurity": 0.4141274238227147,
+                                    "samples": 114,
+                                    "value": {
+                                      "brickface": 4,
+                                      "cement": 18,
+                                      "foliage": 7,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 85
+                                    },
+                                    "label": "window",
+                                    "children": [
+                                      {
+                                        "id": 13,
+                                        "feature": "region-centroid-col",
+                                        "featureType": "numerical",
+                                        "threshold": 39,
+                                        "impurity": 0.26349030470914114,
+                                        "samples": 95,
+                                        "value": {
+                                          "brickface": 1,
+                                          "cement": 7,
+                                          "foliage": 6,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 81
+                                        },
+                                        "label": "window",
+                                        "children": [
+                                          {
+                                            "id": 14,
+                                            "feature": "intensity-mean",
+                                            "featureType": "numerical",
+                                            "threshold": 11.074073499999999,
+                                            "impurity": 0.375,
+                                            "samples": 4,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 0,
+                                              "foliage": 3,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 1
+                                            },
+                                            "label": "foliage",
+                                            "children": [
+                                              {
+                                                "id": 15,
+                                                "impurity": 0,
+                                                "samples": 3,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 0,
+                                                  "foliage": 3,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 0
+                                                },
+                                                "label": "foliage",
+                                                "children": null
+                                              },
+                                              {
+                                                "id": 16,
+                                                "impurity": 0,
+                                                "samples": 1,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 0,
+                                                  "foliage": 0,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 1
+                                                },
+                                                "label": "window",
+                                                "children": null
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": 17,
+                                            "feature": "exgreen-mean",
+                                            "featureType": "numerical",
+                                            "threshold": -13.7222225,
+                                            "impurity": 0.22002173650525303,
+                                            "samples": 91,
+                                            "value": {
+                                              "brickface": 1,
+                                              "cement": 7,
+                                              "foliage": 3,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 80
+                                            },
+                                            "label": "window",
+                                            "children": [
+                                              {
+                                                "id": 18,
+                                                "feature": "region-centroid-col",
+                                                "featureType": "numerical",
+                                                "threshold": 76,
+                                                "impurity": 0.625,
+                                                "samples": 4,
+                                                "value": {
+                                                  "brickface": 1,
+                                                  "cement": 0,
+                                                  "foliage": 2,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 1
+                                                },
+                                                "label": "foliage",
+                                                "children": [
+                                                  {
+                                                    "id": 19,
+                                                    "impurity": 0,
+                                                    "samples": 2,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 0,
+                                                      "foliage": 2,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 0
+                                                    },
+                                                    "label": "foliage",
+                                                    "children": null
+                                                  },
+                                                  {
+                                                    "id": 20,
+                                                    "feature": "region-centroid-col",
+                                                    "featureType": "numerical",
+                                                    "threshold": 124.5,
+                                                    "impurity": 0.5,
+                                                    "samples": 2,
+                                                    "value": {
+                                                      "brickface": 1,
+                                                      "cement": 0,
+                                                      "foliage": 0,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 1
+                                                    },
+                                                    "label": "brickface",
+                                                    "children": [
+                                                      {
+                                                        "id": 21,
+                                                        "impurity": 0,
+                                                        "samples": 1,
+                                                        "value": {
+                                                          "brickface": 1,
+                                                          "cement": 0,
+                                                          "foliage": 0,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 0
+                                                        },
+                                                        "label": "brickface",
+                                                        "children": null
+                                                      },
+                                                      {
+                                                        "id": 22,
+                                                        "impurity": 0,
+                                                        "samples": 1,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 0,
+                                                          "foliage": 0,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 1
+                                                        },
+                                                        "label": "window",
+                                                        "children": null
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "id": 23,
+                                                "feature": "vedge-mean",
+                                                "featureType": "numerical",
+                                                "threshold": 4.361110999999999,
+                                                "impurity": 0.16884661117717004,
+                                                "samples": 87,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 7,
+                                                  "foliage": 1,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 79
+                                                },
+                                                "label": "window",
+                                                "children": [
+                                                  {
+                                                    "id": 24,
+                                                    "feature": "hedge-mean",
+                                                    "featureType": "numerical",
+                                                    "threshold": 9.1111115,
+                                                    "impurity": 0.11451516954193952,
+                                                    "samples": 82,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 5,
+                                                      "foliage": 0,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 77
+                                                    },
+                                                    "label": "window",
+                                                    "children": [
+                                                      {
+                                                        "id": 25,
+                                                        "feature": "region-centroid-row",
+                                                        "featureType": "numerical",
+                                                        "threshold": 122,
+                                                        "impurity": 0.09388812680993741,
+                                                        "samples": 81,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 4,
+                                                          "foliage": 0,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 77
+                                                        },
+                                                        "label": "window",
+                                                        "children": [
+                                                          {
+                                                            "id": 26,
+                                                            "feature": "exgreen-mean",
+                                                            "featureType": "numerical",
+                                                            "threshold": -5.6111111000000005,
+                                                            "impurity": 0.03224939532383764,
+                                                            "samples": 61,
+                                                            "value": {
+                                                              "brickface": 0,
+                                                              "cement": 1,
+                                                              "foliage": 0,
+                                                              "grass": 0,
+                                                              "path": 0,
+                                                              "sky": 0,
+                                                              "window": 60
+                                                            },
+                                                            "label": "window",
+                                                            "children": [
+                                                              {
+                                                                "id": 27,
+                                                                "impurity": 0,
+                                                                "samples": 59,
+                                                                "value": {
+                                                                  "brickface": 0,
+                                                                  "cement": 0,
+                                                                  "foliage": 0,
+                                                                  "grass": 0,
+                                                                  "path": 0,
+                                                                  "sky": 0,
+                                                                  "window": 59
+                                                                },
+                                                                "label": "window",
+                                                                "children": null
+                                                              },
+                                                              {
+                                                                "id": 28,
+                                                                "feature": "region-centroid-col",
+                                                                "featureType": "numerical",
+                                                                "threshold": 143.5,
+                                                                "impurity": 0.5,
+                                                                "samples": 2,
+                                                                "value": {
+                                                                  "brickface": 0,
+                                                                  "cement": 1,
+                                                                  "foliage": 0,
+                                                                  "grass": 0,
+                                                                  "path": 0,
+                                                                  "sky": 0,
+                                                                  "window": 1
+                                                                },
+                                                                "label": "cement",
+                                                                "children": [
+                                                                  {
+                                                                    "id": 29,
+                                                                    "impurity": 0,
+                                                                    "samples": 1,
+                                                                    "value": {
+                                                                      "brickface": 0,
+                                                                      "cement": 1,
+                                                                      "foliage": 0,
+                                                                      "grass": 0,
+                                                                      "path": 0,
+                                                                      "sky": 0,
+                                                                      "window": 0
+                                                                    },
+                                                                    "label": "cement",
+                                                                    "children": null
+                                                                  },
+                                                                  {
+                                                                    "id": 30,
+                                                                    "impurity": 0,
+                                                                    "samples": 1,
+                                                                    "value": {
+                                                                      "brickface": 0,
+                                                                      "cement": 0,
+                                                                      "foliage": 0,
+                                                                      "grass": 0,
+                                                                      "path": 0,
+                                                                      "sky": 0,
+                                                                      "window": 1
+                                                                    },
+                                                                    "label": "window",
+                                                                    "children": null
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "id": 31,
+                                                            "feature": "region-centroid-row",
+                                                            "featureType": "numerical",
+                                                            "threshold": 128.5,
+                                                            "impurity": 0.2550000000000001,
+                                                            "samples": 20,
+                                                            "value": {
+                                                              "brickface": 0,
+                                                              "cement": 3,
+                                                              "foliage": 0,
+                                                              "grass": 0,
+                                                              "path": 0,
+                                                              "sky": 0,
+                                                              "window": 17
+                                                            },
+                                                            "label": "window",
+                                                            "children": [
+                                                              {
+                                                                "id": 32,
+                                                                "impurity": 0,
+                                                                "samples": 2,
+                                                                "value": {
+                                                                  "brickface": 0,
+                                                                  "cement": 2,
+                                                                  "foliage": 0,
+                                                                  "grass": 0,
+                                                                  "path": 0,
+                                                                  "sky": 0,
+                                                                  "window": 0
+                                                                },
+                                                                "label": "cement",
+                                                                "children": null
+                                                              },
+                                                              {
+                                                                "id": 33,
+                                                                "feature": "vedge-mean",
+                                                                "featureType": "numerical",
+                                                                "threshold": 2.138889,
+                                                                "impurity": 0.1049382716049383,
+                                                                "samples": 18,
+                                                                "value": {
+                                                                  "brickface": 0,
+                                                                  "cement": 1,
+                                                                  "foliage": 0,
+                                                                  "grass": 0,
+                                                                  "path": 0,
+                                                                  "sky": 0,
+                                                                  "window": 17
+                                                                },
+                                                                "label": "window",
+                                                                "children": [
+                                                                  {
+                                                                    "id": 34,
+                                                                    "impurity": 0,
+                                                                    "samples": 15,
+                                                                    "value": {
+                                                                      "brickface": 0,
+                                                                      "cement": 0,
+                                                                      "foliage": 0,
+                                                                      "grass": 0,
+                                                                      "path": 0,
+                                                                      "sky": 0,
+                                                                      "window": 15
+                                                                    },
+                                                                    "label": "window",
+                                                                    "children": null
+                                                                  },
+                                                                  {
+                                                                    "id": 35,
+                                                                    "feature": "region-centroid-col",
+                                                                    "featureType": "numerical",
+                                                                    "threshold": 188.5,
+                                                                    "impurity": 0.4444444444444444,
+                                                                    "samples": 3,
+                                                                    "value": {
+                                                                      "brickface": 0,
+                                                                      "cement": 1,
+                                                                      "foliage": 0,
+                                                                      "grass": 0,
+                                                                      "path": 0,
+                                                                      "sky": 0,
+                                                                      "window": 2
+                                                                    },
+                                                                    "label": "window",
+                                                                    "children": [
+                                                                      {
+                                                                        "id": 36,
+                                                                        "impurity": 0,
+                                                                        "samples": 2,
+                                                                        "value": {
+                                                                          "brickface": 0,
+                                                                          "cement": 0,
+                                                                          "foliage": 0,
+                                                                          "grass": 0,
+                                                                          "path": 0,
+                                                                          "sky": 0,
+                                                                          "window": 2
+                                                                        },
+                                                                        "label": "window",
+                                                                        "children": null
+                                                                      },
+                                                                      {
+                                                                        "id": 37,
+                                                                        "impurity": 0,
+                                                                        "samples": 1,
+                                                                        "value": {
+                                                                          "brickface": 0,
+                                                                          "cement": 1,
+                                                                          "foliage": 0,
+                                                                          "grass": 0,
+                                                                          "path": 0,
+                                                                          "sky": 0,
+                                                                          "window": 0
+                                                                        },
+                                                                        "label": "cement",
+                                                                        "children": null
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "id": 38,
+                                                        "impurity": 0,
+                                                        "samples": 1,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 1,
+                                                          "foliage": 0,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 0
+                                                        },
+                                                        "label": "cement",
+                                                        "children": null
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "id": 39,
+                                                    "feature": "vedge-mean",
+                                                    "featureType": "numerical",
+                                                    "threshold": 5.66666615,
+                                                    "impurity": 0.6399999999999999,
+                                                    "samples": 5,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 2,
+                                                      "foliage": 1,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 2
+                                                    },
+                                                    "label": "cement",
+                                                    "children": [
+                                                      {
+                                                        "id": 40,
+                                                        "feature": "short-line-density-2",
+                                                        "featureType": "numerical",
+                                                        "threshold": 0.055555555,
+                                                        "impurity": 0.4444444444444445,
+                                                        "samples": 3,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 2,
+                                                          "foliage": 1,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 0
+                                                        },
+                                                        "label": "cement",
+                                                        "children": [
+                                                          {
+                                                            "id": 41,
+                                                            "impurity": 0,
+                                                            "samples": 2,
+                                                            "value": {
+                                                              "brickface": 0,
+                                                              "cement": 2,
+                                                              "foliage": 0,
+                                                              "grass": 0,
+                                                              "path": 0,
+                                                              "sky": 0,
+                                                              "window": 0
+                                                            },
+                                                            "label": "cement",
+                                                            "children": null
+                                                          },
+                                                          {
+                                                            "id": 42,
+                                                            "impurity": 0,
+                                                            "samples": 1,
+                                                            "value": {
+                                                              "brickface": 0,
+                                                              "cement": 0,
+                                                              "foliage": 1,
+                                                              "grass": 0,
+                                                              "path": 0,
+                                                              "sky": 0,
+                                                              "window": 0
+                                                            },
+                                                            "label": "foliage",
+                                                            "children": null
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "id": 43,
+                                                        "impurity": 0,
+                                                        "samples": 2,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 0,
+                                                          "foliage": 0,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 2
+                                                        },
+                                                        "label": "window",
+                                                        "children": null
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": 44,
+                                        "feature": "vedge-mean",
+                                        "featureType": "numerical",
+                                        "threshold": 0.7222223000000001,
+                                        "impurity": 0.592797783933518,
+                                        "samples": 19,
+                                        "value": {
+                                          "brickface": 3,
+                                          "cement": 11,
+                                          "foliage": 1,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 4
+                                        },
+                                        "label": "cement",
+                                        "children": [
+                                          {
+                                            "id": 45,
+                                            "feature": "region-centroid-col",
+                                            "featureType": "numerical",
+                                            "threshold": 121.5,
+                                            "impurity": 0.59375,
+                                            "samples": 8,
+                                            "value": {
+                                              "brickface": 3,
+                                              "cement": 0,
+                                              "foliage": 1,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 4
+                                            },
+                                            "label": "window",
+                                            "children": [
+                                              {
+                                                "id": 46,
+                                                "feature": "region-centroid-row",
+                                                "featureType": "numerical",
+                                                "threshold": 147.5,
+                                                "impurity": 0.375,
+                                                "samples": 4,
+                                                "value": {
+                                                  "brickface": 3,
+                                                  "cement": 0,
+                                                  "foliage": 1,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 0
+                                                },
+                                                "label": "brickface",
+                                                "children": [
+                                                  {
+                                                    "id": 47,
+                                                    "impurity": 0,
+                                                    "samples": 1,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 0,
+                                                      "foliage": 1,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 0
+                                                    },
+                                                    "label": "foliage",
+                                                    "children": null
+                                                  },
+                                                  {
+                                                    "id": 48,
+                                                    "impurity": 0,
+                                                    "samples": 3,
+                                                    "value": {
+                                                      "brickface": 3,
+                                                      "cement": 0,
+                                                      "foliage": 0,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 0
+                                                    },
+                                                    "label": "brickface",
+                                                    "children": null
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "id": 49,
+                                                "impurity": 0,
+                                                "samples": 4,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 0,
+                                                  "foliage": 0,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 4
+                                                },
+                                                "label": "window",
+                                                "children": null
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": 50,
+                                            "impurity": 0,
+                                            "samples": 11,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 11,
+                                              "foliage": 0,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 0
+                                            },
+                                            "label": "cement",
+                                            "children": null
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": 51,
+                                    "feature": "hue-mean",
+                                    "featureType": "numerical",
+                                    "threshold": -2.0861055000000004,
+                                    "impurity": 0.45674740484429066,
+                                    "samples": 68,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 0,
+                                      "foliage": 44,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 24
+                                    },
+                                    "label": "foliage",
+                                    "children": [
+                                      {
+                                        "id": 52,
+                                        "feature": "region-centroid-row",
+                                        "featureType": "numerical",
+                                        "threshold": 132.5,
+                                        "impurity": 0.2603550295857988,
+                                        "samples": 52,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 0,
+                                          "foliage": 44,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 8
+                                        },
+                                        "label": "foliage",
+                                        "children": [
+                                          {
+                                            "id": 53,
+                                            "feature": "intensity-mean",
+                                            "featureType": "numerical",
+                                            "threshold": 9.5370365,
+                                            "impurity": 0.05401234567901242,
+                                            "samples": 36,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 0,
+                                              "foliage": 35,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 1
+                                            },
+                                            "label": "foliage",
+                                            "children": [
+                                              {
+                                                "id": 54,
+                                                "impurity": 0,
+                                                "samples": 35,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 0,
+                                                  "foliage": 35,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 0
+                                                },
+                                                "label": "foliage",
+                                                "children": null
+                                              },
+                                              {
+                                                "id": 55,
+                                                "impurity": 0,
+                                                "samples": 1,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 0,
+                                                  "foliage": 0,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 1
+                                                },
+                                                "label": "window",
+                                                "children": null
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": 56,
+                                            "feature": "region-centroid-row",
+                                            "featureType": "numerical",
+                                            "threshold": 134.5,
+                                            "impurity": 0.4921875,
+                                            "samples": 16,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 0,
+                                              "foliage": 9,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 7
+                                            },
+                                            "label": "foliage",
+                                            "children": [
+                                              {
+                                                "id": 57,
+                                                "impurity": 0,
+                                                "samples": 3,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 0,
+                                                  "foliage": 0,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 3
+                                                },
+                                                "label": "window",
+                                                "children": null
+                                              },
+                                              {
+                                                "id": 58,
+                                                "feature": "region-centroid-col",
+                                                "featureType": "numerical",
+                                                "threshold": 244.5,
+                                                "impurity": 0.42603550295857984,
+                                                "samples": 13,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 0,
+                                                  "foliage": 9,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 4
+                                                },
+                                                "label": "foliage",
+                                                "children": [
+                                                  {
+                                                    "id": 59,
+                                                    "feature": "region-centroid-col",
+                                                    "featureType": "numerical",
+                                                    "threshold": 109.5,
+                                                    "impurity": 0.2975206611570247,
+                                                    "samples": 11,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 0,
+                                                      "foliage": 9,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 2
+                                                    },
+                                                    "label": "foliage",
+                                                    "children": [
+                                                      {
+                                                        "id": 60,
+                                                        "feature": "intensity-mean",
+                                                        "featureType": "numerical",
+                                                        "threshold": 0.7592592499999999,
+                                                        "impurity": 0.48,
+                                                        "samples": 5,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 0,
+                                                          "foliage": 3,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 2
+                                                        },
+                                                        "label": "foliage",
+                                                        "children": [
+                                                          {
+                                                            "id": 61,
+                                                            "impurity": 0,
+                                                            "samples": 3,
+                                                            "value": {
+                                                              "brickface": 0,
+                                                              "cement": 0,
+                                                              "foliage": 3,
+                                                              "grass": 0,
+                                                              "path": 0,
+                                                              "sky": 0,
+                                                              "window": 0
+                                                            },
+                                                            "label": "foliage",
+                                                            "children": null
+                                                          },
+                                                          {
+                                                            "id": 62,
+                                                            "impurity": 0,
+                                                            "samples": 2,
+                                                            "value": {
+                                                              "brickface": 0,
+                                                              "cement": 0,
+                                                              "foliage": 0,
+                                                              "grass": 0,
+                                                              "path": 0,
+                                                              "sky": 0,
+                                                              "window": 2
+                                                            },
+                                                            "label": "window",
+                                                            "children": null
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "id": 63,
+                                                        "impurity": 0,
+                                                        "samples": 6,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 0,
+                                                          "foliage": 6,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 0
+                                                        },
+                                                        "label": "foliage",
+                                                        "children": null
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "id": 64,
+                                                    "impurity": 0,
+                                                    "samples": 2,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 0,
+                                                      "foliage": 0,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 2
+                                                    },
+                                                    "label": "window",
+                                                    "children": null
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": 65,
+                                        "impurity": 0,
+                                        "samples": 16,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 0,
+                                          "foliage": 0,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 16
+                                        },
+                                        "label": "window",
+                                        "children": null
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": 66,
+                            "feature": "hue-mean",
+                            "featureType": "numerical",
+                            "threshold": -2.2385552,
+                            "impurity": 0.18147877607337062,
+                            "samples": 111,
+                            "value": {
+                              "brickface": 0,
+                              "cement": 100,
+                              "foliage": 9,
+                              "grass": 0,
+                              "path": 0,
+                              "sky": 0,
+                              "window": 2
+                            },
+                            "label": "cement",
+                            "children": [
+                              {
+                                "id": 67,
+                                "impurity": 0,
+                                "samples": 9,
+                                "value": {
+                                  "brickface": 0,
+                                  "cement": 0,
+                                  "foliage": 9,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 0
+                                },
+                                "label": "foliage",
+                                "children": null
+                              },
+                              {
+                                "id": 68,
+                                "feature": "hue-mean",
+                                "featureType": "numerical",
+                                "threshold": -2.17182925,
+                                "impurity": 0.03844675124951948,
+                                "samples": 102,
+                                "value": {
+                                  "brickface": 0,
+                                  "cement": 100,
+                                  "foliage": 0,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 2
+                                },
+                                "label": "cement",
+                                "children": [
+                                  {
+                                    "id": 69,
+                                    "feature": "region-centroid-col",
+                                    "featureType": "numerical",
+                                    "threshold": 196.5,
+                                    "impurity": 0.4444444444444444,
+                                    "samples": 3,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 1,
+                                      "foliage": 0,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 2
+                                    },
+                                    "label": "window",
+                                    "children": [
+                                      {
+                                        "id": 70,
+                                        "impurity": 0,
+                                        "samples": 2,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 0,
+                                          "foliage": 0,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 2
+                                        },
+                                        "label": "window",
+                                        "children": null
+                                      },
+                                      {
+                                        "id": 71,
+                                        "impurity": 0,
+                                        "samples": 1,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 1,
+                                          "foliage": 0,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 0
+                                        },
+                                        "label": "cement",
+                                        "children": null
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": 72,
+                                    "impurity": 0,
+                                    "samples": 99,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 99,
+                                      "foliage": 0,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 0
+                                    },
+                                    "label": "cement",
+                                    "children": null
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": 73,
+                        "feature": "saturation-mean",
+                        "featureType": "numerical",
+                        "threshold": 0.28390284499999996,
+                        "impurity": 0.35014081246865486,
+                        "samples": 161,
+                        "value": {
+                          "brickface": 128,
+                          "cement": 11,
+                          "foliage": 4,
+                          "grass": 0,
+                          "path": 0,
+                          "sky": 0,
+                          "window": 18
+                        },
+                        "label": "brickface",
+                        "children": [
+                          {
+                            "id": 74,
+                            "feature": "hedge-mean",
+                            "featureType": "numerical",
+                            "threshold": 0.38888907,
+                            "impurity": 0.5650887573964497,
+                            "samples": 26,
+                            "value": {
+                              "brickface": 0,
+                              "cement": 11,
+                              "foliage": 2,
+                              "grass": 0,
+                              "path": 0,
+                              "sky": 0,
+                              "window": 13
+                            },
+                            "label": "window",
+                            "children": [
+                              {
+                                "id": 75,
+                                "feature": "region-centroid-col",
+                                "featureType": "numerical",
+                                "threshold": 115.5,
+                                "impurity": 0.23111111111111104,
+                                "samples": 15,
+                                "value": {
+                                  "brickface": 0,
+                                  "cement": 0,
+                                  "foliage": 2,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 13
+                                },
+                                "label": "window",
+                                "children": [
+                                  {
+                                    "id": 76,
+                                    "impurity": 0,
+                                    "samples": 2,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 0,
+                                      "foliage": 2,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 0
+                                    },
+                                    "label": "foliage",
+                                    "children": null
+                                  },
+                                  {
+                                    "id": 77,
+                                    "impurity": 0,
+                                    "samples": 13,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 0,
+                                      "foliage": 0,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 13
+                                    },
+                                    "label": "window",
+                                    "children": null
+                                  }
+                                ]
+                              },
+                              {
+                                "id": 78,
+                                "impurity": 0,
+                                "samples": 11,
+                                "value": {
+                                  "brickface": 0,
+                                  "cement": 11,
+                                  "foliage": 0,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 0
+                                },
+                                "label": "cement",
+                                "children": null
+                              }
+                            ]
+                          },
+                          {
+                            "id": 79,
+                            "feature": "exgreen-mean",
+                            "featureType": "numerical",
+                            "threshold": -4.9444443499999995,
+                            "impurity": 0.0994238683127571,
+                            "samples": 135,
+                            "value": {
+                              "brickface": 128,
+                              "cement": 0,
+                              "foliage": 2,
+                              "grass": 0,
+                              "path": 0,
+                              "sky": 0,
+                              "window": 5
+                            },
+                            "label": "brickface",
+                            "children": [
+                              {
+                                "id": 80,
+                                "feature": "vedge-mean",
+                                "featureType": "numerical",
+                                "threshold": 3.611111,
+                                "impurity": 0.0449857234426899,
+                                "samples": 131,
+                                "value": {
+                                  "brickface": 128,
+                                  "cement": 0,
+                                  "foliage": 2,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 1
+                                },
+                                "label": "brickface",
+                                "children": [
+                                  {
+                                    "id": 81,
+                                    "feature": "vedge-mean",
+                                    "featureType": "numerical",
+                                    "threshold": 2.9722225499999997,
+                                    "impurity": 0.015383690883961312,
+                                    "samples": 129,
+                                    "value": {
+                                      "brickface": 128,
+                                      "cement": 0,
+                                      "foliage": 1,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 0
+                                    },
+                                    "label": "brickface",
+                                    "children": [
+                                      {
+                                        "id": 82,
+                                        "impurity": 0,
+                                        "samples": 126,
+                                        "value": {
+                                          "brickface": 126,
+                                          "cement": 0,
+                                          "foliage": 0,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 0
+                                        },
+                                        "label": "brickface",
+                                        "children": null
+                                      },
+                                      {
+                                        "id": 83,
+                                        "feature": "region-centroid-col",
+                                        "featureType": "numerical",
+                                        "threshold": 85,
+                                        "impurity": 0.4444444444444445,
+                                        "samples": 3,
+                                        "value": {
+                                          "brickface": 2,
+                                          "cement": 0,
+                                          "foliage": 1,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 0
+                                        },
+                                        "label": "brickface",
+                                        "children": [
+                                          {
+                                            "id": 84,
+                                            "impurity": 0,
+                                            "samples": 1,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 0,
+                                              "foliage": 1,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 0
+                                            },
+                                            "label": "foliage",
+                                            "children": null
+                                          },
+                                          {
+                                            "id": 85,
+                                            "impurity": 0,
+                                            "samples": 2,
+                                            "value": {
+                                              "brickface": 2,
+                                              "cement": 0,
+                                              "foliage": 0,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 0
+                                            },
+                                            "label": "brickface",
+                                            "children": null
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": 86,
+                                    "feature": "region-centroid-col",
+                                    "featureType": "numerical",
+                                    "threshold": 47.5,
+                                    "impurity": 0.5,
+                                    "samples": 2,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 0,
+                                      "foliage": 1,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 1
+                                    },
+                                    "label": "foliage",
+                                    "children": [
+                                      {
+                                        "id": 87,
+                                        "impurity": 0,
+                                        "samples": 1,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 0,
+                                          "foliage": 0,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 1
+                                        },
+                                        "label": "window",
+                                        "children": null
+                                      },
+                                      {
+                                        "id": 88,
+                                        "impurity": 0,
+                                        "samples": 1,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 0,
+                                          "foliage": 1,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 0
+                                        },
+                                        "label": "foliage",
+                                        "children": null
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": 89,
+                                "impurity": 0,
+                                "samples": 4,
+                                "value": {
+                                  "brickface": 0,
+                                  "cement": 0,
+                                  "foliage": 0,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 4
+                                },
+                                "label": "window",
+                                "children": null
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": 90,
+                    "feature": "intensity-mean",
+                    "featureType": "numerical",
+                    "threshold": 23.222222000000002,
+                    "impurity": 0.05752595155709339,
+                    "samples": 136,
+                    "value": {
+                      "brickface": 0,
+                      "cement": 2,
+                      "foliage": 0,
+                      "grass": 2,
+                      "path": 132,
+                      "sky": 0,
+                      "window": 0
+                    },
+                    "label": "path",
+                    "children": [
+                      {
+                        "id": 91,
+                        "feature": "region-centroid-row",
+                        "featureType": "numerical",
+                        "threshold": 163.5,
+                        "impurity": 0.5,
+                        "samples": 4,
+                        "value": {
+                          "brickface": 0,
+                          "cement": 2,
+                          "foliage": 0,
+                          "grass": 2,
+                          "path": 0,
+                          "sky": 0,
+                          "window": 0
+                        },
+                        "label": "cement",
+                        "children": [
+                          {
+                            "id": 92,
+                            "impurity": 0,
+                            "samples": 2,
+                            "value": {
+                              "brickface": 0,
+                              "cement": 2,
+                              "foliage": 0,
+                              "grass": 0,
+                              "path": 0,
+                              "sky": 0,
+                              "window": 0
+                            },
+                            "label": "cement",
+                            "children": null
+                          },
+                          {
+                            "id": 93,
+                            "impurity": 0,
+                            "samples": 2,
+                            "value": {
+                              "brickface": 0,
+                              "cement": 0,
+                              "foliage": 0,
+                              "grass": 2,
+                              "path": 0,
+                              "sky": 0,
+                              "window": 0
+                            },
+                            "label": "grass",
+                            "children": null
+                          }
+                        ]
+                      },
+                      {
+                        "id": 94,
+                        "impurity": 0,
+                        "samples": 132,
+                        "value": {
+                          "brickface": 0,
+                          "cement": 0,
+                          "foliage": 0,
+                          "grass": 0,
+                          "path": 132,
+                          "sky": 0,
+                          "window": 0
+                        },
+                        "label": "path",
+                        "children": null
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": 95,
+                "impurity": 0,
+                "samples": 130,
+                "value": {
+                  "brickface": 0,
+                  "cement": 0,
+                  "foliage": 0,
+                  "grass": 130,
+                  "path": 0,
+                  "sky": 0,
+                  "window": 0
+                },
+                "label": "grass",
+                "children": null
+              }
+            ]
+          },
+          {
+            "id": 96,
+            "impurity": 0,
+            "samples": 132,
+            "value": {
+              "brickface": 0,
+              "cement": 0,
+              "foliage": 0,
+              "grass": 0,
+              "path": 0,
+              "sky": 132,
+              "window": 0
+            },
+            "label": "sky",
+            "children": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "title": "Mushroom",
+      "properties":
+      {
+        "total_samples": 8124,
+        "train_samples": 3250,
+        "prune_samples": 2437,
+        "test_samples": 2437,
+        "features": [
+          {
+            "name": "cap-shape",
+            "type": "categorical"
+          },
+          {
+            "name": "cap-surface",
+            "type": "categorical"
+          },
+          {
+            "name": "cap-color",
+            "type": "categorical"
+          },
+          {
+            "name": "bruises",
+            "type": "categorical"
+          },
+          {
+            "name": "odor",
+            "type": "categorical"
+          },
+          {
+            "name": "gill-attachment",
+            "type": "categorical"
+          },
+          {
+            "name": "gill-spacing",
+            "type": "categorical"
+          },
+          {
+            "name": "gill-size",
+            "type": "categorical"
+          },
+          {
+            "name": "gill-color",
+            "type": "categorical"
+          },
+          {
+            "name": "stalk-shape",
+            "type": "categorical"
+          },
+          {
+            "name": "stalk-root",
+            "type": "categorical"
+          },
+          {
+            "name": "stalk-surface-above-ring",
+            "type": "categorical"
+          },
+          {
+            "name": "stalk-surface-below-ring",
+            "type": "categorical"
+          },
+          {
+            "name": "stalk-color-above-ring",
+            "type": "categorical"
+          },
+          {
+            "name": "stalk-color-below-ring",
+            "type": "categorical"
+          },
+          {
+            "name": "veil-type",
+            "type": "categorical"
+          },
+          {
+            "name": "veil-color",
+            "type": "categorical"
+          },
+          {
+            "name": "ring-number",
+            "type": "categorical"
+          },
+          {
+            "name": "ring-type",
+            "type": "categorical"
+          },
+          {
+            "name": "spore-print-color",
+            "type": "categorical"
+          },
+          {
+            "name": "population",
+            "type": "categorical"
+          },
+          {
+            "name": "habitat",
+            "type": "categorical"
+          }
+        ],
+        "class_names": [
+          "poisonous",
+          "edible"
+        ]
+      },
+      "hierarchy":
+      {
+        "id": 0,
+        "feature": "odor",
+        "featureType": "categorical",
+        "threshold": [
+          "pungent",
+          "almond",
+          "anise",
+          "none",
+          "foul",
+          "creosote",
+          "fishy",
+          "spicy",
+          "musty"
+        ],
+        "impurity": 0.4993408757396449,
+        "samples": 3250,
+        "value": {
+          "poisonous": 1566,
+          "edible": 1684
+        },
+        "label": "edible",
+        "children": [
+          {
+            "id": 1,
+            "impurity": 0,
+            "samples": 114,
+            "value": {
+              "poisonous": 114,
+              "edible": 0
+            },
+            "label": "poisonous",
+            "children": null
+          },
+          {
+            "id": 2,
+            "impurity": 0,
+            "samples": 160,
+            "value": {
+              "poisonous": 0,
+              "edible": 160
+            },
+            "label": "edible",
+            "children": null
+          },
+          {
+            "id": 3,
+            "impurity": 0,
+            "samples": 153,
+            "value": {
+              "poisonous": 0,
+              "edible": 153
+            },
+            "label": "edible",
+            "children": null
+          },
+          {
+            "id": 4,
+            "feature": "spore-print-color",
+            "featureType": "categorical",
+            "threshold": [
+              "black",
+              "brown",
+              "green",
+              "white",
+              "chocolate",
+              "orange",
+              "buff",
+              "yellow"
+            ],
+            "impurity": 0.06915736438248854,
+            "samples": 1422,
+            "value": {
+              "poisonous": 51,
+              "edible": 1371
+            },
+            "label": "edible",
+            "children": [
+              {
+                "id": 5,
+                "impurity": 0,
+                "samples": 521,
+                "value": {
+                  "poisonous": 0,
+                  "edible": 521
+                },
+                "label": "edible",
+                "children": null
+              },
+              {
+                "id": 6,
+                "impurity": 0,
+                "samples": 541,
+                "value": {
+                  "poisonous": 0,
+                  "edible": 541
+                },
+                "label": "edible",
+                "children": null
+              },
+              {
+                "id": 7,
+                "impurity": 0,
+                "samples": 29,
+                "value": {
+                  "poisonous": 29,
+                  "edible": 0
+                },
+                "label": "poisonous",
+                "children": null
+              },
+              {
+                "id": 8,
+                "feature": "stalk-surface-below-ring",
+                "featureType": "categorical",
+                "threshold": [
+                  "fibrous",
+                  "smooth",
+                  "scaly",
+                  "silky"
+                ],
+                "impurity": 0.16346522282382336,
+                "samples": 245,
+                "value": {
+                  "poisonous": 22,
+                  "edible": 223
+                },
+                "label": "edible",
+                "children": [
+                  {
+                    "id": 9,
+                    "impurity": 0,
+                    "samples": 9,
+                    "value": {
+                      "poisonous": 0,
+                      "edible": 9
+                    },
+                    "label": "edible",
+                    "children": null
+                  },
+                  {
+                    "id": 10,
+                    "feature": "cap-surface",
+                    "featureType": "categorical",
+                    "threshold": [
+                      "smooth",
+                      "scaly",
+                      "grooves",
+                      "fibrous"
+                    ],
+                    "impurity": 0.03657266309170182,
+                    "samples": 161,
+                    "value": {
+                      "poisonous": 3,
+                      "edible": 158
+                    },
+                    "label": "edible",
+                    "children": [
+                      {
+                        "id": 11,
+                        "impurity": 0,
+                        "samples": 68,
+                        "value": {
+                          "poisonous": 0,
+                          "edible": 68
+                        },
+                        "label": "edible",
+                        "children": null
+                      },
+                      {
+                        "id": 12,
+                        "feature": "cap-color",
+                        "featureType": "categorical",
+                        "threshold": [
+                          "buff",
+                          "red",
+                          "pink",
+                          "brown",
+                          "cinnamon",
+                          "white"
+                        ],
+                        "impurity": 0.03702385190459245,
+                        "samples": 53,
+                        "value": {
+                          "poisonous": 1,
+                          "edible": 52
+                        },
+                        "label": "edible",
+                        "children": [
+                          {
+                            "id": 13,
+                            "impurity": 0,
+                            "samples": 10,
+                            "value": {
+                              "poisonous": 0,
+                              "edible": 10
+                            },
+                            "label": "edible",
+                            "children": null
+                          },
+                          {
+                            "id": 14,
+                            "impurity": 0,
+                            "samples": 9,
+                            "value": {
+                              "poisonous": 0,
+                              "edible": 9
+                            },
+                            "label": "edible",
+                            "children": null
+                          },
+                          {
+                            "id": 15,
+                            "impurity": 0,
+                            "samples": 13,
+                            "value": {
+                              "poisonous": 0,
+                              "edible": 13
+                            },
+                            "label": "edible",
+                            "children": null
+                          },
+                          {
+                            "id": 16,
+                            "impurity": 0,
+                            "samples": 16,
+                            "value": {
+                              "poisonous": 0,
+                              "edible": 16
+                            },
+                            "label": "edible",
+                            "children": null
+                          },
+                          {
+                            "id": 17,
+                            "impurity": 0,
+                            "samples": 4,
+                            "value": {
+                              "poisonous": 0,
+                              "edible": 4
+                            },
+                            "label": "edible",
+                            "children": null
+                          },
+                          {
+                            "id": 18,
+                            "impurity": 0,
+                            "samples": 1,
+                            "value": {
+                              "poisonous": 1,
+                              "edible": 0
+                            },
+                            "label": "poisonous",
+                            "children": null
+                          }
+                        ]
+                      },
+                      {
+                        "id": 19,
+                        "impurity": 0,
+                        "samples": 2,
+                        "value": {
+                          "poisonous": 2,
+                          "edible": 0
+                        },
+                        "label": "poisonous",
+                        "children": null
+                      },
+                      {
+                        "id": 20,
+                        "impurity": 0,
+                        "samples": 38,
+                        "value": {
+                          "poisonous": 0,
+                          "edible": 38
+                        },
+                        "label": "edible",
+                        "children": null
+                      }
+                    ]
+                  },
+                  {
+                    "id": 21,
+                    "feature": "gill-size",
+                    "featureType": "categorical",
+                    "threshold": [
+                      "narrow",
+                      "broad"
+                    ],
+                    "impurity": 0.28733459357277885,
+                    "samples": 23,
+                    "value": {
+                      "poisonous": 19,
+                      "edible": 4
+                    },
+                    "label": "poisonous",
+                    "children": [
+                      {
+                        "id": 22,
+                        "impurity": 0,
+                        "samples": 19,
+                        "value": {
+                          "poisonous": 19,
+                          "edible": 0
+                        },
+                        "label": "poisonous",
+                        "children": null
+                      },
+                      {
+                        "id": 23,
+                        "impurity": 0,
+                        "samples": 4,
+                        "value": {
+                          "poisonous": 0,
+                          "edible": 4
+                        },
+                        "label": "edible",
+                        "children": null
+                      }
+                    ]
+                  },
+                  {
+                    "id": 24,
+                    "impurity": 0,
+                    "samples": 52,
+                    "value": {
+                      "poisonous": 0,
+                      "edible": 52
+                    },
+                    "label": "edible",
+                    "children": null
+                  }
+                ]
+              },
+              {
+                "id": 25,
+                "impurity": 0,
+                "samples": 23,
+                "value": {
+                  "poisonous": 0,
+                  "edible": 23
+                },
+                "label": "edible",
+                "children": null
+              },
+              {
+                "id": 26,
+                "impurity": 0,
+                "samples": 22,
+                "value": {
+                  "poisonous": 0,
+                  "edible": 22
+                },
+                "label": "edible",
+                "children": null
+              },
+              {
+                "id": 27,
+                "impurity": 0,
+                "samples": 22,
+                "value": {
+                  "poisonous": 0,
+                  "edible": 22
+                },
+                "label": "edible",
+                "children": null
+              },
+              {
+                "id": 28,
+                "impurity": 0,
+                "samples": 19,
+                "value": {
+                  "poisonous": 0,
+                  "edible": 19
+                },
+                "label": "edible",
+                "children": null
+              }
+            ]
+          },
+          {
+            "id": 29,
+            "impurity": 0,
+            "samples": 872,
+            "value": {
+              "poisonous": 872,
+              "edible": 0
+            },
+            "label": "poisonous",
+            "children": null
+          },
+          {
+            "id": 30,
+            "impurity": 0,
+            "samples": 72,
+            "value": {
+              "poisonous": 72,
+              "edible": 0
+            },
+            "label": "poisonous",
+            "children": null
+          },
+          {
+            "id": 31,
+            "impurity": 0,
+            "samples": 209,
+            "value": {
+              "poisonous": 209,
+              "edible": 0
+            },
+            "label": "poisonous",
+            "children": null
+          },
+          {
+            "id": 32,
+            "impurity": 0,
+            "samples": 234,
+            "value": {
+              "poisonous": 234,
+              "edible": 0
+            },
+            "label": "poisonous",
+            "children": null
+          },
+          {
+            "id": 33,
+            "impurity": 0,
+            "samples": 14,
+            "value": {
+              "poisonous": 14,
+              "edible": 0
+            },
+            "label": "poisonous",
+            "children": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "title": "Image Segmentation - Manual Split",
+      "properties":
+      {
+        "total_samples": 2310,
+        "train_samples": 924,
+        "prune_samples": 693,
+        "test_samples": 693,
+        "features": [
+          {
+            "name": "region-centroid-col",
+            "type": "numerical"
+          },
+          {
+            "name": "region-centroid-row",
+            "type": "numerical"
+          },
+          {
+            "name": "region-pixel-count",
+            "type": "numerical"
+          },
+          {
+            "name": "short-line-density-5",
+            "type": "numerical"
+          },
+          {
+            "name": "short-line-density-2",
+            "type": "numerical"
+          },
+          {
+            "name": "vedge-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "vedge-sd",
+            "type": "numerical"
+          },
+          {
+            "name": "hedge-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "hedge-sd",
+            "type": "numerical"
+          },
+          {
+            "name": "intensity-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "rawred-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "rawblue-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "rawgreen-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "exred-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "exblue-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "exgreen-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "value-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "saturation-mean",
+            "type": "numerical"
+          },
+          {
+            "name": "hue-mean",
+            "type": "numerical"
+          }
+        ],
+        "class_names": [
+          "brickface",
+          "cement",
+          "foliage",
+          "grass",
+          "path",
+          "sky",
+          "window"
+        ]
+      },
+      "hierarchy":
+      {
+        "id": 0,
+        "feature": "intensity-mean",
+        "featureType": "numerical",
+        "threshold": 71.240741,
+        "impurity": 0.857142857142857,
+        "samples": 924,
+        "value": {
+          "brickface": 132,
+          "cement": 132,
+          "foliage": 132,
+          "grass": 132,
+          "path": 132,
+          "sky": 132,
+          "window": 132
+        },
+        "label": "brickface",
+        "children": [
+          {
+            "id": 1,
+            "feature": "hue-mean",
+            "featureType": "numerical",
+            "threshold": 0.6435302,
+            "impurity": 0.8333333333333333,
+            "samples": 792,
+            "value": {
+              "brickface": 132,
+              "cement": 132,
+              "foliage": 132,
+              "grass": 132,
+              "path": 132,
+              "sky": 0,
+              "window": 132
+            },
+            "label": "brickface",
+            "children": [
+              {
+                "id": 2,
+                "feature": "region-centroid-row",
+                "featureType": "numerical",
+                "threshold": 160.5,
+                "impurity": 0.7999999999999998,
+                "samples": 660,
+                "value": {
+                  "brickface": 132,
+                  "cement": 132,
+                  "foliage": 132,
+                  "grass": 0,
+                  "path": 132,
+                  "sky": 0,
+                  "window": 132
+                },
+                "label": "brickface",
+                "children": [
+                  {
+                    "id": 3,
+                    "feature": "rawgreen-mean",
+                    "featureType": "numerical",
+                    "threshold": 22.5555565,
+                    "impurity": 0.75,
+                    "samples": 528,
+                    "value": {
+                      "brickface": 132,
+                      "cement": 132,
+                      "foliage": 132,
+                      "grass": 0,
+                      "path": 0,
+                      "sky": 0,
+                      "window": 132
+                    },
+                    "label": "brickface",
+                    "children": [
+                      {
+                        "id": 4,
+                        "feature": "rawred-mean",
+                        "featureType": "numerical",
+                        "threshold": 17.222222000000002,
+                        "impurity": 0.6778966567759928,
+                        "samples": 389,
+                        "value": {
+                          "brickface": 132,
+                          "cement": 7,
+                          "foliage": 122,
+                          "grass": 0,
+                          "path": 0,
+                          "sky": 0,
+                          "window": 128
+                        },
+                        "label": "brickface",
+                        "children": [
+                          {
+                            "id": 5,
+                            "feature": "region-centroid-col",
+                            "featureType": "numerical",
+                            "threshold": 127.5,
+                            "impurity": 0.5731231900200491,
+                            "samples": 268,
+                            "value": {
+                              "brickface": 19,
+                              "cement": 3,
+                              "foliage": 119,
+                              "grass": 0,
+                              "path": 0,
+                              "sky": 0,
+                              "window": 127
+                            },
+                            "label": "window",
+                            "children": [
+                              {
+                                "id": 6,
+                                "feature": "exred-mean",
+                                "featureType": "numerical",
+                                "threshold": 1.4444444,
+                                "impurity": 0.3134413332643237,
+                                "samples": 139,
+                                "value": {
+                                  "brickface": 12,
+                                  "cement": 2,
+                                  "foliage": 114,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 11
+                                },
+                                "label": "foliage",
+                                "children": [
+                                  {
+                                    "id": 7,
+                                    "feature": "region-centroid-row",
+                                    "featureType": "numerical",
+                                    "threshold": 148,
+                                    "impurity": 0.22307692307692317,
+                                    "samples": 130,
+                                    "value": {
+                                      "brickface": 3,
+                                      "cement": 2,
+                                      "foliage": 114,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 11
+                                    },
+                                    "label": "foliage",
+                                    "children": [
+                                      {
+                                        "id": 8,
+                                        "feature": "rawred-mean",
+                                        "featureType": "numerical",
+                                        "threshold": 15.277778000000001,
+                                        "impurity": 0.1519250780437045,
+                                        "samples": 124,
+                                        "value": {
+                                          "brickface": 2,
+                                          "cement": 2,
+                                          "foliage": 114,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 6
+                                        },
+                                        "label": "foliage",
+                                        "children": [
+                                          {
+                                            "id": 9,
+                                            "feature": "hue-mean",
+                                            "featureType": "numerical",
+                                            "threshold": -2.141419,
+                                            "impurity": 0.08448753462603874,
+                                            "samples": 114,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 1,
+                                              "foliage": 109,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 4
+                                            },
+                                            "label": "foliage",
+                                            "children": [
+                                              {
+                                                "id": 10,
+                                                "impurity": 0,
+                                                "samples": 83,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 0,
+                                                  "foliage": 83,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 0
+                                                },
+                                                "label": "foliage",
+                                                "children": null
+                                              },
+                                              {
+                                                "id": 11,
+                                                "feature": "hue-mean",
+                                                "featureType": "numerical",
+                                                "threshold": -2.1268255500000004,
+                                                "impurity": 0.27887617065556697,
+                                                "samples": 31,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 1,
+                                                  "foliage": 26,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 4
+                                                },
+                                                "label": "foliage",
+                                                "children": [
+                                                  {
+                                                    "id": 12,
+                                                    "impurity": 0,
+                                                    "samples": 2,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 0,
+                                                      "foliage": 0,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 2
+                                                    },
+                                                    "label": "window",
+                                                    "children": null
+                                                  },
+                                                  {
+                                                    "id": 13,
+                                                    "feature": "short-line-density-5",
+                                                    "featureType": "numerical",
+                                                    "threshold": 0.055555555,
+                                                    "impurity": 0.19024970273483938,
+                                                    "samples": 29,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 1,
+                                                      "foliage": 26,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 2
+                                                    },
+                                                    "label": "foliage",
+                                                    "children": [
+                                                      {
+                                                        "id": 14,
+                                                        "feature": "rawred-mean",
+                                                        "featureType": "numerical",
+                                                        "threshold": 0.61111111,
+                                                        "impurity": 0.13265306122448978,
+                                                        "samples": 28,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 0,
+                                                          "foliage": 26,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 2
+                                                        },
+                                                        "label": "foliage",
+                                                        "children": [
+                                                          {
+                                                            "id": 15,
+                                                            "impurity": 0,
+                                                            "samples": 21,
+                                                            "value": {
+                                                              "brickface": 0,
+                                                              "cement": 0,
+                                                              "foliage": 21,
+                                                              "grass": 0,
+                                                              "path": 0,
+                                                              "sky": 0,
+                                                              "window": 0
+                                                            },
+                                                            "label": "foliage",
+                                                            "children": null
+                                                          },
+                                                          {
+                                                            "id": 16,
+                                                            "feature": "hedge-sd",
+                                                            "featureType": "numerical",
+                                                            "threshold": 0.417548935,
+                                                            "impurity": 0.40816326530612246,
+                                                            "samples": 7,
+                                                            "value": {
+                                                              "brickface": 0,
+                                                              "cement": 0,
+                                                              "foliage": 5,
+                                                              "grass": 0,
+                                                              "path": 0,
+                                                              "sky": 0,
+                                                              "window": 2
+                                                            },
+                                                            "label": "foliage",
+                                                            "children": [
+                                                              {
+                                                                "id": 17,
+                                                                "impurity": 0,
+                                                                "samples": 2,
+                                                                "value": {
+                                                                  "brickface": 0,
+                                                                  "cement": 0,
+                                                                  "foliage": 0,
+                                                                  "grass": 0,
+                                                                  "path": 0,
+                                                                  "sky": 0,
+                                                                  "window": 2
+                                                                },
+                                                                "label": "window",
+                                                                "children": null
+                                                              },
+                                                              {
+                                                                "id": 18,
+                                                                "impurity": 0,
+                                                                "samples": 5,
+                                                                "value": {
+                                                                  "brickface": 0,
+                                                                  "cement": 0,
+                                                                  "foliage": 5,
+                                                                  "grass": 0,
+                                                                  "path": 0,
+                                                                  "sky": 0,
+                                                                  "window": 0
+                                                                },
+                                                                "label": "foliage",
+                                                                "children": null
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "id": 19,
+                                                        "impurity": 0,
+                                                        "samples": 1,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 1,
+                                                          "foliage": 0,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 0
+                                                        },
+                                                        "label": "cement",
+                                                        "children": null
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": 20,
+                                            "feature": "vedge-mean",
+                                            "featureType": "numerical",
+                                            "threshold": 2.33333295,
+                                            "impurity": 0.6599999999999999,
+                                            "samples": 10,
+                                            "value": {
+                                              "brickface": 2,
+                                              "cement": 1,
+                                              "foliage": 5,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 2
+                                            },
+                                            "label": "foliage",
+                                            "children": [
+                                              {
+                                                "id": 21,
+                                                "feature": "region-centroid-col",
+                                                "featureType": "numerical",
+                                                "threshold": 59.5,
+                                                "impurity": 0.625,
+                                                "samples": 4,
+                                                "value": {
+                                                  "brickface": 2,
+                                                  "cement": 1,
+                                                  "foliage": 0,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 1
+                                                },
+                                                "label": "brickface",
+                                                "children": [
+                                                  {
+                                                    "id": 22,
+                                                    "impurity": 0,
+                                                    "samples": 2,
+                                                    "value": {
+                                                      "brickface": 2,
+                                                      "cement": 0,
+                                                      "foliage": 0,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 0
+                                                    },
+                                                    "label": "brickface",
+                                                    "children": null
+                                                  },
+                                                  {
+                                                    "id": 23,
+                                                    "feature": "region-centroid-col",
+                                                    "featureType": "numerical",
+                                                    "threshold": 107,
+                                                    "impurity": 0.5,
+                                                    "samples": 2,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 1,
+                                                      "foliage": 0,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 1
+                                                    },
+                                                    "label": "cement",
+                                                    "children": [
+                                                      {
+                                                        "id": 24,
+                                                        "impurity": 0,
+                                                        "samples": 1,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 0,
+                                                          "foliage": 0,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 1
+                                                        },
+                                                        "label": "window",
+                                                        "children": null
+                                                      },
+                                                      {
+                                                        "id": 25,
+                                                        "impurity": 0,
+                                                        "samples": 1,
+                                                        "value": {
+                                                          "brickface": 0,
+                                                          "cement": 1,
+                                                          "foliage": 0,
+                                                          "grass": 0,
+                                                          "path": 0,
+                                                          "sky": 0,
+                                                          "window": 0
+                                                        },
+                                                        "label": "cement",
+                                                        "children": null
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "id": 26,
+                                                "feature": "vedge-sd",
+                                                "featureType": "numerical",
+                                                "threshold": 1.4982453,
+                                                "impurity": 0.2777777777777777,
+                                                "samples": 6,
+                                                "value": {
+                                                  "brickface": 0,
+                                                  "cement": 0,
+                                                  "foliage": 5,
+                                                  "grass": 0,
+                                                  "path": 0,
+                                                  "sky": 0,
+                                                  "window": 1
+                                                },
+                                                "label": "foliage",
+                                                "children": [
+                                                  {
+                                                    "id": 27,
+                                                    "impurity": 0,
+                                                    "samples": 1,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 0,
+                                                      "foliage": 0,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 1
+                                                    },
+                                                    "label": "window",
+                                                    "children": null
+                                                  },
+                                                  {
+                                                    "id": 28,
+                                                    "impurity": 0,
+                                                    "samples": 5,
+                                                    "value": {
+                                                      "brickface": 0,
+                                                      "cement": 0,
+                                                      "foliage": 5,
+                                                      "grass": 0,
+                                                      "path": 0,
+                                                      "sky": 0,
+                                                      "window": 0
+                                                    },
+                                                    "label": "foliage",
+                                                    "children": null
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": 29,
+                                        "feature": "region-centroid-col",
+                                        "featureType": "numerical",
+                                        "threshold": 38,
+                                        "impurity": 0.2777777777777777,
+                                        "samples": 6,
+                                        "value": {
+                                          "brickface": 1,
+                                          "cement": 0,
+                                          "foliage": 0,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 5
+                                        },
+                                        "label": "window",
+                                        "children": [
+                                          {
+                                            "id": 30,
+                                            "impurity": 0,
+                                            "samples": 1,
+                                            "value": {
+                                              "brickface": 1,
+                                              "cement": 0,
+                                              "foliage": 0,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 0
+                                            },
+                                            "label": "brickface",
+                                            "children": null
+                                          },
+                                          {
+                                            "id": 31,
+                                            "impurity": 0,
+                                            "samples": 5,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 0,
+                                              "foliage": 0,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 5
+                                            },
+                                            "label": "window",
+                                            "children": null
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": 32,
+                                    "impurity": 0,
+                                    "samples": 9,
+                                    "value": {
+                                      "brickface": 9,
+                                      "cement": 0,
+                                      "foliage": 0,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 0
+                                    },
+                                    "label": "brickface",
+                                    "children": null
+                                  }
+                                ]
+                              },
+                              {
+                                "id": 33,
+                                "feature": "exred-mean",
+                                "featureType": "numerical",
+                                "threshold": 1.666666705,
+                                "impurity": 0.1868878072231236,
+                                "samples": 129,
+                                "value": {
+                                  "brickface": 7,
+                                  "cement": 1,
+                                  "foliage": 5,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 116
+                                },
+                                "label": "window",
+                                "children": [
+                                  {
+                                    "id": 34,
+                                    "feature": "saturation-mean",
+                                    "featureType": "numerical",
+                                    "threshold": 0.846043775,
+                                    "impurity": 0.09419510884170923,
+                                    "samples": 122,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 1,
+                                      "foliage": 5,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 116
+                                    },
+                                    "label": "window",
+                                    "children": [
+                                      {
+                                        "id": 35,
+                                        "feature": "region-centroid-row",
+                                        "featureType": "numerical",
+                                        "threshold": 156.5,
+                                        "impurity": 0.017697704081632626,
+                                        "samples": 112,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 1,
+                                          "foliage": 0,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 111
+                                        },
+                                        "label": "window",
+                                        "children": [
+                                          {
+                                            "id": 36,
+                                            "impurity": 0,
+                                            "samples": 111,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 0,
+                                              "foliage": 0,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 111
+                                            },
+                                            "label": "window",
+                                            "children": null
+                                          },
+                                          {
+                                            "id": 37,
+                                            "impurity": 0,
+                                            "samples": 1,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 1,
+                                              "foliage": 0,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 0
+                                            },
+                                            "label": "cement",
+                                            "children": null
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": 38,
+                                        "feature": "hue-mean",
+                                        "featureType": "numerical",
+                                        "threshold": -2.0828184,
+                                        "impurity": 0.5,
+                                        "samples": 10,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 0,
+                                          "foliage": 5,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 5
+                                        },
+                                        "label": "foliage",
+                                        "children": [
+                                          {
+                                            "id": 39,
+                                            "impurity": 0,
+                                            "samples": 5,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 0,
+                                              "foliage": 5,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 0
+                                            },
+                                            "label": "foliage",
+                                            "children": null
+                                          },
+                                          {
+                                            "id": 40,
+                                            "impurity": 0,
+                                            "samples": 5,
+                                            "value": {
+                                              "brickface": 0,
+                                              "cement": 0,
+                                              "foliage": 0,
+                                              "grass": 0,
+                                              "path": 0,
+                                              "sky": 0,
+                                              "window": 5
+                                            },
+                                            "label": "window",
+                                            "children": null
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": 41,
+                                    "impurity": 0,
+                                    "samples": 7,
+                                    "value": {
+                                      "brickface": 7,
+                                      "cement": 0,
+                                      "foliage": 0,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 0
+                                    },
+                                    "label": "brickface",
+                                    "children": null
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": 42,
+                            "feature": "exgreen-mean",
+                            "featureType": "numerical",
+                            "threshold": -12.6666665,
+                            "impurity": 0.12608428386039205,
+                            "samples": 121,
+                            "value": {
+                              "brickface": 113,
+                              "cement": 4,
+                              "foliage": 3,
+                              "grass": 0,
+                              "path": 0,
+                              "sky": 0,
+                              "window": 1
+                            },
+                            "label": "brickface",
+                            "children": [
+                              {
+                                "id": 43,
+                                "feature": "rawblue-mean",
+                                "featureType": "numerical",
+                                "threshold": 38.666668,
+                                "impurity": 0.017389966143428748,
+                                "samples": 114,
+                                "value": {
+                                  "brickface": 113,
+                                  "cement": 0,
+                                  "foliage": 1,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 0
+                                },
+                                "label": "brickface",
+                                "children": [
+                                  {
+                                    "id": 44,
+                                    "impurity": 0,
+                                    "samples": 113,
+                                    "value": {
+                                      "brickface": 113,
+                                      "cement": 0,
+                                      "foliage": 0,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 0
+                                    },
+                                    "label": "brickface",
+                                    "children": null
+                                  },
+                                  {
+                                    "id": 45,
+                                    "impurity": 0,
+                                    "samples": 1,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 0,
+                                      "foliage": 1,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 0
+                                    },
+                                    "label": "foliage",
+                                    "children": null
+                                  }
+                                ]
+                              },
+                              {
+                                "id": 46,
+                                "feature": "region-centroid-row",
+                                "featureType": "numerical",
+                                "threshold": 124,
+                                "impurity": 0.5714285714285715,
+                                "samples": 7,
+                                "value": {
+                                  "brickface": 0,
+                                  "cement": 4,
+                                  "foliage": 2,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 1
+                                },
+                                "label": "cement",
+                                "children": [
+                                  {
+                                    "id": 47,
+                                    "feature": "region-centroid-col",
+                                    "featureType": "numerical",
+                                    "threshold": 127.5,
+                                    "impurity": 0.4444444444444445,
+                                    "samples": 3,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 0,
+                                      "foliage": 2,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 1
+                                    },
+                                    "label": "foliage",
+                                    "children": [
+                                      {
+                                        "id": 48,
+                                        "impurity": 0,
+                                        "samples": 2,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 0,
+                                          "foliage": 2,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 0
+                                        },
+                                        "label": "foliage",
+                                        "children": null
+                                      },
+                                      {
+                                        "id": 49,
+                                        "impurity": 0,
+                                        "samples": 1,
+                                        "value": {
+                                          "brickface": 0,
+                                          "cement": 0,
+                                          "foliage": 0,
+                                          "grass": 0,
+                                          "path": 0,
+                                          "sky": 0,
+                                          "window": 1
+                                        },
+                                        "label": "window",
+                                        "children": null
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": 50,
+                                    "impurity": 0,
+                                    "samples": 4,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 4,
+                                      "foliage": 0,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 0
+                                    },
+                                    "label": "cement",
+                                    "children": null
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": 51,
+                        "feature": "hue-mean",
+                        "featureType": "numerical",
+                        "threshold": -2.1812953999999998,
+                        "impurity": 0.18529061642772127,
+                        "samples": 139,
+                        "value": {
+                          "brickface": 0,
+                          "cement": 125,
+                          "foliage": 10,
+                          "grass": 0,
+                          "path": 0,
+                          "sky": 0,
+                          "window": 4
+                        },
+                        "label": "cement",
+                        "children": [
+                          {
+                            "id": 52,
+                            "feature": "vedge-sd",
+                            "featureType": "numerical",
+                            "threshold": 5.536857749999999,
+                            "impurity": 0.48,
+                            "samples": 15,
+                            "value": {
+                              "brickface": 0,
+                              "cement": 1,
+                              "foliage": 10,
+                              "grass": 0,
+                              "path": 0,
+                              "sky": 0,
+                              "window": 4
+                            },
+                            "label": "foliage",
+                            "children": [
+                              {
+                                "id": 53,
+                                "feature": "region-centroid-col",
+                                "featureType": "numerical",
+                                "threshold": 188.5,
+                                "impurity": 0.31999999999999984,
+                                "samples": 5,
+                                "value": {
+                                  "brickface": 0,
+                                  "cement": 1,
+                                  "foliage": 0,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 4
+                                },
+                                "label": "window",
+                                "children": [
+                                  {
+                                    "id": 54,
+                                    "impurity": 0,
+                                    "samples": 4,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 0,
+                                      "foliage": 0,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 4
+                                    },
+                                    "label": "window",
+                                    "children": null
+                                  },
+                                  {
+                                    "id": 55,
+                                    "impurity": 0,
+                                    "samples": 1,
+                                    "value": {
+                                      "brickface": 0,
+                                      "cement": 1,
+                                      "foliage": 0,
+                                      "grass": 0,
+                                      "path": 0,
+                                      "sky": 0,
+                                      "window": 0
+                                    },
+                                    "label": "cement",
+                                    "children": null
+                                  }
+                                ]
+                              },
+                              {
+                                "id": 56,
+                                "impurity": 0,
+                                "samples": 10,
+                                "value": {
+                                  "brickface": 0,
+                                  "cement": 0,
+                                  "foliage": 10,
+                                  "grass": 0,
+                                  "path": 0,
+                                  "sky": 0,
+                                  "window": 0
+                                },
+                                "label": "foliage",
+                                "children": null
+                              }
+                            ]
+                          },
+                          {
+                            "id": 57,
+                            "impurity": 0,
+                            "samples": 124,
+                            "value": {
+                              "brickface": 0,
+                              "cement": 124,
+                              "foliage": 0,
+                              "grass": 0,
+                              "path": 0,
+                              "sky": 0,
+                              "window": 0
+                            },
+                            "label": "cement",
+                            "children": null
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": 58,
+                    "impurity": 0,
+                    "samples": 132,
+                    "value": {
+                      "brickface": 0,
+                      "cement": 0,
+                      "foliage": 0,
+                      "grass": 0,
+                      "path": 132,
+                      "sky": 0,
+                      "window": 0
+                    },
+                    "label": "path",
+                    "children": null
+                  }
+                ]
+              },
+              {
+                "id": 59,
+                "impurity": 0,
+                "samples": 132,
+                "value": {
+                  "brickface": 0,
+                  "cement": 0,
+                  "foliage": 0,
+                  "grass": 132,
+                  "path": 0,
+                  "sky": 0,
+                  "window": 0
+                },
+                "label": "grass",
+                "children": null
+              }
+            ]
+          },
+          {
+            "id": 60,
+            "impurity": 0,
+            "samples": 132,
+            "value": {
+              "brickface": 0,
+              "cement": 0,
+              "foliage": 0,
+              "grass": 0,
+              "path": 0,
+              "sky": 132,
+              "window": 0
+            },
+            "label": "sky",
+            "children": null
           }
         ]
       }
