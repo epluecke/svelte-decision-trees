@@ -2,6 +2,22 @@
 <script>
   import * as d3 from 'd3';
   import panzoom from 'panzoom';
+  // tooltip package
+	import tippy, {followCursor} from 'tippy.js';
+
+
+  // declaration for tooltips
+	function tooltip(node, content) {
+		$effect(() => {
+			const tooltip = tippy(node, { 
+        followCursor: 'initial',
+        plugins: [followCursor],
+        content: content.toString()
+      });
+
+			return tooltip.destroy;
+		});
+	}
 
   // boolean variable that determines whether data about nodes, links, etc. is visible
   // (for testing purposes)
@@ -116,7 +132,7 @@
 
   // Compute the tree width; this approach will allow the width of the
   // SVG to scale according to the breadth (width) of the tree layout.
-  const root = d3.hierarchy(dataset.hierarchy);
+  const root = d3.hierarchy(dataset.hierarchy[0]);
   const dx = rectWidth * 1; // "width" of the nodes, i.e. space between node and its neighbours
   // flexible height drawing
   const dy = 250;
@@ -274,14 +290,20 @@
 </script>
 
 <!--HTML-->
-<div class="flex-column" style="width: 100vw; height: 100vh">
 
-  <nav>
-    <a href="/datasets">back</a>
-    <a href="/">home</a>
-  </nav>
+<div class="flex-column" style="width: 100%; height: 100%;">
 
-  <h1>{dataset.title}</h1>
+  <div class="flex-row">
+
+    <h1 style="margin: 0;">{dataset.title}</h1>
+    <div class="flex-item"></div>
+
+    <nav>
+      <a href="/datasets">back</a>
+      <a href="/">home</a>
+    </nav>
+    
+  </div>
 
 
   <div class="flex-row">
@@ -293,7 +315,7 @@
 
     <div>
       <input type="range" id="linkwidthfactor" name="linkwidthfactor" 
-             min="0.1" max={maxLinkWidthFactor} step="0.1" 
+             min="0.01" max={maxLinkWidthFactor} step="0.01" 
              bind:value={linkWidthFactor}
              oninput={() => linksShifted = computeLinksShifted()}/>
       <label for="linkwidthfactor">Link width factor</label>
@@ -372,19 +394,20 @@
         <!--nodes-->
         {#each root.descendants() as node}
           <g class="nodes" transform={nodeTransform(node)} >
-            <rect width={nodeWidth(node)} height={nodeHeight(node)} />
+            <rect width={nodeWidth(node)} height={nodeHeight(node)} use:tooltip={node.data.samples} />
           </g>
         {/each}
 
         <!--links/edges-->
         {#each classNames as cn} 
         <!--one set of links per class label-->
-          {#each linksShifted as link}
-          <!--each entry of beziers is the path string for a single link-->
+          {#each linksShifted as link}    <!--classnames schleife raus und link.classlabel statt cn???-->
+          <!--each entry of beziers is the path string for a specific link-->
 
             <path
               style={pathStyle(link,cn)}
               d={pathString(link)}
+              use:tooltip={link.value}
             />  
 
           {/each}
@@ -398,11 +421,11 @@
 
 <!--CSS-->
 <style>
+
   .flex-column {
     display: flex;
     flex-direction: column;
     /*gap: 10px;*/
-    padding: 8px;
     box-sizing: border-box;
 
     & > .flex-item {
@@ -421,14 +444,14 @@
 
   .flex-item {
     flex: 1;
-    border: dotted 5px rgba(0, 131, 11, 0.692);
+    /* border: dotted 5px rgba(0, 131, 11, 0.692);
     padding: 2px;
-    margin: 2px;
+    margin: 2px; */
     background-color: whitesmoke;
   }
 
   nav {
-    align-self: flex-end;
+    /* align-self: flex-end; */
     padding: 2px 0px;
 
     & > a {
@@ -451,7 +474,7 @@
   }
 
   rect{
-    fill: none;
+    fill: transparent;
     stroke: black;
   }
 </style>

@@ -4,7 +4,7 @@ export const load = async ({ fetch, params, parent, url, route }) => {
   console.log({params, url, route: route.id});
   const { datasetId } = params;
 
-  const highestId = 1;
+  const highestId = 4;
   if ( Number(datasetId) > highestId ) {
     throw error(404, `Dataset not found: ${datasetId} is not a valid id` );
   }
