@@ -142,11 +142,16 @@
   // Create a tree layout.
   const tree = d3.tree().nodeSize([dx, dy]);
   
-
   // Sort the tree and apply the layout.
   // Is this even needed? what does it do exactly?
   // root.sort((a, b) => d3.ascending(a.data.name, b.data.name));
   tree(root);
+
+
+  console.log(root);
+
+
+
 
   // Compute the extent of the tree.
   let x0 = Infinity;
@@ -158,17 +163,6 @@
 
   // Compute the adjusted width of the tree.
   const width = x1 - x0 + dx ; // pos(leftmost-leaf) - post(rightmost-leaf) + the nodewidth as buffer
-
-
-
-  // NEW STUFF
-  let fill = $state("lightgrey");
-	let strokewidth = $state(5);
-  let style1 = $derived(
-    "fill: " + fill +
-    "; stroke: darkblue; " +
-    "stroke-width: " + strokewidth + ";"
-  );
 
   // Extract the node positions from the tree layout.
   let nodePositions =  new Array(root.descendants().length);
@@ -263,13 +257,29 @@
   const nodeTransform = (d) => 
         `translate(${d.x-(nodeWidth(d)/2)},${d.y-(nodeHeight(d)/2)})`;
 
+  // Function that determines the label text for nodes
+  const labelText = (node) => (
+    node.data.feature ? 
+        // feature is defined => node is not a leaf
+        // check featureType: 
+        (node.data.featureType === "numerical" ?
+        // if "numerical", write feature name and threshold, 
+            `${node.data.feature} ≤ ${Math.round(node.data.threshold*1000)/1000}` :
+        // if "categorical", write feature name and all feature values
+            `${node.data.feature}?` //: [${node.data.threshold}]`
+        ) : // not a leaf
+        `class: ${node.data.label}` // leaf
+    )
+
+
   // Path string generator function for Bézier curves
   // C x1,y1  x2,y2  x,y -- x1,y1: control point 1; x2,y2: control point 2
   const pathString = (link) => 
-    `M${link.x0},${link.y0} ` +
+    `M${link.x0},${link.y0} ` + ` L${link.x1},${link.y1}`;
+    /* `M${link.x0},${link.y0} ` +
     `C${link.x0},${(link.y1+link.y0)/2}` +
     ` ${link.x1},${(link.y1+link.y0)/2}` +
-    ` ${link.x1},${link.y1}`;
+    ` ${link.x1},${link.y1}`; */
   
   // Width of the part of link that belongs to class cn (maybe we can skip this and 
   // insert it directly into the definition of pathStyle ..?)
@@ -285,6 +295,51 @@
 
   
   /* end of template literals */
+
+  /*
+   * Make new Array that contains  
+   */  
+   const computeLinksShifted2 = () => {
+    const linksShifted2 = root.links(); 
+    // Array of all links in the tree, each one is an object with attributes "source" and "target", 
+    // both of those are node objects just like in the hierarchy
+    linksShifted2.forEach( (link) => {
+      link.source.x = link.source.x 
+              + linkWidthFactor *
+                shiftLinksAtSource(link.source)[cn][link.target.data.id],
+      classNames.forEach( (cn) => {
+        linksShifted.push({ 
+          // source coordinates, shifted x
+          x0: link.source.x 
+              + linkWidthFactor *
+                shiftLinksAtSource(link.source)[cn][link.target.data.id], 
+          y0: link.source.y, 
+          // target coordinates, shifted x
+          x1: link.target.x 
+              + linkWidthFactor *
+                shiftLinksAtTarget(link.target)[cn], 
+          y1: link.target.y,
+          // associated class label
+          classLabel: cn,
+          // link width
+          value: link.target.data.value[cn]  
+          // value: {class0: value0, class1: value1, class2: value2, ...}
+        });
+      }
+      );  
+    });
+    return linksShifted;
+  };
+
+
+
+
+
+  console.log(root.links());
+  console.log(links);
+  $inspect(linksShifted);
+  $inspect(shiftedLinks);
+
 
 
 </script>
@@ -326,12 +381,12 @@
     
     {#if visible}
       <div id="info" class="flex-item">
-        <p>shift: {shiftLinksAtSource(root)}</p>
+        <!-- <p>shift: {shiftLinksAtSource(root)}</p>
         <p>path strings, shifted at target, with widths:
           {#each linksShifted as ls}
             <li>{pathString(ls)}&nbsp;</li>
           {/each}
-        </p>
+        </p> -->
         <!-- <p>viewBox dimensions: {viewBoxDimensions}</p> -->
         <!-- <p>node positions: 
           {#each nodePositions as nodePos}
@@ -354,13 +409,13 @@
           {#each linksShifted as link}
             <li>
               source: {link.x0}, {link.y0}; 
-              target: {link.x1}, {link.y1}; 
+              target: {link.x1}, {link.y1};
               class:  {link.classLabel};
               value:  {link.value}&nbsp;
             </li>
           {/each}
         </p>
-        <p>{nClasses} classes: {classNames}</p>
+        <!-- <p>{nClasses} classes: {classNames}</p> -->
         <!-- <p>links (pos):</p>
           <ol>
             {#each links as link}
@@ -372,7 +427,7 @@
               </li>
             {/each}
           </ol> -->
-        <p>shift amounts at target:</p>
+        <!-- <p>shift amounts at target:</p>
         <ul>
           {#each root.descendants() as node}
             <li>
@@ -382,7 +437,7 @@
               {/each}  
             </li>
           {/each}
-        </ul>
+        </ul> -->
 
       </div>
     {/if}
@@ -391,26 +446,29 @@
     <svg id="tree-svg" class="flex-item" viewBox={viewBoxDimensions}>
       <g use:initPanzoom>
 
+        <!--links/edges-->
+        {#each linksShifted as link}
+        <!--each entry of beziers is the path string for a specific link-->
+          <path
+            style={pathStyle(link,link.classLabel)}
+            d={pathString(link)}
+            use:tooltip={link.value}
+          />
+          {#if link.value > 0}
+            <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
+              {link.classLabel[0]}
+            </text>
+          {/if}
+        {/each}
+
         <!--nodes-->
         {#each root.descendants() as node}
           <g class="nodes" transform={nodeTransform(node)} >
             <rect width={nodeWidth(node)} height={nodeHeight(node)} use:tooltip={node.data.samples} />
+            <text text-anchor="start" dy={nodeHeight(node)*0.75} style="font: 14px sans-serif;">
+              {labelText(node)}
+            </text>
           </g>
-        {/each}
-
-        <!--links/edges-->
-        {#each classNames as cn} 
-        <!--one set of links per class label-->
-          {#each linksShifted as link}    <!--classnames schleife raus und link.classlabel statt cn???-->
-          <!--each entry of beziers is the path string for a specific link-->
-
-            <path
-              style={pathStyle(link,cn)}
-              d={pathString(link)}
-              use:tooltip={link.value}
-            />  
-
-          {/each}
         {/each}
           
       </g>
