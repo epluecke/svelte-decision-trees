@@ -6,13 +6,13 @@
 	import tippy, {followCursor} from 'tippy.js';
 
 
-  // declaration for tooltips
-	function tooltip(node, content) {
+  function tooltip(node, content) {
 		$effect(() => {
 			const tooltip = tippy(node, { 
         followCursor: 'initial',
         plugins: [followCursor],
-        content: content.toString()
+        allowHTML: true,
+        content: content
       });
 
 			return tooltip.destroy;
@@ -184,6 +184,7 @@
     });
   });
 
+  /* 
   const shift = (link, factor) => {
     return { 
         // source coordinates, shifted x
@@ -204,17 +205,24 @@
     };
   };
 
-  let shiftedLinks = $derived(links.map((link) => shift(link,linkWidthFactor)));  
+  let shiftedLinks = $derived(links.map((link) => shift(link,linkWidthFactor)));   
+  */
   
-  /* function addXShift(link, factor) {
+  /* 
+  function addXShift(link, factor) {
 		return {x0: link.x0 + factor * shiftt, 
 						y0: link.y0, 
 						x1: link.x1 + factor * shiftt, 
 						y1: link.y1};
-	} */
+	} 
+  */
 
   /*
-   * Make new Array that contains  
+   * Make new Array that contains the links split by class,
+   * with partial data for source and target nodes (only 
+   * what is needed for the visualisation), and shifted 
+   * x-coordinates (such that the links do not overlap at
+   * their start and end points).
    */  
   const computeLinksShifted = () => {
     const linksShifted = [];
@@ -233,9 +241,33 @@
           y1: link.target.y,
           // associated class label
           classLabel: cn,
-          // link width
-          value: link.target.data.value[cn]  
-          // value: {class0: value0, class1: value1, class2: value2, ...}
+          // link width -- value: {class0: value0, class1: value1, class2: value2, ...}
+          value: link.target.data.value[cn], 
+          // partial data from source node
+          /* source: {
+            feature: link.source.data.feature,
+            featureType: link.source.data.featureType,
+            threshold: link.source.data.threshold,
+            label: link.source.data.label,
+            samples: link.source.data.samples
+          }, */
+          // split / decision made in source node of this link
+          decisionInSource: `${link.source.data.feature}` 
+            + (
+              link.source.data.featureType === "categorical"?
+                ` = ${link.source.data.threshold[link.source.children.findIndex((d) => d === link.target)]}` //d.children.findIndex((c) => c == link.target)
+                : ( // if condition below is true, link.target is first/left child of link.source
+                    link.source.children.findIndex((d) => d === link.target) === 0 ? " ≤ " : " > "
+                  ) + `${link.source.data.threshold}`
+            )
+          /* // partial data from target node
+          target: {
+            feature: link.target.data.feature,
+            featureType: link.target.data.featureType,
+            threshold: link.target.data.threshold,
+            label: link.target.data.label,
+            samples: link.target.data.samples
+          } */
         });
       }
       );  
@@ -269,17 +301,16 @@
             `${node.data.feature}?` //: [${node.data.threshold}]`
         ) : // not a leaf
         `class: ${node.data.label}` // leaf
-    )
-
+  )
 
   // Path string generator function for Bézier curves
   // C x1,y1  x2,y2  x,y -- x1,y1: control point 1; x2,y2: control point 2
   const pathString = (link) => 
-    `M${link.x0},${link.y0} ` + ` L${link.x1},${link.y1}`;
-    /* `M${link.x0},${link.y0} ` +
+    // `M${link.x0},${link.y0} ` + ` L${link.x1},${link.y1}`;
+    `M${link.x0},${link.y0} ` +
     `C${link.x0},${(link.y1+link.y0)/2}` +
     ` ${link.x1},${(link.y1+link.y0)/2}` +
-    ` ${link.x1},${link.y1}`; */
+    ` ${link.x1},${link.y1}`;
   
   // Width of the part of link that belongs to class cn (maybe we can skip this and 
   // insert it directly into the definition of pathStyle ..?)
@@ -296,49 +327,12 @@
   
   /* end of template literals */
 
-  /*
-   * Make new Array that contains  
-   */  
-   const computeLinksShifted2 = () => {
-    const linksShifted2 = root.links(); 
-    // Array of all links in the tree, each one is an object with attributes "source" and "target", 
-    // both of those are node objects just like in the hierarchy
-    linksShifted2.forEach( (link) => {
-      link.source.x = link.source.x 
-              + linkWidthFactor *
-                shiftLinksAtSource(link.source)[cn][link.target.data.id],
-      classNames.forEach( (cn) => {
-        linksShifted.push({ 
-          // source coordinates, shifted x
-          x0: link.source.x 
-              + linkWidthFactor *
-                shiftLinksAtSource(link.source)[cn][link.target.data.id], 
-          y0: link.source.y, 
-          // target coordinates, shifted x
-          x1: link.target.x 
-              + linkWidthFactor *
-                shiftLinksAtTarget(link.target)[cn], 
-          y1: link.target.y,
-          // associated class label
-          classLabel: cn,
-          // link width
-          value: link.target.data.value[cn]  
-          // value: {class0: value0, class1: value1, class2: value2, ...}
-        });
-      }
-      );  
-    });
-    return linksShifted;
-  };
 
 
-
-
-
-  console.log(root.links());
-  console.log(links);
+  /* console.log(root.links());
+  console.log(links); */
   $inspect(linksShifted);
-  $inspect(shiftedLinks);
+  // $inspect(shiftedLinks);
 
 
 
@@ -452,7 +446,7 @@
           <path
             style={pathStyle(link,link.classLabel)}
             d={pathString(link)}
-            use:tooltip={link.value}
+            use:tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
           />
           {#if link.value > 0}
             <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
