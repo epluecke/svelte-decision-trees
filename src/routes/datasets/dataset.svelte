@@ -7,7 +7,8 @@
 </script>
 
 <h2>{title}</h2>
-<a href="/datasets/{id}">see vis</a>
+<a href="/datasets/tree/{id}">see full tree (explore)</a> &nbsp;&nbsp;
+<a href="/datasets/grow/{id}">grow tree</a>
 <p>
   Total no. of samples: {total_samples}
 </p>
