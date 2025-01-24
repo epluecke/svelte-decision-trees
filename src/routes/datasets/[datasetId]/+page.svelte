@@ -9,7 +9,7 @@
   function tooltip(node, content) {
 		$effect(() => {
 			const tooltip = tippy(node, { 
-        followCursor: 'initial',
+        followCursor: 'true',
         plugins: [followCursor],
         allowHTML: true,
         content: content
@@ -336,6 +336,17 @@
 
 
 
+  // try some stuff: click on node -> some action happens
+  //variable Init
+	let count = $state(0);
+	//function to be called on click
+	function incrementCount() {
+		//incremtent
+		count++
+	}
+
+
+
 </script>
 
 <!--HTML-->
@@ -457,10 +468,15 @@
 
         <!--nodes-->
         {#each root.descendants() as node}
-          <g class="nodes" transform={nodeTransform(node)} >
-            <rect width={nodeWidth(node)} height={nodeHeight(node)} use:tooltip={node.data.samples} />
-            <text text-anchor="start" dy={nodeHeight(node)*0.75} style="font: 14px sans-serif;">
-              {labelText(node)}
+          <!-- svelte-ignore a11y_click_events_have_key_events -->
+          <g class="nodes" transform={nodeTransform(node)}
+            use:tooltip={`${node.data.samples} ${node.data.samples===1?"sample":"samples"}`}
+            onclick={incrementCount}
+          >
+            <rect width={nodeWidth(node)} height={nodeHeight(node)} />
+            <text text-anchor="middle" dx={nodeWidth(node)/2} dy={nodeHeight(node)*0.75} style="font: 14px sans-serif; text-align: left;">
+              <!-- {labelText(node)} -->
+              {count}
             </text>
           </g>
         {/each}
