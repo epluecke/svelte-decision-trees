@@ -1,0 +1,93 @@
+{
+  "total_samples": 2310,
+  "train_samples": 924,
+  "prune_samples": 693,
+  "test_samples": 693,
+  "features": [
+    {
+      "name": "region-centroid-col",
+      "type": "numerical"
+    },
+    {
+      "name": "region-centroid-row",
+      "type": "numerical"
+    },
+    {
+      "name": "region-pixel-count",
+      "type": "numerical"
+    },
+    {
+      "name": "short-line-density-5",
+      "type": "numerical"
+    },
+    {
+      "name": "short-line-density-2",
+      "type": "numerical"
+    },
+    {
+      "name": "vedge-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "vedge-sd",
+      "type": "numerical"
+    },
+    {
+      "name": "hedge-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "hedge-sd",
+      "type": "numerical"
+    },
+    {
+      "name": "intensity-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "rawred-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "rawblue-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "rawgreen-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "exred-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "exblue-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "exgreen-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "value-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "saturation-mean",
+      "type": "numerical"
+    },
+    {
+      "name": "hue-mean",
+      "type": "numerical"
+    }
+  ],
+  "class_names": [
+    "brickface",
+    "cement",
+    "foliage",
+    "grass",
+    "path",
+    "sky",
+    "window"
+  ]
+}

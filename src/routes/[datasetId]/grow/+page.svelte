@@ -184,39 +184,6 @@
     });
   });
 
-  /* 
-  const shift = (link, factor) => {
-    return { 
-        // source coordinates, shifted x
-        x0: link.x0 
-            + factor *
-              shiftLinksAtSource(link.source)[cn][link.target.data.id], 
-				y0: link.y0, 
-        // target coordinates, shifted x
-				x1: link.x1
-            + factor *
-              shiftLinksAtTarget(link.target)[cn], 
-				y1: link.y1,
-        // associated class label
-        classLabel: cn,
-        // link width
-        value: link.target.data.value[cn]
-        // value: {class0: value0, class1: value1, class2: value2, ...}
-    };
-  };
-
-  let shiftedLinks = $derived(links.map((link) => shift(link,linkWidthFactor)));   
-  */
-  
-  /* 
-  function addXShift(link, factor) {
-		return {x0: link.x0 + factor * shiftt, 
-						y0: link.y0, 
-						x1: link.x1 + factor * shiftt, 
-						y1: link.y1};
-	} 
-  */
-
   /*
    * Make new Array that contains the links split by class,
    * with partial data for source and target nodes (only 

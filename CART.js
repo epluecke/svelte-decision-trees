@@ -2,9 +2,6 @@
  * CART - Original Tennis Example by Quinlan (1993)
  *
  *
- *
- *
- *
  */
 
 /* Class definitions for Tree and Node
@@ -44,41 +41,6 @@ function getMin(obj) {
   return [currKey, currVal];
 }
 
-// helper function to compute the argMin and min from the properties of an object
-function getMin1(obj) {
-  
-  // search for min value in object and return the corresponding property name
-  const result = Object.entries(obj).reduce((acc, [key, value]) => {
-    acc["min"] = acc["min"] ?  acc["min"][1] < value ? acc["min"] : [key, value] : [key, value];
-    return acc;
-  }, {});
-  
-  return result["min"];
-}
-
-// helper function to compute the argMin and min from the properties of an object
-function getMin_old(object) {
-  
-  // search for min value in object and return the corresponding property name
-  const min = Object.keys(object).reduce((a, k) => Math.min(a, object[k]), Infinity);
-  const argMin = Object.keys(object).filter(k => object[k] === min)[0];
-
-  return [argMin, min];
-}
-
-// helper function to compute the argMin and min from a Map (minimum value and key thereof)
-// returns an array arr where arr[0] = argMin and arr[1] = min
-// if there is more than one entry with the minimum value, then only the first one is returned
-function getMinMap(map) {
-  
-  let currKey;
-  let currVal = Infinity;
-  
-  map.forEach((_value, key) => { if (_value < currVal) { currVal = _value; currKey = key; } });
-  
-  return [currKey, currVal];
-}
-
 // Analogous to getMin, a function that gets key and value for the maximum of an object that contains numerical values
 function getMax(obj) {
   
@@ -88,17 +50,6 @@ function getMax(obj) {
   Object.entries(obj).forEach(([key,value]) => { if (value > currVal) { currVal = value; currKey = key; } });
   
   return [currKey, currVal];
-}
-
-// helper function to compute the argMax and max from the properties of an object
-// old version, analogous to getMin_old (?)
-function getMax_old(object) {
-  
-  // search for max value in object and return the corresponding property name
-  const max = Object.keys(object).reduce((a, k) => Math.max(a, object[k]), -Infinity);
-  const argMax = Object.keys(object).filter(k => object[k] === max)[0];
-
-  return [argMax, max];
 }
 
 // function to extract unique values from an array using the filter method
@@ -128,20 +79,6 @@ function computeValueCounts(examples, attribute, attributeValues) {
   return valueCounts;
 }
 
-// Function that computes the computes the share of all samples that belong to a certain class; returns an Object
-function computeTargetSharesObject(examples, targetAttribute = "target", targetAttributeValues) {
-  /* For each target label (class), compute the share of examples belonging to this class. */
-  let targetCounts = computeValueCounts(examples, targetAttribute, targetAttributeValues);
-
-  let targetShares = {};
-  let numObjects = examples.length;
-  for (let target in targetCounts) {
-      targetShares[target] = targetCounts[target] / numObjects;
-  }
-  
-  return targetShares;
-}
-
 // Function that computes the computes the share of all samples that belong to a certain class; returns an Array
 function computeTargetSharesArray(examples, targetAttribute = "target", targetAttributeValues) {
   /* For each target label (class), compute the share of examples belonging to this class. */
@@ -156,7 +93,7 @@ function computeTargetSharesArray(examples, targetAttribute = "target", targetAt
   return targetShares;
 }
 
-/* Helper functions for calculating the Gini Index, Entropy, etc. */
+/* Helper functions for calculating Gini Index, Entropy, etc. */
 
 // helper function to compute entropy of a set of examples w.r.t. the given targetAttribute
 function entropy(examples, targetAttribute = "target", targetAttributeValues) {
@@ -274,13 +211,12 @@ function determineOptimalSplit(examples, attribute, targetAttribute = "target", 
 // CART algorithm: implementation following "The Elements of Statistical Learning"
 // handles both numerical (continuous) and categorical attributes
 
-/* 
-Parameters:
-  - examples: the training examples, 
-  - targetAttribute: the attribute whose value is to be predicted by the tree,
-  - attributes: list of candidates for best split attribute.
-Returns a decision tree that correctly classifies the given examples.
-*/
+/* Parameters:
+ * - examples: the training examples, 
+ * - targetAttribute: the attribute whose value is to be predicted by the tree,
+ * - attributes: list of candidates for best split attribute.
+ * Returns a decision tree that correctly classifies the given examples.
+ */
   
 function CART(examples, attributes, targetAttribute = "target", targetAttributeValues, nodeId = 0) { 
   
