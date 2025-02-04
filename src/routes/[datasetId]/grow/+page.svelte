@@ -1,44 +1,11 @@
 <!--JavaScript-->
 <script>
-  import * as d3 from 'd3';
-  import panzoom from 'panzoom';
-  // tooltip package
-	import tippy, {followCursor} from 'tippy.js';
+  import * as visTools from './visToolbox.svelte.js';
+  import * as d3 from 'd3'; // for the initial tree layout (node and link positions)
 
-
-  function tooltip(node, content) {
-		$effect(() => {
-			const tooltip = tippy(node, { 
-        followCursor: 'true',
-        plugins: [followCursor],
-        allowHTML: true,
-        content: content
-      });
-
-			return tooltip.destroy;
-		});
-	}
-
-  // boolean variable that determines whether data about nodes, links, etc. is visible
-  // (for testing purposes)
-  let visible = $state();
-
+  // Import data loaded in +page.js 
   let { data } = $props();
   const { dataset } = data;
-
-	let instance;
-
-  function initPanzoom(node) {
-    instance = panzoom(node, {
-      //transformOrigin: {x: 0.75, y: 0.5},
-      maxZoom: 10,
-      minZoom: 0.5,
-      //initialZoom: 1,
-      bounds: true,
-      boundsPadding: 0.01,
-      smoothScroll: false
-    });
-	}
 
 
   /* HELPER FUNCTIONS FOR SHIFTING LINKS IN X-DIRECTION */
@@ -334,12 +301,6 @@
 
 
   <div class="flex-row">
-
-    <div>
-      <input id="info-checkbox" type="checkbox" bind:checked={visible} />
-      <label for="info-checkbox">Show info about variables/data</label>
-    </div>
-
     <div>
       <input type="range" id="linkwidthfactor" name="linkwidthfactor" 
              min="0.01" max={maxLinkWidthFactor} step="0.01" 
@@ -351,72 +312,8 @@
 
   <div class="flex-row flex-item">
     
-    {#if visible}
-      <div id="info" class="flex-item">
-        <!-- <p>shift: {shiftLinksAtSource(root)}</p>
-        <p>path strings, shifted at target, with widths:
-          {#each linksShifted as ls}
-            <li>{pathString(ls)}&nbsp;</li>
-          {/each}
-        </p> -->
-        <!-- <p>viewBox dimensions: {viewBoxDimensions}</p> -->
-        <!-- <p>node positions: 
-          {#each nodePositions as nodePos}
-            {nodePos.x}, {nodePos.y} &nbsp;
-          {/each}
-        </p> -->
-        <p>links:
-          {#each links as link}
-            <li>
-              source: {link.x0}, {link.y0}; 
-              target: {link.x1}, {link.y1}; 
-              values:   
-                {#each classNames as cn}
-                  {link.values[cn]}&nbsp;
-                {/each}
-            </li>
-          {/each}
-        </p>
-        <p>links shifted:
-          {#each linksShifted as link}
-            <li>
-              source: {link.x0}, {link.y0}; 
-              target: {link.x1}, {link.y1};
-              class:  {link.classLabel};
-              value:  {link.value}&nbsp;
-            </li>
-          {/each}
-        </p>
-        <!-- <p>{nClasses} classes: {classNames}</p> -->
-        <!-- <p>links (pos):</p>
-          <ol>
-            {#each links as link}
-              <li>
-                {link.x0} {link.y0} {link.x1} {link.y1}, 
-                {#each classNames as cn}
-                  {cn}: {link.widths[cn]}&nbsp;
-                {/each}
-              </li>
-            {/each}
-          </ol> -->
-        <!-- <p>shift amounts at target:</p>
-        <ul>
-          {#each root.descendants() as node}
-            <li>
-              links with target node {node.data.id}: 
-              {#each classNames as cn}
-                {cn} {shiftLinksAtTarget(node)[cn]};&nbsp;
-              {/each}  
-            </li>
-          {/each}
-        </ul> -->
-
-      </div>
-    {/if}
-    
-
     <svg id="tree-svg" class="flex-item" viewBox={viewBoxDimensions}>
-      <g use:initPanzoom>
+      <g use:visTools.initPanzoom>
 
         <!--links/edges-->
         {#each linksShifted as link}
@@ -424,7 +321,7 @@
           <path
             style={pathStyle(link,link.classLabel)}
             d={pathString(link)}
-            use:tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
+            use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
           />
           {#if link.value > 0}
             <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
@@ -437,7 +334,7 @@
         {#each root.descendants() as node}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           <g class="nodes" transform={nodeTransform(node)}
-            use:tooltip={`${node.data.samples} ${node.data.samples===1?"sample":"samples"}`}
+            use:visTools.tooltip={`${node.data.samples} ${node.data.samples===1?"sample":"samples"}`}
             onclick={incrementCount}
           >
             <rect width={nodeWidth(node)} height={nodeHeight(node)} />
