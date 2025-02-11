@@ -1,4 +1,8 @@
+/* Load function for the hierarchical tree data and properties file 
+ * (bundled as object "dataset"). 
+ */
 import { error } from '@sveltejs/kit';
+import { hierarchy } from 'd3';
 
 export const load = async ({ fetch, params, parent, url, route }) => {
   console.log({params, url, route: route.id});
@@ -12,6 +16,8 @@ export const load = async ({ fetch, params, parent, url, route }) => {
   const response = await fetch(`http://localhost:4000/datasets/${datasetId}`);
   const dataset = await response.json();
   return {
-    dataset
+    title: dataset.title,
+    properties: dataset.properties,
+    hierarchy: dataset.hierarchy
   };
 }

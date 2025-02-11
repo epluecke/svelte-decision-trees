@@ -1,5 +1,6 @@
-import panzoom from 'panzoom'; // zoom on visualisation
-import tippy, {followCursor} from 'tippy.js'; // tooltips on nodes and links
+/* Pan/zoom functionality and tooltips for nodes and links. */
+import panzoom from 'panzoom';
+import tippy, {followCursor} from 'tippy.js';
 
 // Tooltips
 export function tooltip(node, content) {
@@ -14,7 +15,7 @@ export function tooltip(node, content) {
   });
 }
 
-// Zoom functionality
+// Pan/zoom functionality
 let instance;
 
 export function initPanzoom(node) {

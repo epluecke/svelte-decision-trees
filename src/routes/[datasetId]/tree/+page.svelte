@@ -1,4 +1,3 @@
-<!-- svelte-ignore state_referenced_locally -->
 <!--JavaScript-->
 <script>
   import * as visTools from './visToolbox.svelte.js'; // zoom and tooltips
@@ -10,24 +9,24 @@
   let visible = $state();
 
   let { data } = $props();
-  const { dataset } = data;
+  const { title, properties, hierarchy } = data;
 
 
-/* Actual tree layout computation starts here... */
+  /* TREE LAYOUT COMPUTATION */
 
   // Height and width of the rectangles that represent nodes
   const rectWidth = 150,
-  //const rectWidth = dataset.properties.num_samples, 
+  //const rectWidth = properties.num_samples, 
         leafRectWidth = rectWidth - 10, 
         rectHeight = 20, 
         leafRectHeight = rectHeight;
   const maxLinkWidthFactor = 
-        rectWidth / dataset.properties.train_samples;
+        rectWidth / properties.train_samples;
   
   let linkWidthFactor = $state(maxLinkWidthFactor);
 
   // number of classes in the data set
-  const classNames = dataset.properties.class_names;
+  const classNames = properties.class_names;
   const nClasses = classNames.length;
 
   // Color scheme for nodes (according to class/label)
@@ -38,7 +37,7 @@
 
   // Compute the tree width; this approach will allow the width of the
   // SVG to scale according to the breadth (width) of the tree layout.
-  const root = d3.hierarchy(dataset.hierarchy[0]);
+  const root = d3.hierarchy(hierarchy[0]);
   const dx = rectWidth * 1; // "width" of the nodes, i.e. space between node and its neighbours
   // flexible height drawing
   const dy = 250;
@@ -85,10 +84,11 @@
   });
 
   let linksShifted = $derived(computeShiftedLinks(root,classNames,linkWidthFactor));
-/* End of actual tree layout computation. */
+  
+  /* END OF TREE LAYOUT COMPUTATION */
 
 
-/* TEMPLATE LITERALS USED IN HTML PART (VIS) */  
+  /* TEMPLATE LITERALS USED IN HTML PART (VIS) */  
   
   // Build template literal for SVG viewBox dimensions
   const viewBoxDimensions = `${x0-(dx/2)} ${-dy/4} ${width} ${height}`;
@@ -136,10 +136,7 @@
   const pathStyle = (link) => 
       `fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${linkWidth(link)};`;
   
-/* End of template literals used in HTML part (vis). */
-
-
-
+  /* END OF TEMPLATE LITERALS FOR VIS (HTML PART) */
 
 
   /* console.log(root.links());
@@ -155,7 +152,7 @@
 
   <div class="flex-row">
 
-    <h1 style="margin: 0;">{dataset.title}</h1>
+    <h1 style="margin: 0;">{ title }</h1>
     <div class="flex-item"></div>
 
     <nav>

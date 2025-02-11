@@ -3,7 +3,7 @@
   [
     {
       "id": 0,
-      "title": "Tennis Mixed",
+      "title": "Tennis",
       "properties": {
         "total_samples": 14,
         "train_samples": 14,
