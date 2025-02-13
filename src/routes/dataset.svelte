@@ -1,25 +1,25 @@
 <script>
   let { dataset } = $props();
   const { id, title, properties } = dataset;
-  const { total_samples, train_samples, prune_samples, test_samples, features, class_names } = properties;
-  const num_features = features.length;
-  const num_classes = class_names.length;
+  const { totalSamples, trainSamples, pruneSamples, testSamples, features, targetValues } = properties;
+  const numFeatures = features.length;
+  const numClasses = targetValues.length;
 </script>
 
 <h2>{title}</h2>
-<a href="/{id}/tree">show full tree (explore)</a> &nbsp;&nbsp;
+<a href="/{id}/tree">show full tree</a> &nbsp;&nbsp;
 <a href="/{id}/grow">grow tree</a> &nbsp;&nbsp;
-<a href="/{id}/csv-raw">show raw data (csv)</a>
+<a href="/{id}/csv">show raw data</a>
 <p>
-  Total no. of samples: {total_samples}
+  Total no. of samples: {totalSamples}
 </p>
 <ul>
-  <li>Training: {train_samples}</li>
-  <li>Pruning: {prune_samples}</li>
-  <li>Testing: {test_samples}</li>
+  <li>Training: {trainSamples}</li>
+  <li>Pruning: {pruneSamples}</li>
+  <li>Testing: {testSamples}</li>
 </ul>
 
-No. of features: {num_features}
+No. of features: {numFeatures}
 <ul>
   {#each features as feature}
     <li>{feature.name} &mdash; {feature.type}</li>
@@ -42,10 +42,10 @@ No. of features: {num_features}
 	</tbody>
 </table> -->
 
-No. of classes: {num_classes}
+No. of classes: {numClasses}
 <ul>
-  {#each class_names as className}
-    <li>{className}</li>
+  {#each targetValues as targetValue}
+    <li>{targetValue}</li>
   {/each}
 </ul>
 <hr />

@@ -5,10 +5,10 @@
       "id": 0,
       "title": "Tennis",
       "properties": {
-        "total_samples": 14,
-        "train_samples": 14,
-        "prune_samples": 0,
-        "test_samples": 0,
+        "totalSamples": 14,
+        "trainSamples": 14,
+        "pruneSamples": 0,
+        "testSamples": 0,
         "features": [
           {
             "name": "outlook", 
@@ -27,7 +27,8 @@
             "type": "categorical"
           }
         ],
-        "class_names": [
+        "target": "playTennis",
+        "targetValues": [
           "true",
           "false"
         ]
@@ -147,10 +148,10 @@
       "id": 1,
       "title": "Iris",
       "properties": {
-        "total_samples": 150,
-        "train_samples": 150,
-        "prune_samples": 0,
-        "test_samples": 0,
+        "totalSamples": 150,
+        "trainSamples": 150,
+        "pruneSamples": 0,
+        "testSamples": 0,
         "features": [
           {
             "name": "sepal length", 
@@ -169,7 +170,8 @@
             "type": "numerical"
           }
         ],
-        "class_names": [
+        "target": "class",
+        "targetValues": [
           "setosa",
           "versicolor",
           "virginica"
@@ -419,10 +421,10 @@
       "id": 2,
       "title": "Image Segmentation",
       "properties": {
-        "total_samples": 2310,
-        "train_samples": 924,
-        "prune_samples": 693,
-        "test_samples": 693,
+        "totalSamples": 2310,
+        "trainSamples": 924,
+        "pruneSamples": 693,
+        "testSamples": 693,
         "features": [
           {
             "name": "region-centroid-col",
@@ -501,7 +503,8 @@
             "type": "numerical"
           }
         ],
-        "class_names": [
+        "target": "class",
+        "targetValues": [
           "brickface",
           "cement",
           "foliage",
@@ -3359,10 +3362,10 @@
       "id": 3,
       "title": "Mushroom",
       "properties": {
-        "total_samples": 8124,
-        "train_samples": 3250,
-        "prune_samples": 2437,
-        "test_samples": 2437,
+        "totalSamples": 8124,
+        "trainSamples": 3250,
+        "pruneSamples": 2437,
+        "testSamples": 2437,
         "features": [
           {
             "name": "cap-shape",
@@ -3453,7 +3456,8 @@
             "type": "categorical"
           }
         ],
-        "class_names": [
+        "target": "class",
+        "targetValues": [
           "poisonous",
           "edible"
         ]

@@ -1,7 +1,7 @@
 <!--JavaScript-->
 <script>
-  import * as visTools from './visToolbox.svelte.js'; // zoom and tooltips
-  import { computeShiftedLinks } from './linkShifting.js';
+  import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
+  import { computeShiftedLinks } from '$lib/linkShifting.js';
   import * as d3 from 'd3';
   
   // boolean variable that determines whether data about nodes, links, etc. is visible
@@ -16,23 +16,23 @@
 
   // Height and width of the rectangles that represent nodes
   const rectWidth = 150,
-  //const rectWidth = properties.num_samples, 
+  //const rectWidth = properties.numSamples, 
         leafRectWidth = rectWidth - 10, 
         rectHeight = 20, 
         leafRectHeight = rectHeight;
   const maxLinkWidthFactor = 
-        rectWidth / properties.train_samples;
+        rectWidth / properties.trainSamples;
   
   let linkWidthFactor = $state(maxLinkWidthFactor);
 
   // number of classes in the data set
-  const classNames = properties.class_names;
-  const nClasses = classNames.length;
+  const targetValues = properties.targetValues;
+  const nClasses = targetValues.length;
 
   // Color scheme for nodes (according to class/label)
   const color = d3.scaleOrdinal(d3.schemeObservable10);
   // Set the array of class names as the domain of the color scheme 
-  const dom = classNames;
+  const dom = targetValues;
   color.domain(dom);
 
   // Compute the tree width; this approach will allow the width of the
@@ -83,7 +83,7 @@
     });
   });
 
-  let linksShifted = $derived(computeShiftedLinks(root,classNames,linkWidthFactor));
+  let linksShifted = $derived(computeShiftedLinks(root,targetValues,linkWidthFactor));
   
   /* END OF TREE LAYOUT COMPUTATION */
 
@@ -139,8 +139,8 @@
   /* END OF TEMPLATE LITERALS FOR VIS (HTML PART) */
 
 
-  /* console.log(root.links());
-  console.log(links); */
+  console.log(root.children[0]);
+  // console.log(links);
   $inspect(linksShifted);
   // $inspect(shiftedLinks);
 
@@ -156,7 +156,7 @@
     <div class="flex-item"></div>
 
     <nav>
-      <a href="/">home</a>
+      <a href="/">back</a>
     </nav>
     
   </div>
@@ -173,7 +173,7 @@
       <input type="range" id="linkwidthfactor" name="linkwidthfactor" 
              min="0.01" max={maxLinkWidthFactor} step="0.01" 
              bind:value={linkWidthFactor} />
-             <!-- oninput={() => linksShifted = computeShiftedLinks(root,classNames,linkWidthFactor)} -->
+             <!-- oninput={() => linksShifted = computeShiftedLinks(root,targetValues,linkWidthFactor)} -->
       <label for="linkwidthfactor">Link width factor</label>
     </div>
   </div>
@@ -200,7 +200,7 @@
               source: {link.x0}, {link.y0}; 
               target: {link.x1}, {link.y1}; 
               values:   
-                {#each classNames as cn}
+                {#each targetValues as cn}
                   {link.values[cn]}&nbsp;
                 {/each}
             </li>
@@ -216,13 +216,13 @@
             </li>
           {/each}
         </p>
-        <!-- <p>{nClasses} classes: {classNames}</p> -->
+        <!-- <p>{nClasses} classes: {targetValues}</p> -->
         <!-- <p>links (pos):</p>
           <ol>
             {#each links as link}
               <li>
                 {link.x0} {link.y0} {link.x1} {link.y1}, 
-                {#each classNames as cn}
+                {#each targetValues as cn}
                   {cn}: {link.widths[cn]}&nbsp;
                 {/each}
               </li>
@@ -233,7 +233,7 @@
           {#each root.descendants() as node}
             <li>
               links with target node {node.data.id}: 
-              {#each classNames as cn}
+              {#each targetValues as cn}
                 {cn} {shiftLinksAtTarget(node)[cn]};&nbsp;
               {/each}  
             </li>
@@ -263,7 +263,6 @@
 
         <!--nodes-->
         {#each root.descendants() as node}
-          <!-- svelte-ignore a11y_click_events_have_key_events -->
           <g class="nodes" transform={nodeTransform(node)}
             use:visTools.tooltip={`${node.data.samples} ${node.data.samples===1?"sample":"samples"}`}
           >

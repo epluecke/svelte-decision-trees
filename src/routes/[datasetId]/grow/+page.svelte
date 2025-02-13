@@ -1,73 +1,65 @@
 <!--JavaScript-->
 <script>
-  import * as visTools from './visToolbox.svelte.js'; // zoom and tooltips
-  import { computeShiftedLinks } from './linkShifting.js';
-  import * as d3 from 'd3';
+  import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
+  import { computeShiftedLinks } from '$lib/linkShifting.js';
+  import { CART } from './CARTstep.js';
+  // library for parsing CSV data 
+  import Papa from 'papaparse';
+	// import { parse } from 'svelte/compiler';
   
-  // boolean variable that determines whether data about nodes, links, etc. is visible
-  // (for testing purposes)
-  let visible = $state();
-
   let { data } = $props();
   const { title, properties, hierarchy, csv } = data;
+  // parsedCSV.data: an array of objects, each of which corresponds to one row in the CSV file
+  const parsedCSV = Papa.parse(csv, {
+	    delimiter: ",",
+      newline: "\n",
+      header: true}
+    );
+
+  // console.log(parsedCSV.data);
+  // console.log(title);
+  // console.log(properties);
+
+  // Building the root node via CART call (and prep work):
+  // Return value: [nodeId, root], where nodeId is the next free node id
+  const [nodeId, root] = CART(parsedCSV.data, properties.features, properties.target, properties.targetValues, 0)
+
+  console.log(nodeId);
+  console.log(root);
 
 
-  /* TREE GROWING VIS */
-
-  // height and width of node rectangles
-  const rectWidth = 150,
-  //const rectWidth = properties.num_samples, 
-        leafRectWidth = rectWidth - 10, 
-        rectHeight = 20, 
-        leafRectHeight = rectHeight;
-  const linkWidthFactor = 
-        rectWidth / properties.train_samples;
-  // number of classes in the data set
-  const classNames = properties.class_names;
-  const nClasses = classNames.length;
-
-  // Color scheme for nodes (according to class/label)
-  const color = d3.scaleOrdinal(d3.schemeObservable10);
-  // Set the array of class names as the domain of the color scheme 
-  const dom = classNames;
-  color.domain(dom);
-
-
-
-  // Width and height of node rectangles (leaves different from inner nodes)
-  const nodeWidth = (d) => d.children ? rectWidth : leafRectWidth;
-  const nodeHeight = (d) => d.children ? rectHeight : leafRectHeight;
-
-
-  // Function that determines the label text for nodes
-  const labelText = (node) => (
-    `no. samples: ${properties.train_samples}\n`
-    + `class distribution: ${properties.v}`
-  )
-
-
-
+  
 </script>
 
-<!--HTML-->
 
+<!-- HTML -->
 <div class="flex-column" style="width: 100%; height: 100%;">
 
   <!-- Title and Nav Bar -->
   <div class="flex-row">
     <h1 style="margin: 0;">{ title }</h1>
-    <div class="flex-item"></div>
+    <div class="flex-item">
+      <p> next free node id: { nodeId } </p>
+    </div>
 
     <nav>
-      <a href="/">home</a>
+      <a href="/">back</a>
     </nav>    
   </div>
 
   <!-- Tree Vis -->
   <div class="flex-row flex-item">
     
-    <svg id="tree-svg" class="flex-item" viewBox={viewBoxDimensions}>
-      <!-- <g use:visTools.initPanzoom> -->
+    <svg id="tree-svg" class="flex-item" viewBox="-500 -100 1000 1000">
+      <g use:visTools.initPanzoom>
+
+        
+
+
+
+
+
+      </g>
 
         <!--links/edges-->
         <!-- {#each linksShifted as link} -->
@@ -85,14 +77,15 @@
         <!-- {/each} -->
 
         <!--nodes-->
-        {#each root.descendants() as node}
-          <g class="nodes"> <!-- use:visTools.tooltip={`${node.data.samples} ${node.data.samples===1?"sample":"samples"}`} -->
-            <rect width={nodeWidth(node)} height={nodeHeight(node)} />
-            <text text-anchor="middle" dx={nodeWidth(node)/2} dy={nodeHeight(node)*0.75} style="font: 14px sans-serif; text-align: left;">
-              {labelText(node)}
-            </text>
-          </g>
-        {/each}
+        <!-- {#each root.descendants() as node} -->
+          <!-- <g class="nodes">  -->
+            <!-- use:visTools.tooltip={`${node.data.samples} ${node.data.samples===1?"sample":"samples"}`} -->
+            <!-- <rect width={nodeWidth(node)} height={nodeHeight(node)} /> -->
+            <!-- <text text-anchor="middle" dx={nodeWidth(node)/2} dy={nodeHeight(node)*0.75} style="font: 14px sans-serif; text-align: left;"> -->
+              <!-- {labelText(node)} -->
+            <!-- </text> -->
+          <!-- </g> -->
+        <!-- {/each} -->
           
     </svg>
 
@@ -130,6 +123,11 @@
     background-color: whitesmoke;
   }
 
+  p {
+    text-align: center;
+    margin: 10px 0px;
+  }
+
   nav {
     /* align-self: flex-end; */
     padding: 2px 0px;
@@ -137,14 +135,6 @@
     & > a {
       padding: 0px 8px 0px 2px;
     }
-  }
-
-  #info-checkbox {
-    padding: 2px 0px 0px 40px;
-  }
-
-  #info {
-    overflow: scroll;
   }
 
   .nodes {
@@ -157,4 +147,5 @@
     fill: transparent;
     stroke: black;
   }
+
 </style>

@@ -54,15 +54,15 @@ function getMax(obj) {
   return [currKey, currVal];
 }
 
-// function to extract unique values from an array using the filter method
-getUniqueValues = (array) => (
+// Function to extract unique values from an array using the filter method
+const getUniqueValues = (array) => (
   array.filter((currentValue, index, arr) => (
     arr.indexOf(currentValue) === index
   ))
 )
 
-// function that computes all values that the given attribute takes over all examples in the given array
-getAttributeValues = (examples, attribute) => (
+// Function that computes all values that the given attribute takes over all examples in the given array
+const getAttributeValues = (examples, attribute) => (
   getUniqueValues(examples.map(d => d[attribute]))
 )
 
@@ -82,9 +82,9 @@ function computeValueCounts(examples, attribute, attributeValues) {
 }
 
 // Function that computes the computes the share of all samples that belong to a certain class; returns an Array
-function computeTargetSharesArray(examples, targetAttribute = "target", targetAttributeValues) {
+function computeTargetSharesArray(examples, target = "target", targetValues) {
   /* For each target label (class), compute the share of examples belonging to this class. */
-  let targetCounts = computeValueCounts(examples, targetAttribute, targetAttributeValues);
+  let targetCounts = computeValueCounts(examples, target, targetValues);
   
   let targetShares = [];
   let numObjects = examples.length;
@@ -97,21 +97,21 @@ function computeTargetSharesArray(examples, targetAttribute = "target", targetAt
 
 /* Helper functions for calculating Gini Index, Entropy, etc. */
 
-// helper function to compute entropy of a set of examples w.r.t. the given targetAttribute
-function entropy(examples, targetAttribute = "target", targetAttributeValues) {
+// helper function to compute entropy of a set of examples w.r.t. the given target
+function entropy(examples, target = "target", targetValues) {
   
-  let tsa = computeTargetSharesArray(examples, targetAttribute, targetAttributeValues);
+  let tsa = computeTargetSharesArray(examples, target, targetValues);
   
   let entropy = tsa.reduce((acc, d) => acc - (d * Math.log2(d)), 0);
   
   return entropy;
 }
 
-// helper function to compute information gain of an attribute on a set of examples w.r.t. targetAttribute
+// helper function to compute information gain of an attribute on a set of examples w.r.t. target
 // NOTE: THIS ONLY WORKS ON CATEGORICAL ATTRIBUTES (DISCRETE VALUED)
-function informationGain(examples, attribute, targetAttribute = "target", targetAttributeValues) {
+function informationGain(examples, attribute, target = "target", targetValues) {
   
-  let gain = entropy(examples, targetAttribute, targetAttributeValues);
+  let gain = entropy(examples, target, targetValues);
   const attributeValues = getUniqueValues(examples.map((d) => d[attribute]));
   const splitSubsets = {}; // subsets resulting from splitting examples set on given attribute
   let currSubset = [];
@@ -119,7 +119,7 @@ function informationGain(examples, attribute, targetAttribute = "target", target
   for (const val of attributeValues) {
     // subset of examples that have specific attribute value val
     currSubset = examples.filter((d) => d[attribute] === val); 
-    gain -= (currSubset.length / examples.length) * entropy(currSubset, targetAttribute);
+    gain -= (currSubset.length / examples.length) * entropy(currSubset, target);
     // add currSubset to map of all subsets (splitSubsets)
     if (splitSubsets[val] == undefined) {
       splitSubsets[val] = currSubset;
@@ -129,19 +129,19 @@ function informationGain(examples, attribute, targetAttribute = "target", target
   return result;
 }
 
-// helper function to compute the Gini impurity of a set of examples w.r.t. the given targetAttribute
-function gini(examples, targetAttribute = "target", targetAttributeValues) {
+// helper function to compute the Gini impurity of a set of examples w.r.t. the given target
+function gini(examples, target = "target", targetValues) {
   
-  let tsa = computeTargetSharesArray(examples, targetAttribute, targetAttributeValues);
+  let tsa = computeTargetSharesArray(examples, target, targetValues);
   
   let gini = tsa.reduce((acc, d) => acc - (d * d), 1);
 
   return gini;
 }
 
-// helper function to compute weighted Gini coefficient of an attribute on a set of examples w.r.t. targetAttribute
+// helper function to compute weighted Gini coefficient of an attribute on a set of examples w.r.t. target
 // NOTE: THIS ONLY WORKS ON CATEGORICAL ATTRIBUTES (DISCRETE VALUED)
-function weightedGini(examples, attribute, targetAttribute = "target", targetAttributeValues) {
+function weightedGini(examples, attribute, target = "target", targetValues) {
   
   let impurity = 0;
   const attributeValues = getUniqueValues(examples.map((d) => d[attribute]));
@@ -152,7 +152,7 @@ function weightedGini(examples, attribute, targetAttribute = "target", targetAtt
     // subset of examples that have specific attribute value val
     currSubset = examples.filter((d) => d[attribute] === val); 
     impurity += (currSubset.length / examples.length) 
-                    * gini(currSubset, targetAttribute, targetAttributeValues);
+                    * gini(currSubset, target, targetValues);
     // add currSubset to "map" of all subsets (splitResult)
     splitResult.push(currSubset);
   }
@@ -161,12 +161,12 @@ function weightedGini(examples, attribute, targetAttribute = "target", targetAtt
 }
 
 /* helper function that determines the best split point for a _given_ continuous-valued attribute
- * on a set of examples w.r.t. categorical targetAttribute (classification tree)
+ * on a set of examples w.r.t. categorical target (classification tree)
  *
  * new version that does _not_ save impurity and split result for all possible split points but
  * only keeps the current minimum impurity (and the corresponding split point + split result)
  */
-function determineOptimalSplit(examples, attribute, targetAttribute = "target", targetAttributeValues) {
+function determineOptimalSplit(examples, attribute, target = "target", targetValues) {
   
   // get all values of the (numerical) attribute present in the set of examples, sort them (ascending)
   const attributeValues = getUniqueValues(examples.map((d) => d[attribute])).sort();
@@ -188,9 +188,9 @@ function determineOptimalSplit(examples, attribute, targetAttribute = "target", 
     
     // compute weighted Gini impurity of split at current splitPoint 
     const weightedGini = (leftSubset.length / examples.length) 
-                              * gini(leftSubset, targetAttribute, targetAttributeValues) 
+                              * gini(leftSubset, target, targetValues) 
                        + (rightSubset.length / examples.length) 
-                              * gini(rightSubset, targetAttribute, targetAttributeValues);
+                              * gini(rightSubset, target, targetValues);
     
     // check if impurity is lower than the previous minimum: if yes, update bestSplit accordingly 
     if (weightedGini < bestSplit.weightedGini) {
@@ -210,9 +210,10 @@ function determineOptimalSplit(examples, attribute, targetAttribute = "target", 
  */
 
 /* Parameters:
- * - examples: the training examples (that are associated with the node that we want to split), 
- * - targetAttribute: the attribute whose value is to be predicted by the tree,
- * - attributes: list of candidates for best split attribute (those that haven't been used in a previous split higher up in the tree).
+ * - examples: the training examples (that are associated with the node that we want to split), given as 
+ *             an array of objects, each of which represents a line in the dataset CSV, 
+ * - target: the attribute whose value is to be predicted by the tree (a string)
+ * - attributes: array of all attributes (aka features) of the dataset, candidates for best split attribute.
  * Returns:
  * - the next free nodeId (highest id among the children plus one)
  * - a reference to the (sub)tree rooted in the node that was just split
@@ -220,10 +221,10 @@ function determineOptimalSplit(examples, attribute, targetAttribute = "target", 
  * - initial call with nodeId = 0 to give the root node id 0
  */
   
-function CART(examples, attributes, targetAttribute = "target", targetAttributeValues, nodeId = 0) { 
+export function CART(examples, attributes, target, targetValues, nodeId = 0) { 
   
   // compute the class distribution for the set of examples (how many examples per target)
-  let classDistribution = computeValueCounts(examples, targetAttribute, targetAttributeValues);
+  let classDistribution = computeValueCounts(examples, target, targetValues);
   // let remainingAttributes = attributes;
   let optimalSplit;  
   let result;
@@ -240,7 +241,7 @@ function CART(examples, attributes, targetAttribute = "target", targetAttributeV
   
   // if all examples belong to the same class, the root node is a leaf
   // to check if this is the case, check if the Gini impurity of the set of examples is 0
-  let impurity = gini(examples, targetAttribute, targetAttributeValues);
+  let impurity = gini(examples, target, targetValues);
   root.impurity = impurity;
 
   if (impurity === 0) { //|| attributes.length === 0 ) { //|| examples.length < 3) {     
@@ -263,12 +264,12 @@ function CART(examples, attributes, targetAttribute = "target", targetAttributeV
       let split;
       if (attr.type === "categorical") {
         // n-ary splits, where n is the number of values the current categorical attribute can take
-        split = weightedGini(examples, attr.name, targetAttribute, targetAttributeValues);
+        split = weightedGini(examples, attr.name, target, targetValues);
         thresholds[attr.name] = getAttributeValues(examples, attr.name);
       }
       else if (attr.type === "numerical") {
         // binary splits only
-        split = determineOptimalSplit(examples, attr.name, targetAttribute, targetAttributeValues);
+        split = determineOptimalSplit(examples, attr.name, target, targetValues);
         thresholds[attr.name] = split.threshold;
       }
       else {
@@ -316,7 +317,7 @@ function CART(examples, attributes, targetAttribute = "target", targetAttributeV
 
     // each subset from optimal split gets its associated child node
     for (const examplesSubset of optimalSplit) {
-      classDistribution = computeValueCounts(examplesSubset, targetAttribute, targetAttributeValues);
+      classDistribution = computeValueCounts(examplesSubset, target, targetValues);
       children.push(
         new Node(
           // id
@@ -328,7 +329,7 @@ function CART(examples, attributes, targetAttribute = "target", targetAttributeV
           // threshold
           undefined,
           // impurity 
-          gini(examplesSubset, targetAttribute, targetAttributeValues), 
+          gini(examplesSubset, target, targetValues), 
           // samples
           examplesSubset,
           // numSamples
@@ -354,7 +355,7 @@ function CART(examples, attributes, targetAttribute = "target", targetAttributeV
 /* 
 for (const examplesSubset of optimalSplit) {
   nodeId++;
-  const recCallResult = CART(examplesSubset, attributes, targetAttribute, targetAttributeValues, nodeId);
+  const recCallResult = CART(examplesSubset, attributes, target, targetValues, nodeId);
   nodeId = recCallResult[0];
   children.push(recCallResult[1]);
 } 
