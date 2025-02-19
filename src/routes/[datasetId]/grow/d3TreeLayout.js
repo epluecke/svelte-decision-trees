@@ -1,0 +1,67 @@
+/* TREE LAYOUT COMPUTATION via d3.tree */
+import * as d3 from 'd3';
+import { computeShiftedLinks } from '$lib/linkShifting.js';
+
+// Parameters: hierarchy (= tree built by CART), properties.trainSamples, properties.targetValues, nodeWidth, nodeHeight
+export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth = 150, nodeHeight = 20 ) {
+
+  // Compute the tree width; this approach will allow the width of the
+  // SVG to scale according to the breadth (width) of the tree layout.
+  const root = d3.hierarchy(hierarchy);
+  const dx = nodeWidth * 1; // "width" of the nodes, i.e. space between node and its neighbours
+  // flexible height drawing
+  const dy = 250;
+  //const dy = height / (root.height + 1); // space between the levels of the tree, for fixed height
+  const height = dy * (root.height + 0.5);// dy * (root.height + 1);
+
+  // Create a tree layout.
+  const tree = d3.tree().nodeSize([dx, dy]);
+
+  // Sort the tree and apply the layout.
+  // Is this even needed? what does it do exactly?
+  // root.sort((a, b) => d3.ascending(a.data.name, b.data.name));
+  tree(root);
+
+  // Compute the extent of the tree.
+  let x0 = Infinity;
+  let x1 = -x0; // init as minus infinity
+  root.each(d => {
+    if (d.x > x1) x1 = d.x; // this will find the (position of the) rightmost node (leaf)
+    if (d.x < x0) x0 = d.x; // this will find the (position of the) leftmost node (leaf)
+  });
+
+  // Compute the adjusted width of the tree.
+  const width = x1 - x0 + dx ; // pos(leftmost-leaf) - post(rightmost-leaf) + the nodewidth as buffer
+
+  /* COMPUTE LINKS FOR THE DRAWING */
+  const linkWidthFactor = nodeWidth / trainSamples;
+
+  // Make array containing the ids of nodes that are connected by a link
+  /* 
+  const linksIds = [];
+  root.links().forEach( d => 
+    linksIds.push([d.source.data.id, d.target.data.id])
+  ); 
+  
+  const links = [];
+  root.links().forEach( (link) => {
+    links.push({ 
+        x0: link.source.x, y0: link.source.y, 
+        x1: link.target.x, y1: link.target.y,
+        values: link.target.data.value   
+    });
+  }); 
+  */
+
+  let linksShifted = computeShiftedLinks(root,targetValues,linkWidthFactor);
+
+  return {
+    root,
+    linksShifted,
+    x0,
+    dx,
+    dy,
+    width,
+    height
+  };
+}

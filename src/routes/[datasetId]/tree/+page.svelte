@@ -64,7 +64,7 @@
   const width = x1 - x0 + dx ; // pos(leftmost-leaf) - post(rightmost-leaf) + the nodewidth as buffer
 
   // Extract the node positions from the tree layout.
-  let nodePositions =  new Array(root.descendants().length);
+  let nodePositions = new Array(root.descendants().length);
   root.each(d => nodePositions[d.data.id] = { x: d.x, y: d.y } );
 
   // Make array containing the ids of nodes that are connected by a link
@@ -78,7 +78,7 @@
     links.push({ 
         x0: link.source.x, y0: link.source.y, 
         x1: link.target.x, y1: link.target.y,
-        values: link.target.data.value   
+        classDistribution: link.target.data.classDistribution   
         // values: {class0: value0, class1: value1, class2: value2, ...}
     });
   });
@@ -112,7 +112,7 @@
         // if "categorical", write feature name and all feature values
             `${node.data.feature}?` //: [${node.data.threshold}]`
         ) : // not a leaf
-        `class: ${node.data.label}` // leaf
+        `class: ${node.data.classLabel}` // leaf
   )
 
   // Path string generator function for Bézier curves
@@ -124,17 +124,12 @@
     ` ${link.x1},${(link.y1+link.y0)/2}` +
     ` ${link.x1},${link.y1}`;
   
-  // Width of the part of link that belongs to class cn (maybe we can skip this and 
-  // insert it directly into the definition of pathStyle ..?)
-  //const linkWidth = (link,cn) => link.values[cn] * linkWidthFactor;
-  const linkWidth = (link) => link.value * linkWidthFactor;
-  
   // Define template literal for the style of the path elements (i.e. links),
   // colour of the link encodes the class (c) it belongs to.
   /* const pathStyle = (link,cn) => 
       `fill: none; stroke: ${color(cn)}; stroke-width: ${linkWidth(link,cn)};`; */
   const pathStyle = (link) => 
-      `fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${linkWidth(link)};`;
+      `fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${link.value * linkWidthFactor};`;
   
   /* END OF TEMPLATE LITERALS FOR VIS (HTML PART) */
 
@@ -199,9 +194,9 @@
             <li>
               source: {link.x0}, {link.y0}; 
               target: {link.x1}, {link.y1}; 
-              values:   
+              classDistribution:   
                 {#each targetValues as cn}
-                  {link.values[cn]}&nbsp;
+                  {link.classDistribution[cn]}&nbsp;
                 {/each}
             </li>
           {/each}
@@ -264,7 +259,7 @@
         <!--nodes-->
         {#each root.descendants() as node}
           <g class="nodes" transform={nodeTransform(node)}
-            use:visTools.tooltip={`${node.data.samples} ${node.data.samples===1?"sample":"samples"}`}
+            use:visTools.tooltip={`${node.data.numSamples} ${node.data.numSamples===1?"sample":"samples"}`}
           >
             <rect width={nodeWidth(node)} height={nodeHeight(node)} />
             <text text-anchor="middle" dx={nodeWidth(node)/2} dy={nodeHeight(node)*0.75} style="font: 14px sans-serif; text-align: left;">

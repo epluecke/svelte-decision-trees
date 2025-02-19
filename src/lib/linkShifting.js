@@ -11,14 +11,14 @@ const shiftLinksAtTarget = ( node, classNames ) => {
 
   let shifts = new Object();
 
-  shifts[classNames[0]] = (node.data.value[classNames[0]] - node.data.samples)/ 2;
+  shifts[classNames[0]] = (node.data.classDistribution[classNames[0]] - node.data.numSamples)/ 2;
   // first (leftmost) link is shifted to the right by half its width; for all others
   // the shift amount is computed as the shift amount of the previous (left "neighbour") 
   // link plus half the width of the previous link (left "neighbour") plus half its own width
   for (let k = 1; k < classNames.length; k++) {
     shifts[classNames[k]] = shifts[classNames[k-1]] + (
-                              node.data.value[classNames[k]] 
-                              + node.data.value[classNames[k-1]]
+                              node.data.classDistribution[classNames[k]] 
+                              + node.data.classDistribution[classNames[k-1]]
                             ) / 2;
   }
   return shifts;
@@ -40,23 +40,23 @@ const shiftLinksAtSource = ( node, classNames ) => {
     for (let j = 0; j < children.length; j++) {
       if (i === 0 && j === 0) {
         shifts[classNames[i]][children[j].data.id] = (
-            children[j].data.value[classNames[i]] 
-            - node.data.samples
+            children[j].data.classDistribution[classNames[i]] 
+            - node.data.numSamples
             ) / 2;
       }
       // else: i > 0 || j > 0
       else if (j === 0) { // && i > 0
         shifts[classNames[i]][children[j].data.id] = 
             shifts[classNames[i-1]][children[m-1].data.id] + (
-              children[m-1].data.value[classNames[i-1]]
-              + children[0].data.value[classNames[i]]
+              children[m-1].data.classDistribution[classNames[i-1]]
+              + children[0].data.classDistribution[classNames[i]]
             ) / 2;
       }
       else { // j > 0 
         shifts[classNames[i]][children[j].data.id] = 
             shifts[classNames[i]][children[j-1].data.id] + (
-              children[j-1].data.value[classNames[i]]
-              + children[j].data.value[classNames[i]]
+              children[j-1].data.classDistribution[classNames[i]]
+              + children[j].data.classDistribution[classNames[i]]
             ) / 2;
       }
     }    
@@ -88,15 +88,15 @@ export const computeShiftedLinks = ( root, classNames, linkWidthFactor ) => {
         y1: link.target.y,
         // associated class label
         classLabel: cn,
-        // link width -- value: {class0: value0, class1: value1, class2: value2, ...}
-        value: link.target.data.value[cn], 
+        // link width -- classDistribution: {class0: value0, class1: value1, class2: value2, ...}
+        value: link.target.data.classDistribution[cn], 
         // partial data from source node
         /* source: {
           feature: link.source.data.feature,
           featureType: link.source.data.featureType,
           threshold: link.source.data.threshold,
-          label: link.source.data.label,
-          samples: link.source.data.samples
+          classLabel: link.source.data.classLabel,
+          numSamples: link.source.data.numSamples
         }, */
         // split / decision made in source node of this link
         decisionInSource: `${link.source.data.feature}` 
@@ -112,8 +112,8 @@ export const computeShiftedLinks = ( root, classNames, linkWidthFactor ) => {
           feature: link.target.data.feature,
           featureType: link.target.data.featureType,
           threshold: link.target.data.threshold,
-          label: link.target.data.label,
-          samples: link.target.data.samples
+          classLabel: link.target.data.classLabel,
+          numSamples: link.target.data.numSamples
         } */
       });
     }

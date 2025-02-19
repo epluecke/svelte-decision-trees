@@ -112,7 +112,7 @@ function entropy(examples, target = "target", targetValues) {
 function informationGain(examples, attribute, target = "target", targetValues) {
   
   let gain = entropy(examples, target, targetValues);
-  const attributeValues = getUniqueValues(examples.map((d) => d[attribute]));
+  const attributeValues = getAttributeValues(examples, attribute);
   const splitSubsets = {}; // subsets resulting from splitting examples set on given attribute
   let currSubset = [];
   
@@ -144,7 +144,7 @@ function gini(examples, target = "target", targetValues) {
 function weightedGini(examples, attribute, target = "target", targetValues) {
   
   let impurity = 0;
-  const attributeValues = getUniqueValues(examples.map((d) => d[attribute]));
+  const attributeValues = getAttributeValues(examples, attribute);
   const splitResult = []; // subsets resulting from splitting examples set on given attribute
   let currSubset = [];
   
@@ -168,8 +168,13 @@ function weightedGini(examples, attribute, target = "target", targetValues) {
  */
 function determineOptimalSplit(examples, attribute, target = "target", targetValues) {
   
+  console.log("examples: ");
+  console.log(examples);
+
   // get all values of the (numerical) attribute present in the set of examples, sort them (ascending)
-  const attributeValues = getUniqueValues(examples.map((d) => d[attribute])).sort();
+  const attributeValues = getAttributeValues(examples,attribute).sort();
+  console.log("Values of current attribute '" + attribute + "':");
+  console.log(attributeValues);
   // object bestSplit that saves properties of the best split among the ones considered so far
   let bestSplit = {threshold: null, weightedGini: Infinity, splitResult: null};
   let leftSubset = [], rightSubset = [];
@@ -179,24 +184,43 @@ function determineOptimalSplit(examples, attribute, target = "target", targetVal
   // define subsets as leftChild = { d | d[attribute] <= val } and rightChild = { d | d[attribute] > val }
   
   for (let i = 0; i < attributeValues.length - 1; i++) {
+
+    console.log("determineOptimalSplit, Iteration " + i);
+
+    console.log("Determining split point ... computing mean of entries " + i + " and " + Number(i+1) + " in 'attributeValues': ");
+    console.log("( " + attributeValues[i] + " + " + attributeValues[i+1] + ") / 2");
     
     const splitPoint = (attributeValues[i] + attributeValues[i+1]) / 2;
+
+    console.log("Split point: " + splitPoint);
     
     // subsets of examples for left and right child, respectively, defined as above
     leftSubset = examples.filter((d) => d[attribute] <= splitPoint); 
     rightSubset = examples.filter((d) => d[attribute] > splitPoint);
+    console.log("Left and right subset, respectively:");
+    console.log(leftSubset);
+    console.log(rightSubset);
     
     // compute weighted Gini impurity of split at current splitPoint 
     const weightedGini = (leftSubset.length / examples.length) 
                               * gini(leftSubset, target, targetValues) 
                        + (rightSubset.length / examples.length) 
                               * gini(rightSubset, target, targetValues);
+
+    console.log("Weighted Gini coefficient: " + weightedGini);
     
     // check if impurity is lower than the previous minimum: if yes, update bestSplit accordingly 
     if (weightedGini < bestSplit.weightedGini) {
+      console.log("Weighted Gini updated! Found lower impurity.")
       bestSplit.threshold = splitPoint;
       bestSplit.weightedGini = weightedGini;
       bestSplit.splitResult = [leftSubset, rightSubset];
+      console.log("New split point: ");
+      console.log(splitPoint);
+      console.log("New (weighted Gini) impurity: ");   
+      console.log(weightedGini);
+      console.log("New split result (left + right subset): ");
+      console.log(bestSplit.splitResult);
     }
   }
 
@@ -259,22 +283,35 @@ export function CART(examples, attributes, target, targetValues, nodeId = 0) {
 
     // iterate through the candidates for best split _attribute_ and compute respective optimal split point
     // (the one that yields the lowest weighted Gini impurity for the resulting children)
-    // handle categorical and numerical/continuous attributes differently
+    // handle categorical and numerical attributes differently
     for (const attr of attributes) {
+
+      console.log("CART here ... determining best split attribute ... current candidate:")
+      console.log(attr.name);
+      console.log("Type: ");
+      console.log(attr.type);
+
       let split;
       if (attr.type === "categorical") {
         // n-ary splits, where n is the number of values the current categorical attribute can take
         split = weightedGini(examples, attr.name, target, targetValues);
         thresholds[attr.name] = getAttributeValues(examples, attr.name);
+        console.log(attr.type + " attribute --> using 'weightedGini' method.");
       }
       else if (attr.type === "numerical") {
         // binary splits only
         split = determineOptimalSplit(examples, attr.name, target, targetValues);
         thresholds[attr.name] = split.threshold;
+        console.log(attr.type + " attribute --> using 'determineOptimalSplit' method.");
       }
       else {
         // throw error
       }
+      console.log("Resulting threshold: ");
+      console.log(thresholds[attr.name]);
+      
+      console.log("Best split determined for current attribute: ");
+      console.log(split);
       weightedGinis[attr.name] = split.weightedGini;
       splitResults[attr.name] = split.splitResult;
     }
@@ -285,6 +322,12 @@ export function CART(examples, attributes, target, targetValues, nodeId = 0) {
     // set remaining "primitive" properties of root node (only those that depend on the chosen split are left,
     // i.e. feature, featureType, threshold, children -- children array is set later)
     root.feature = result[0];
+    console.log("weighted Gini coefficients: ");
+    console.log(weightedGinis);
+    console.log("Result: ");
+    console.log(result);
+    console.log("Attributes");
+    console.log(attributes);
     root.featureType = attributes.find(a => a.name === result[0]).type
     root.threshold = thresholds[result[0]];
 

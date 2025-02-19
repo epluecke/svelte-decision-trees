@@ -9,15 +9,15 @@
 // A class for the nodes within the Tree
 class Node {
   // Each node has properties ....... and an ordered list of Node objects that are the children, ordered from leftmost to rightmost child
-  constructor(id, feature, featureType, threshold, impurity, samples, value, className){
+  constructor(id, feature, featureType, threshold, impurity, numSamples, classDistribution, classLabel){
     this.id = id;
     this.feature = feature;
     this.featureType = featureType;
     this.threshold = threshold;
     this.impurity = impurity;
-    this.samples = samples;
-    this.value = value;
-    this.label = className;
+    this.numSamples = numSamples;
+    this.classDistribution = classDistribution;
+    this.classLabel = classLabel;
     this.children = [];
   }
 }
@@ -222,23 +222,21 @@ function CART(examples, attributes, targetAttribute = "target", targetAttributeV
   
   let root = new Node(nodeId);
   // compute the class distribution for the set of examples (how many examples per target)
-  let value = computeValueCounts(examples, targetAttribute, targetAttributeValues);
-  // transform value (Object) into Array (since we need that format in JSON file for visualisation later)
-  // let valueArray = Object.values(value);
+  let classDistribution = computeValueCounts(examples, targetAttribute, targetAttributeValues);
   let remainingAttributes = attributes;
   let optimalSplit;  
   let result;
   
-  // if all examples belong to the same class, return the single root node with the appropriate className
+  // if all examples belong to the same class, return the single root node with the appropriate classLabel
   // to check if this is the case, compute the Gini impurity of the set of examples: if 0, then only one class 
   let impurity = gini(examples, targetAttribute, targetAttributeValues);
 
   if (impurity === 0) { //|| attributes.length === 0 ) { //|| examples.length < 3) {     
     // id = nodeId, feature = undefined, threshold = undefined
     root.impurity = impurity;
-    root.samples = examples.length;
-    root.value = value;
-    root.label = examples[0][targetAttribute];
+    root.numSamples = examples.length;
+    root.classDistribution = classDistribution;
+    root.classLabel = examples[0][targetAttribute];
     root.children = null;
   }
   else {
@@ -272,14 +270,14 @@ function CART(examples, attributes, targetAttribute = "target", targetAttributeV
     // and weighted Gini impurity (min = result[1]) of the split 
     result = getMin(weightedGinis);  
     
-    // id, feature, threshold, impurity, samples, value, className
+    // id, feature, threshold, impurity, numSamples, classDistribution, classLabel
     root.feature = result[0];
     root.featureType = attributes.find(a => a.name === result[0]).type
     root.threshold = thresholds[result[0]];
     root.impurity = impurity;
-    root.samples = examples.length;
-    root.value = value;
-    root.label = getMax(value)[0];
+    root.numSamples = examples.length;
+    root.classDistribution = classDistribution;
+    root.classLabel = getMax(classDistribution)[0];
 
     // in case of split on categorical attribute: remove it from attributes list to avoid splitting 
     // twice on the same attribute

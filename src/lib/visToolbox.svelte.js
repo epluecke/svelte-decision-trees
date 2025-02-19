@@ -22,7 +22,7 @@ export function initPanzoom(node) {
   instance = panzoom(node, {
     //transformOrigin: {x: 0.75, y: 0.5},
     maxZoom: 10,
-    minZoom: 0.5,
+    minZoom: 0.1,
     //initialZoom: 1,
     bounds: true,
     boundsPadding: 0.01,
