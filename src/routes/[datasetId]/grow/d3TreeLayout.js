@@ -1,6 +1,6 @@
 /* TREE LAYOUT COMPUTATION via d3.tree */
 import * as d3 from 'd3';
-import { computeShiftedLinks } from '$lib/linkShifting.js';
+import { computeShiftedLinks_Grow } from '$lib/linkShifting.js';
 
 // Parameters: hierarchy (= tree built by CART), properties.trainSamples, properties.targetValues, nodeWidth, nodeHeight
 export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth = 150, nodeHeight = 20 ) {
@@ -53,7 +53,7 @@ export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth =
   }); 
   */
 
-  let linksShifted = computeShiftedLinks(root,targetValues,linkWidthFactor);
+  let linksShifted = computeShiftedLinks_Grow(root,targetValues,nodeHeight,linkWidthFactor);
 
   return {
     root,
@@ -62,6 +62,7 @@ export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth =
     dx,
     dy,
     width,
-    height
+    height,
+    linkWidthFactor
   };
 }

@@ -65,11 +65,9 @@ const shiftLinksAtSource = ( node, classNames ) => {
 };
 
 /*
- * Make new Array that contains the links split by class,
- * with partial data for source and target nodes (only 
- * what is needed for the visualisation), and shifted 
- * x-coordinates (such that the links do not overlap at
- * their start and end points).
+ * Make new Array that contains the links split by class, with partial data for 
+ * source and target nodes (only what is needed for the visualisation), and shifted 
+ * x-coordinates (such that the links do not overlap at their start and end points).
  */  
 export const computeShiftedLinks = ( root, classNames, linkWidthFactor ) => {
   const linksShifted = [];
@@ -81,6 +79,62 @@ export const computeShiftedLinks = ( root, classNames, linkWidthFactor ) => {
             + linkWidthFactor *
               shiftLinksAtSource(link.source,classNames)[cn][link.target.data.id], 
         y0: link.source.y, 
+        // target coordinates, shifted x
+        x1: link.target.x 
+            + linkWidthFactor *
+              shiftLinksAtTarget(link.target,classNames)[cn], 
+        y1: link.target.y,
+        // associated class label
+        classLabel: cn,
+        // link width -- classDistribution: {class0: value0, class1: value1, class2: value2, ...}
+        value: link.target.data.classDistribution[cn], 
+        // partial data from source node
+        /* source: {
+          feature: link.source.data.feature,
+          featureType: link.source.data.featureType,
+          threshold: link.source.data.threshold,
+          classLabel: link.source.data.classLabel,
+          numSamples: link.source.data.numSamples
+        }, */
+        // split / decision made in source node of this link
+        decisionInSource: `${link.source.data.feature}` 
+          + (
+            link.source.data.featureType === "categorical"?
+              ` = ${link.source.data.threshold[link.source.children.findIndex((d) => d === link.target)]}` //d.children.findIndex((c) => c == link.target)
+              : ( // if condition below is true, link.target is first/left child of link.source
+                  link.source.children.findIndex((d) => d === link.target) === 0 ? " ≤ " : " > "
+                ) + `${link.source.data.threshold}`
+          )
+        /* // partial data from target node
+        target: {
+          feature: link.target.data.feature,
+          featureType: link.target.data.featureType,
+          threshold: link.target.data.threshold,
+          classLabel: link.target.data.classLabel,
+          numSamples: link.target.data.numSamples
+        } */
+      });
+    }
+    );  
+  });
+  return linksShifted;
+};
+
+/*
+ * Second Version of the above method: Does almost the same -- also splits links by class
+ * and assigns x-coordinates in the same way -- but y-coordinates are assigned differently,
+ * namely in such a way that links start/end at the boundary of their source/target node.
+ */  
+export const computeShiftedLinks_Grow = ( root, classNames, nodeHeight, linkWidthFactor ) => {
+  const linksShifted = [];
+  root.links().forEach( (link) => {
+    classNames.forEach( (cn) => {
+      linksShifted.push({ 
+        // source coordinates, shifted x
+        x0: link.source.x 
+            + linkWidthFactor *
+              shiftLinksAtSource(link.source,classNames)[cn][link.target.data.id], 
+        y0: link.source.y + nodeHeight, 
         // target coordinates, shifted x
         x1: link.target.x 
             + linkWidthFactor *

@@ -32,7 +32,7 @@
 
   const [ nodeWidth, nodeHeight ] = [ 200, 100 ];
   // Then we draw the nodes that have been built via this initial call to CART:
-  const {root, linksShifted, x0, dx, dy, width, height} = d3TreeLayout(rootC, properties.trainSamples, properties.targetValues, nodeWidth, nodeHeight); 
+  const {root, linksShifted, x0, dx, dy, width, height, linkWidthFactor} = d3TreeLayout(rootC, properties.trainSamples, properties.targetValues, nodeWidth, nodeHeight); 
 
   console.log(root);
   console.log(linksShifted);
@@ -41,12 +41,13 @@
   console.log(dy);
   console.log(width);
   console.log(height);
+  console.log(linkWidthFactor);
 
   // number of classes in the data set
   const targetValues = properties.targetValues;
   // const nClasses = targetValues.length;
 
-  // Color scheme for nodes (according to class/label)
+  // Color scheme for nodes/links (according to class/label)
   const color = d3.scaleOrdinal(d3.schemeObservable10);
   // Set the array of class names as the domain of the color scheme 
   const dom = targetValues;
@@ -63,8 +64,10 @@
   console.log(viewBoxDimensions);
 
   // Define transform template literal for nodes (g elements) (shifting)
-  const nodeTransform = (d) => 
-        `translate(${d.x-(nodeWidth/2)},${d.y-(nodeHeight/2)})`;
+  // const nodeTransform = (d) => 
+        // `translate(${d.x-(nodeWidth/2)},${d.y})`;
+        // `translate(${d.x-(nodeWidth/2)},${d.y-(nodeHeight/2)})`;
+
 
   // Function that determines the label text for nodes
   const labelText = (node) => (
@@ -126,43 +129,48 @@
     
     <svg id="tree-svg" class="flex-item" viewBox="-500 -100 1000 1000">
       <g use:visTools.initPanzoom>
-        <!--nodes-->
-        {#each root.descendants() as node}
-          <g class="nodes" transform={nodeTransform(node)}>
-            <rect width={nodeWidth} height={nodeHeight} />
-            <text text-anchor="middle" dx={nodeWidth/2} dy={nodeHeight*0.75} style="font: 14px sans-serif; text-align: left;">
-              {labelText(node)}
-            </text>
-          </g>
-        {/each}
-      </g>
 
         <!--links/edges-->
-        <!-- {#each linksShifted as link} -->
+        {#each linksShifted as link}
         <!--each entry of beziers is the path string for a specific link-->
-          <!-- <path
+          <path
             style={pathStyle(link,link.classLabel)}
             d={pathString(link)}
             use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
-          /> -->
-          <!-- {#if link.value > 0}
+          />
+          {#if link.value > 0}
             <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
-              {link.classLabel[0]}
+              {link.classLabel.slice(0,3)}
             </text>
-          {/if} -->
-        <!-- {/each} -->
+          {/if}
+        {/each}
 
         <!--nodes-->
-        <!-- {#each root.descendants() as node} -->
-          <!-- <g class="nodes">  -->
-            <!-- use:visTools.tooltip={`${node.data.samples} ${node.data.samples===1?"sample":"samples"}`} -->
-            <!-- <rect width={nodeWidth(node)} height={nodeHeight(node)} /> -->
-            <!-- <text text-anchor="middle" dx={nodeWidth(node)/2} dy={nodeHeight(node)*0.75} style="font: 14px sans-serif; text-align: left;"> -->
-              <!-- {labelText(node)} -->
-            <!-- </text> -->
-          <!-- </g> -->
-        <!-- {/each} -->
-          
+        {#each root.descendants() as node}
+          <g transform={`translate(${node.x-(nodeWidth/2)},${node.y})`}>
+            <!-- outer rect representing the node -->
+            <rect class="node" width={nodeWidth} height={nodeHeight} />
+            <g class="node-label" transform={`translate(${nodeWidth/2},${nodeHeight/2})`}>
+              <text text-anchor="middle" dy=-15
+                    style="font: 14px sans-serif; text-align: left; fill: red; ">
+                    <!-- dx={nodeWidth/2} dy={nodeHeight/4}  -->
+                {labelText(node)}
+              </text>
+              <g transform={`translate(${- nodeWidth/4},2)`} >
+                <!-- Translate following rect to simulate padding in y-direction -->
+                <rect class="classDistribution" width={nodeWidth/2} height={15} /> 
+                <!-- x={nodeWidth/4} y={nodeHeight-20} -->
+                <text text-anchor="middle" dominant-baseline="text-top" dy=15
+                    style="font: 14px sans-serif; text-align: left; fill: red; ">
+                    <!-- dx={nodeWidth/2} dy={nodeHeight/4}  -->
+                ...CLASSES...
+              </text>
+              </g>
+            </g>
+          </g>
+        {/each}
+
+      </g>  
     </svg>
 
   </div>  
@@ -213,15 +221,20 @@
     }
   }
 
-  .nodes {
+  rect {
     stroke-linejoin: round;
-    stroke-width: 2; 
     stroke-opacity: 0.9;
+    stroke: black;
   }
 
-  rect{
+  .node {
+    stroke-width: 2; 
     fill: transparent;
-    stroke: black;
+  }
+
+  .classDistribution {
+    stroke-width: 1;
+    fill: lightgrey;
   }
 
 </style>
