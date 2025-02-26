@@ -25,14 +25,24 @@
 
   // Building the root node via CART call (and prep work):
   // Return value: [nodeId, root], where nodeId is the next free node id
-  let [nodeId, rootC] = CART(parsedCSV.data, properties.features, properties.target, properties.targetValues, 0)
+  let [nodeId, rootC] = CART( parsedCSV.data,           // data associated w/ the node, here: all data
+                              properties.features,      // all features of the data set
+                              properties.target,        // name of the target variable
+                              properties.targetValues,  // set of possible values of the target variable (= classes)
+                              0                         // initial value for nodeId (id given to root)
+  )
 
   console.log(nodeId);
   console.log(rootC);
 
-  const [ nodeWidth, nodeHeight ] = [ 200, 100 ];
+  const [ nodeWidth, nodeHeight ] = [ 200, 130 ];
   // Then we draw the nodes that have been built via this initial call to CART:
-  const {root, linksShifted, x0, dx, dy, width, height, linkWidthFactor} = d3TreeLayout(rootC, properties.trainSamples, properties.targetValues, nodeWidth, nodeHeight); 
+  const {root, linksShifted, x0, dx, dy, width, height, linkWidthFactor} = d3TreeLayout(rootC, 
+                                                                                        properties.trainSamples, 
+                                                                                        properties.targetValues, 
+                                                                                        nodeWidth, 
+                                                                                        nodeHeight
+                                                                                       ); 
 
   console.log(root);
   console.log(linksShifted);
@@ -124,6 +134,7 @@
 
   /* JUST SOME INSPECTION STUFF */
   console.log(root);
+  console.log(parsedCSV.data);
   console.log(properties);
   console.log(color(true));
   console.log(color(false));
@@ -131,7 +142,62 @@
   // $inspect(linksShifted);
   // $inspect(shiftedLinks);
 
-  
+
+  // try some stuff: click on node -> some action happens
+  //variable Init
+	let count = $state(0);
+	//function to be called on click
+	function incrementCount() {
+		//incremtent
+		count++
+	}
+
+
+  // SVG Update Function: adds elements to the SVG to visualise new nodes created 
+  // by the CART step that was triggered by clicking on a node's "split" button.
+  function updateSVG() {
+    const svg = document.getElementById('tree-svg');
+
+    // Create a new rectangle element
+    const newRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const x = Math.random() * 400 + 50; // Random X position
+    const y = Math.random() * 400 + 50; // Random Y position
+    const width = 60;
+    const height = 40;
+
+    // Set attributes for the new rectangle
+    newRect.setAttribute('x', x);
+    newRect.setAttribute('y', y);
+    newRect.setAttribute('width', width);
+    newRect.setAttribute('height', height);
+    newRect.setAttribute('fill', 'orange'); // Color of the rectangle
+
+    // Append the new rectangle to the SVG element
+    svg.appendChild(newRect);
+  }
+
+
+  function addRectangle() {
+    const svg = document.getElementById('mySVG');
+
+    // Create a new rectangle element
+    const newRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const x = Math.random() * 400 + 50; // Random X position
+    const y = Math.random() * 400 + 50; // Random Y position
+    const width = 60;
+    const height = 40;
+
+    // Set attributes for the new rectangle
+    newRect.setAttribute('x', x);
+    newRect.setAttribute('y', y);
+    newRect.setAttribute('width', width);
+    newRect.setAttribute('height', height);
+    newRect.setAttribute('fill', 'orange'); // Color of the rectangle
+
+    // Append the new rectangle to the SVG element
+    svg.appendChild(newRect);
+  }
+
 
 
   
@@ -176,22 +242,25 @@
 
         <!--nodes-->
         {#each root.descendants() as node}
-          <g transform={`translate(${node.x-(nodeWidth/2)},${node.y})`}
-             use:visTools.tooltip={`this is a node`}
-          >
+          <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
+          <g  transform={`translate(${node.x-(nodeWidth/2)},${node.y})`} >
             <!-- outer rect representing the node -->
             <rect class="node" width={nodeWidth} height={nodeHeight} />
-            <g class="node-label" transform={`translate(${nodeWidth/2},${nodeHeight/2})`}>
-              <text text-anchor="middle" dy=-15
-                    style="font: 14px sans-serif; text-align: left; fill: red; ">
-                    <!-- dx={nodeWidth/2} dy={nodeHeight/4}  -->
+
+            <!-- g element which groups all information visualised inside the node: 
+              split attr., class distribution, "button" rect that triggers the next split.  -->
+            <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
+
+              <!-- Text element that shows the split attribute used in this node -->
+              <text text-anchor="middle" dominant-baseline="auto" dy=15
+                    style="font: 14px sans-serif; text-align: left; fill: black; ">
+                {count}
                 {labelText(node)}
               </text>
-              <g transform={`translate(${-nodeWidth/4},2)`} >
+
+              <g transform={`translate(${-nodeWidth/4},30)`} >
                 <!-- Translate following rect to simulate padding in y-direction -->
                 <rect width={nodeWidth/2} height={15} /> 
-                <!-- x={nodeWidth/4} y={nodeHeight-20} -->
-
                 <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues W/ WIDTH -->
                 <!-- node.data.classDistribution[tv] / node.data.numSamples -->
                 {#each targetValues as tv}
@@ -201,6 +270,8 @@
                         style={classDistRectStyle(tv)}
                   />
                 {/each}
+                <!-- Add text inside and underneath the smaller rects: number of samples 
+                  belonging to each class (inside), corresponding class name (underneath). -->
                 {#each targetValues as tv}
                   {#if node.data.classDistribution[tv] > 0}
                     <text text-anchor="middle" dominant-baseline="auto" dy=12 
@@ -216,7 +287,31 @@
                   {/if}
                 {/each}
               </g>
+              <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further. -->
+              {#if !node.children}
+                <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+                <g transform={`translate(-25,${nodeHeight-40})`} 
+                   use:visTools.tooltip={`CLICK ME!`}
+                   onclick={() => incrementCount()}
+                >
+                  <!-- {() => [nodeId, rootC] = CART( node.data.samples, 
+                      properties.features, 
+                      properties.target, 
+                      properties.targetValues, 
+                      nodeId
+                    )} -->
+                  <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
+
+                  <text text-anchor="middle" dominant-baseline="hanging" dx=25 dy=6
+                        style="font: 10px sans-serif; text-align: left; fill: black; ">
+                    split
+                  </text>
+                </g>
+              {/if} 
+                
+              
             </g>
+            
           </g>
         {/each}
 
