@@ -1,62 +1,62 @@
 /* HELPER FUNCTIONS FOR SHIFTING LINKS IN X-DIRECTION */
   
 /* parameter: node (node Object)
- * returns: a dict Object with the classNames as keys and the shift amount 
+ * returns: a dict Object with the targetValues as keys and the shift amount 
  * (ignoring the linkWidthFactor) for the part of the link representing the 
  * respective class.
  */
 // NOTE: the resulting array also contains shift values for the root as the 
 // target node, but this is never used, since the root does not have a parent.
-const shiftLinksAtTarget = ( node, classNames ) => { 
+const shiftLinksAtTarget = ( node, targetValues ) => { 
 
   let shifts = new Object();
 
-  shifts[classNames[0]] = (node.data.classDistribution[classNames[0]] - node.data.numSamples)/ 2;
+  shifts[targetValues[0]] = (node.data.classDistribution[targetValues[0]] - node.data.numSamples)/ 2;
   // first (leftmost) link is shifted to the right by half its width; for all others
   // the shift amount is computed as the shift amount of the previous (left "neighbour") 
   // link plus half the width of the previous link (left "neighbour") plus half its own width
-  for (let k = 1; k < classNames.length; k++) {
-    shifts[classNames[k]] = shifts[classNames[k-1]] + (
-                              node.data.classDistribution[classNames[k]] 
-                              + node.data.classDistribution[classNames[k-1]]
+  for (let k = 1; k < targetValues.length; k++) {
+    shifts[targetValues[k]] = shifts[targetValues[k-1]] + (
+                              node.data.classDistribution[targetValues[k]] 
+                              + node.data.classDistribution[targetValues[k-1]]
                             ) / 2;
   }
   return shifts;
 };
 
 /* parameter: node (node Object)
- * returns: an Object that is a nested dict, with classNames as first-level keys, 
+ * returns: an Object that is a nested dict, with targetValues as first-level keys, 
  * ids of the node's children as second-level keys, and the shift amount 
  * (ignoring the linkWidthFactor) for the respective parts of the links as values.
  */
-const shiftLinksAtSource = ( node, classNames ) => {
+const shiftLinksAtSource = ( node, targetValues ) => {
 
   let shifts = new Object();
   const children = node.children;
   const m = children.length;
 
-  for (let i = 0; i < classNames.length; i++) {
-    shifts[classNames[i]] = new Object();
+  for (let i = 0; i < targetValues.length; i++) {
+    shifts[targetValues[i]] = new Object();
     for (let j = 0; j < children.length; j++) {
       if (i === 0 && j === 0) {
-        shifts[classNames[i]][children[j].data.id] = (
-            children[j].data.classDistribution[classNames[i]] 
+        shifts[targetValues[i]][children[j].data.id] = (
+            children[j].data.classDistribution[targetValues[i]] 
             - node.data.numSamples
             ) / 2;
       }
       // else: i > 0 || j > 0
       else if (j === 0) { // && i > 0
-        shifts[classNames[i]][children[j].data.id] = 
-            shifts[classNames[i-1]][children[m-1].data.id] + (
-              children[m-1].data.classDistribution[classNames[i-1]]
-              + children[0].data.classDistribution[classNames[i]]
+        shifts[targetValues[i]][children[j].data.id] = 
+            shifts[targetValues[i-1]][children[m-1].data.id] + (
+              children[m-1].data.classDistribution[targetValues[i-1]]
+              + children[0].data.classDistribution[targetValues[i]]
             ) / 2;
       }
       else { // j > 0 
-        shifts[classNames[i]][children[j].data.id] = 
-            shifts[classNames[i]][children[j-1].data.id] + (
-              children[j-1].data.classDistribution[classNames[i]]
-              + children[j].data.classDistribution[classNames[i]]
+        shifts[targetValues[i]][children[j].data.id] = 
+            shifts[targetValues[i]][children[j-1].data.id] + (
+              children[j-1].data.classDistribution[targetValues[i]]
+              + children[j].data.classDistribution[targetValues[i]]
             ) / 2;
       }
     }    
@@ -69,20 +69,20 @@ const shiftLinksAtSource = ( node, classNames ) => {
  * source and target nodes (only what is needed for the visualisation), and shifted 
  * x-coordinates (such that the links do not overlap at their start and end points).
  */  
-export const computeShiftedLinks = ( root, classNames, linkWidthFactor ) => {
+export const computeShiftedLinks = ( root, targetValues, linkWidthFactor ) => {
   const linksShifted = [];
   root.links().forEach( (link) => {
-    classNames.forEach( (cn) => {
+    targetValues.forEach( (cn) => {
       linksShifted.push({ 
         // source coordinates, shifted x
         x0: link.source.x 
             + linkWidthFactor *
-              shiftLinksAtSource(link.source,classNames)[cn][link.target.data.id], 
+              shiftLinksAtSource(link.source,targetValues)[cn][link.target.data.id], 
         y0: link.source.y, 
         // target coordinates, shifted x
         x1: link.target.x 
             + linkWidthFactor *
-              shiftLinksAtTarget(link.target,classNames)[cn], 
+              shiftLinksAtTarget(link.target,targetValues)[cn], 
         y1: link.target.y,
         // associated class label
         classLabel: cn,
@@ -125,20 +125,20 @@ export const computeShiftedLinks = ( root, classNames, linkWidthFactor ) => {
  * and assigns x-coordinates in the same way -- but y-coordinates are assigned differently,
  * namely in such a way that links start/end at the boundary of their source/target node.
  */  
-export const computeShiftedLinks_Grow = ( root, classNames, nodeHeight, linkWidthFactor ) => {
+export const computeShiftedLinks_Grow = ( root, targetValues, nodeHeight, linkWidthFactor ) => {
   const linksShifted = [];
   root.links().forEach( (link) => {
-    classNames.forEach( (cn) => {
+    targetValues.forEach( (cn) => {
       linksShifted.push({ 
         // source coordinates, shifted x
         x0: link.source.x 
             + linkWidthFactor *
-              shiftLinksAtSource(link.source,classNames)[cn][link.target.data.id], 
+              shiftLinksAtSource(link.source,targetValues)[cn][link.target.data.id], 
         y0: link.source.y + nodeHeight, 
         // target coordinates, shifted x
         x1: link.target.x 
             + linkWidthFactor *
-              shiftLinksAtTarget(link.target,classNames)[cn], 
+              shiftLinksAtTarget(link.target,targetValues)[cn], 
         y1: link.target.y,
         // associated class label
         classLabel: cn,

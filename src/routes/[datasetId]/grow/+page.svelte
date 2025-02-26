@@ -91,14 +91,43 @@
     ` ${link.x1},${(link.y1+link.y0)/2}` +
     ` ${link.x1},${link.y1}`;
 
-  // Define template literal for the style of the path elements (i.e. links), colour according to class.
+  // Template literal for the style of the path elements (i.e. links), colour according to class.
   const pathStyle = (link) => 
       `fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${link.value * linkWidthFactor};`;
 
+  // Template literal for the style (fill colour) of the class distribution visualisation inside the nodes.
+  const classDistRectStyle = (targetValue) =>
+      `stroke-width: 0px; fill: ${color(targetValue)};`;
+
+  /* HELPER FUNCTIONS FOR SHIFTING INNER RECTS IN CLASS DISTRIBUTION VISUALISATION IN NODES */
+  /* parameter: node (node Object)
+   * returns: a dict Object with the targetValues as keys and the shift amount 
+   * for the inner rect of the respective class.
+   */
+  const shiftClassDistributionRects = ( node, targetValues ) => { 
+
+    let shifts = new Object();
+
+    shifts[targetValues[0]] = 0;
+    // first (leftmost) mini-rect is not shifted, all others are shifted to the right by the sum
+    // of the widths of their left neighbours.
+    for (let k = 1; k < targetValues.length; k++) {
+      shifts[targetValues[k]] = shifts[targetValues[k-1]] 
+                                + (node.data.classDistribution[targetValues[k-1]]/node.data.numSamples)
+                                  * (nodeWidth/2);
+    }
+    return shifts;
+  };
+
+   
+
 
   /* JUST SOME INSPECTION STUFF */
-  // console.log(root.children[0]);
-  // console.log(links);
+  console.log(root);
+  console.log(properties);
+  console.log(color(true));
+  console.log(color(false));
+
   // $inspect(linksShifted);
   // $inspect(shiftedLinks);
 
@@ -147,7 +176,9 @@
 
         <!--nodes-->
         {#each root.descendants() as node}
-          <g transform={`translate(${node.x-(nodeWidth/2)},${node.y})`}>
+          <g transform={`translate(${node.x-(nodeWidth/2)},${node.y})`}
+             use:visTools.tooltip={`this is a node`}
+          >
             <!-- outer rect representing the node -->
             <rect class="node" width={nodeWidth} height={nodeHeight} />
             <g class="node-label" transform={`translate(${nodeWidth/2},${nodeHeight/2})`}>
@@ -156,15 +187,34 @@
                     <!-- dx={nodeWidth/2} dy={nodeHeight/4}  -->
                 {labelText(node)}
               </text>
-              <g transform={`translate(${- nodeWidth/4},2)`} >
+              <g transform={`translate(${-nodeWidth/4},2)`} >
                 <!-- Translate following rect to simulate padding in y-direction -->
-                <rect class="classDistribution" width={nodeWidth/2} height={15} /> 
+                <rect width={nodeWidth/2} height={15} /> 
                 <!-- x={nodeWidth/4} y={nodeHeight-20} -->
-                <text text-anchor="middle" dominant-baseline="text-top" dy=15
-                    style="font: 14px sans-serif; text-align: left; fill: red; ">
-                    <!-- dx={nodeWidth/2} dy={nodeHeight/4}  -->
-                ...CLASSES...
-              </text>
+
+                <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues W/ WIDTH -->
+                <!-- node.data.classDistribution[tv] / node.data.numSamples -->
+                {#each targetValues as tv}
+                  <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
+                        width={(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/2)} 
+                        height=15 
+                        style={classDistRectStyle(tv)}
+                  />
+                {/each}
+                {#each targetValues as tv}
+                  {#if node.data.classDistribution[tv] > 0}
+                    <text text-anchor="middle" dominant-baseline="auto" dy=12 
+                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+                          style="font: 10px sans-serif; text-align: left; fill: white; ">
+                      {node.data.classDistribution[tv]}
+                    </text>
+                    <text text-anchor="middle" dominant-baseline="auto" dy=30
+                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+                          style="font: 10px sans-serif; text-align: left; fill: black; ">
+                      {tv.slice(0,3)}
+                    </text>
+                  {/if}
+                {/each}
               </g>
             </g>
           </g>
@@ -230,11 +280,6 @@
   .node {
     stroke-width: 2; 
     fill: transparent;
-  }
-
-  .classDistribution {
-    stroke-width: 1;
-    fill: lightgrey;
   }
 
 </style>
