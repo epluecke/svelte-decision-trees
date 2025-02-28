@@ -238,37 +238,35 @@
       </div>
     {/if}
     
-    <svg id="tree-svg" class="flex-item" viewBox={viewBoxDimensions}>
-      <g use:visTools.initPanzoom>
+    <svg id="tree-svg" class="flex-item" viewBox={viewBoxDimensions} use:visTools.initPanzoom>
 
-        <!--links/edges-->
-        {#each linksShifted as link}
-        <!--each entry of beziers is the path string for a specific link-->
-          <path
-            style={pathStyle(link,link.classLabel)}
-            d={pathString(link)}
-            use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
-          />
-          {#if link.value > 0}
-            <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
-              {link.classLabel[0]}
-            </text>
-          {/if}
-        {/each}
+      <!--links/edges-->
+      {#each linksShifted as link}
+      <!--each entry of beziers is the path string for a specific link-->
+        <path
+          style={pathStyle(link,link.classLabel)}
+          d={pathString(link)}
+          use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
+        />
+        {#if link.value > 0}
+          <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
+            {link.classLabel[0]}
+          </text>
+        {/if}
+      {/each}
 
-        <!--nodes-->
-        {#each root.descendants() as node}
-          <g class="nodes" transform={nodeTransform(node)}
-            use:visTools.tooltip={`${node.data.numSamples} ${node.data.numSamples===1?"sample":"samples"}`}
-          >
-            <rect width={nodeWidth(node)} height={nodeHeight(node)} />
-            <text text-anchor="middle" dx={nodeWidth(node)/2} dy={nodeHeight(node)*0.75} style="font: 14px sans-serif; text-align: left;">
-              {labelText(node)}
-            </text>
-          </g>
-        {/each}
+      <!--nodes-->
+      {#each root.descendants() as node}
+        <g class="nodes" transform={nodeTransform(node)}
+          use:visTools.tooltip={`${node.data.numSamples} ${node.data.numSamples===1?"sample":"samples"}`}
+        >
+          <rect width={nodeWidth(node)} height={nodeHeight(node)} />
+          <text text-anchor="middle" dx={nodeWidth(node)/2} dy={nodeHeight(node)*0.75} style="font: 14px sans-serif; text-align: left;">
+            {labelText(node)}
+          </text>
+        </g>
+      {/each}
           
-      </g>
     </svg>
 
   </div>  

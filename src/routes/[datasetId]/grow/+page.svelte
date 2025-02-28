@@ -156,26 +156,117 @@
   // SVG Update Function: adds elements to the SVG to visualise new nodes created 
   // by the CART step that was triggered by clicking on a node's "split" button.
   function updateSVG() {
-    const svg = document.getElementById('tree-svg');
+    const svg = document.getElementById("treeSVG");
 
-    // Create a new rectangle element
-    const newRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    const x = Math.random() * 400 + 50; // Random X position
-    const y = Math.random() * 400 + 50; // Random Y position
-    const width = 60;
-    const height = 40;
-
-    // Set attributes for the new rectangle
-    newRect.setAttribute('x', x);
-    newRect.setAttribute('y', y);
-    newRect.setAttribute('width', width);
-    newRect.setAttribute('height', height);
-    newRect.setAttribute('fill', 'orange'); // Color of the rectangle
-
-    // Append the new rectangle to the SVG element
-    svg.appendChild(newRect);
+    
   }
 
+  // SVG Initialisation Function: adds initial elements to the SVG to visualise the root 
+  // node before the CART step is triggered for the first time.
+  function initSVG() {
+    const svg = document.getElementById("treeSVG");
+
+    // Create outer g element that groups the rect and the inner g
+    const outerGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    // Set attributes for the new group
+    outerGroup.setAttribute("id", "outerGroup");
+    outerGroup.setAttribute("transform", `translate(${node.x-(nodeWidth/2)},${node.y})`);
+    // Append the new group to the SVG element
+    svg.appendChild(outerGroup);
+
+    // Create a rectangle element for the initial root node
+    const rootRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    // Set attributes for the new rectangle
+    rootRect.setAttribute("width", nodeWidth);
+    rootRect.setAttribute("height", nodeHeight);
+    rootRect.setAttribute("class", "node");
+    rootRect.setAttribute("id", "rootRect")
+    // Append the new rectangle to the outerGroup element, which is itself a child of treeSVG
+    document.getElementById("outerGroup").appendChild(rootRect);
+
+    // Create the g element inside the root node (child of the rect element)
+    const innerGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    // Set attributes for the new group
+    innerGroup.setAttribute("id", "innerGroup");
+    innerGroup.setAttribute("transform", `translate(${nodeWidth/2},10)`);
+    innerGroup.setAttribute("class", "node-label");
+    // Append the new group to the SVG element
+    document.getElementById("rootRect").appendChild(innerGroup);
+
+    // <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
+    //       <g  transform={`translate(${node.x-(nodeWidth/2)},${node.y})`} >
+    //         <!-- outer rect representing the node -->
+    //         <rect class="node" width={nodeWidth} height={nodeHeight} />
+
+    //         <!-- g element which groups all information visualised inside the node: 
+    //            split attr., class distribution, "button" rect that triggers the next split.  -->
+    //           <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
+
+          //     <!-- Text element that shows the split attribute used in this node -->
+          //     <text text-anchor="middle" dominant-baseline="auto" dy=15
+          //           style="font: 14px sans-serif; text-align: left; fill: black; ">
+          //       {count}
+          //       {labelText(node)}
+          //     </text>
+
+          //     <g transform={`translate(${-nodeWidth/4},30)`} >
+          //       <!-- Translate following rect to simulate padding in y-direction -->
+          //       <rect width={nodeWidth/2} height={15} /> 
+          //       <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues W/ WIDTH -->
+          //       <!-- node.data.classDistribution[tv] / node.data.numSamples -->
+          //       {#each targetValues as tv}
+          //         <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
+          //               width={(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/2)} 
+          //               height=15 
+          //               style={classDistRectStyle(tv)}
+          //         />
+          //       {/each}
+          //       <!-- Add text inside and underneath the smaller rects: number of samples 
+          //         belonging to each class (inside), corresponding class name (underneath). -->
+          //       {#each targetValues as tv}
+          //         {#if node.data.classDistribution[tv] > 0}
+          //           <text text-anchor="middle" dominant-baseline="auto" dy=12 
+          //                 dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+          //                 style="font: 10px sans-serif; text-align: left; fill: white; ">
+          //             {node.data.classDistribution[tv]}
+          //           </text>
+          //           <text text-anchor="middle" dominant-baseline="auto" dy=30
+          //                 dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+          //                 style="font: 10px sans-serif; text-align: left; fill: black; ">
+          //             {tv.slice(0,3)}
+          //           </text>
+          //         {/if}
+          //       {/each}
+          //     </g>
+          //     <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further. -->
+          //     {#if !node.children}
+          //       <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+          //       <g transform={`translate(-25,${nodeHeight-40})`} 
+          //          use:visTools.tooltip={`CLICK ME!`}
+          //          onclick={() => incrementCount()}
+          //       >
+          //         <!-- {() => [nodeId, rootC] = CART( node.data.samples, 
+          //             properties.features, 
+          //             properties.target, 
+          //             properties.targetValues, 
+          //             nodeId
+          //           )} -->
+          //         <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
+
+          //         <text text-anchor="middle" dominant-baseline="hanging" dx=25 dy=6
+          //               style="font: 10px sans-serif; text-align: left; fill: black; ">
+          //           split
+          //         </text>
+          //       </g>
+          //     {/if} 
+                
+              
+          //   </g>
+            
+          // </g>
+
+    
+  }
 
   function addRectangle() {
     const svg = document.getElementById('mySVG');
@@ -222,100 +313,82 @@
   <!-- Tree Vis -->
   <div class="flex-row flex-item">
     
-    <svg id="tree-svg" class="flex-item" viewBox="-500 -100 1000 1000">
-      <g use:visTools.initPanzoom>
+    <svg id="treeSVG" class="flex-item" viewBox="-500 -100 1000 1000" use:visTools.initPanzoom>
 
-        <!--links/edges-->
-        {#each linksShifted as link}
-        <!--each entry of beziers is the path string for a specific link-->
-          <path
-            style={pathStyle(link,link.classLabel)}
-            d={pathString(link)}
-            use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
-          />
-          {#if link.value > 0}
-            <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
-              {link.classLabel.slice(0,3)}
-            </text>
-          {/if}
-        {/each}
+      <!-- links/edges -->
+      <!-- {#each linksShifted as link} -->
+        <!-- <path -->
+          <!-- style={pathStyle(link,link.classLabel)} -->
+          <!-- d={pathString(link)} -->
+          <!-- use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`} -->
+        <!-- /> -->
+        <!-- {#if link.value > 0} -->
+          <!-- <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;"> -->
+            <!-- {link.classLabel.slice(0,3)} -->
+          <!-- </text> -->
+        <!-- {/if} -->
+      <!-- {/each} -->
 
-        <!--nodes-->
-        {#each root.descendants() as node}
-          <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
-          <g  transform={`translate(${node.x-(nodeWidth/2)},${node.y})`} >
-            <!-- outer rect representing the node -->
-            <rect class="node" width={nodeWidth} height={nodeHeight} />
+      <!-- root node-->
+      <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
+      <g  transform={`translate(${root.x-(nodeWidth/2)},${root.y})`} >
+        <!-- outer rect representing the node -->
+        <rect class="node" width={nodeWidth} height={nodeHeight} />
 
-            <!-- g element which groups all information visualised inside the node: 
-              split attr., class distribution, "button" rect that triggers the next split.  -->
-            <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
+        <!-- g element which groups all information visualised inside the node: 
+          split attr., class distribution, "button" rect that triggers the next split.  -->
+        <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
 
-              <!-- Text element that shows the split attribute used in this node -->
-              <text text-anchor="middle" dominant-baseline="auto" dy=15
-                    style="font: 14px sans-serif; text-align: left; fill: black; ">
-                {count}
-                {labelText(node)}
+          <g transform={`translate(${-nodeWidth/4},30)`} >
+
+            <!-- Translate following rect to simulate padding in y-direction -->
+            <rect width={nodeWidth/2} height={15} /> 
+
+            <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues -->
+            {#each targetValues as tv}
+              <rect x={shiftClassDistributionRects(root,targetValues)[tv]}
+                    width={(root.data.classDistribution[tv]/root.data.numSamples)*(nodeWidth/2)} 
+                    height=15 
+                    style={classDistRectStyle(tv)} />
+            {/each}
+            <!-- Add text inside and underneath the smaller rects: number of samples 
+              belonging to each class (inside), corresponding class name (underneath). -->
+            {#each targetValues as tv}
+              {#if root.data.classDistribution[tv] > 0}
+                <text text-anchor="middle" dominant-baseline="auto" dy=12 
+                      dx={shiftClassDistributionRects(root,targetValues)[tv]+(root.data.classDistribution[tv]/root.data.numSamples)*(nodeWidth/4)} 
+                      style="font: 10px sans-serif; text-align: left; fill: white; ">
+                  {root.data.classDistribution[tv]}
+                </text>
+                <text text-anchor="middle" dominant-baseline="auto" dy=30
+                      dx={shiftClassDistributionRects(root,targetValues)[tv]+(root.data.classDistribution[tv]/root.data.numSamples)*(nodeWidth/4)} 
+                      style="font: 10px sans-serif; text-align: left; fill: black; ">
+                  {tv.slice(0,3)}
+                </text>
+              {/if}
+            {/each}
+          </g>
+
+          <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further. -->
+          {#if !root.children}
+
+            <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+            <g transform={`translate(-25,${nodeHeight-40})`} 
+                use:visTools.tooltip={`CLICK ME!`}
+                onclick={() => incrementCount()} >
+        
+              <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
+
+              <text text-anchor="middle" dominant-baseline="hanging" dx=25 dy=6
+                    style="font: 10px sans-serif; text-align: left; fill: black; ">
+                split
               </text>
 
-              <g transform={`translate(${-nodeWidth/4},30)`} >
-                <!-- Translate following rect to simulate padding in y-direction -->
-                <rect width={nodeWidth/2} height={15} /> 
-                <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues W/ WIDTH -->
-                <!-- node.data.classDistribution[tv] / node.data.numSamples -->
-                {#each targetValues as tv}
-                  <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
-                        width={(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/2)} 
-                        height=15 
-                        style={classDistRectStyle(tv)}
-                  />
-                {/each}
-                <!-- Add text inside and underneath the smaller rects: number of samples 
-                  belonging to each class (inside), corresponding class name (underneath). -->
-                {#each targetValues as tv}
-                  {#if node.data.classDistribution[tv] > 0}
-                    <text text-anchor="middle" dominant-baseline="auto" dy=12 
-                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
-                          style="font: 10px sans-serif; text-align: left; fill: white; ">
-                      {node.data.classDistribution[tv]}
-                    </text>
-                    <text text-anchor="middle" dominant-baseline="auto" dy=30
-                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
-                          style="font: 10px sans-serif; text-align: left; fill: black; ">
-                      {tv.slice(0,3)}
-                    </text>
-                  {/if}
-                {/each}
-              </g>
-              <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further. -->
-              {#if !node.children}
-                <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-                <g transform={`translate(-25,${nodeHeight-40})`} 
-                   use:visTools.tooltip={`CLICK ME!`}
-                   onclick={() => incrementCount()}
-                >
-                  <!-- {() => [nodeId, rootC] = CART( node.data.samples, 
-                      properties.features, 
-                      properties.target, 
-                      properties.targetValues, 
-                      nodeId
-                    )} -->
-                  <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
-
-                  <text text-anchor="middle" dominant-baseline="hanging" dx=25 dy=6
-                        style="font: 10px sans-serif; text-align: left; fill: black; ">
-                    split
-                  </text>
-                </g>
-              {/if} 
-                
-              
             </g>
-            
-          </g>
-        {/each}
+          {/if} 
+        </g>
+      </g>
 
-      </g>  
     </svg>
 
   </div>  

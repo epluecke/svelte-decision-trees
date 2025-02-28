@@ -1,0 +1,377 @@
+<!--JavaScript-->
+<script>
+  import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
+  // import { computeShiftedLinks } from '$lib/linkShifting.js';
+  import { CART } from './CARTstep.js';
+  import { d3TreeLayout } from './d3TreeLayout.js';
+  import Papa from 'papaparse'; // library for parsing CSV data 
+  import * as d3 from 'd3';
+
+  
+  let { data } = $props();
+  const { title, properties, hierarchy, csv } = data;
+  // parsedCSV.data: an array of objects, each of which corresponds to one row in the CSV file
+  const parsedCSV = Papa.parse(csv, {
+	    delimiter: ",",
+      newline: "\n",
+      header: true,
+      dynamicTyping: true
+    }
+  );
+
+  console.log(parsedCSV.data);
+  // console.log(title);
+  // console.log(properties);
+
+  // Building the root node via CART call (and prep work):
+  // Return value: [nodeId, root], where nodeId is the next free node id
+  let [nodeId, rootC] = CART( parsedCSV.data,           // data associated w/ the node, here: all data
+                              properties.features,      // all features of the data set
+                              properties.target,        // name of the target variable
+                              properties.targetValues,  // set of possible values of the target variable (= classes)
+                              0                         // initial value for nodeId (id given to root)
+  )
+
+  console.log(nodeId);
+  console.log(rootC);
+
+  const [ nodeWidth, nodeHeight ] = [ 200, 130 ];
+  // Then we draw the nodes that have been built via this initial call to CART:
+  const {root, linksShifted, x0, dx, dy, width, height, linkWidthFactor} = d3TreeLayout(rootC, 
+                                                                                        properties.trainSamples, 
+                                                                                        properties.targetValues, 
+                                                                                        nodeWidth, 
+                                                                                        nodeHeight
+                                                                                       ); 
+
+  console.log(root);
+  console.log(linksShifted);
+  console.log(x0);
+  console.log(dx);
+  console.log(dy);
+  console.log(width);
+  console.log(height);
+  console.log(linkWidthFactor);
+
+  // number of classes in the data set
+  const targetValues = properties.targetValues;
+  // const nClasses = targetValues.length;
+
+  // Color scheme for nodes/links (according to class/label)
+  const color = d3.scaleOrdinal(d3.schemeObservable10);
+  // Set the array of class names as the domain of the color scheme 
+  const dom = targetValues;
+  color.domain(dom);
+
+  // Extract the node positions from the tree layout.
+  let nodePositions = new Array(root.descendants().length);
+  root.each(d => nodePositions[d.data.id] = { x: d.x, y: d.y } );
+
+  /* TEMPLATE LITERALS USED IN HTML PART (VIS) */  
+  // Build template literal for SVG viewBox dimensions
+  const viewBoxDimensions = `${x0-(dx/2)} ${-dy/2} ${width} ${height}`;
+
+  console.log(viewBoxDimensions);
+
+  // Define transform template literal for nodes (g elements) (shifting)
+  // const nodeTransform = (d) => 
+        // `translate(${d.x-(nodeWidth/2)},${d.y})`;
+        // `translate(${d.x-(nodeWidth/2)},${d.y-(nodeHeight/2)})`;
+
+
+  // Function that determines the label text for nodes
+  const labelText = (node) => (
+    node.data.feature ? 
+        // feature is defined => node is not a leaf
+        // check featureType: 
+        (node.data.featureType === "numerical" ?
+        // if "numerical", write feature name and threshold, 
+            `${node.data.feature} ≤ ${Math.round(node.data.threshold*1000)/1000}` :
+        // if "categorical", write feature name and all feature values
+            `${node.data.feature}?` //: [${node.data.threshold}]`
+        ) : // not a leaf
+        `class: ${node.data.classLabel}` // leaf
+  )
+
+  // Path string generator function for Bézier curves
+  // C x1,y1  x2,y2  x,y -- x1,y1: control point 1; x2,y2: control point 2
+  const pathString = (link) =>      // `M${link.x0},${link.y0} ` + ` L${link.x1},${link.y1}`;
+    `M${link.x0},${link.y0} ` +
+    `C${link.x0},${(link.y1+link.y0)/2}` +
+    ` ${link.x1},${(link.y1+link.y0)/2}` +
+    ` ${link.x1},${link.y1}`;
+
+  // Template literal for the style of the path elements (i.e. links), colour according to class.
+  const pathStyle = (link) => 
+      `fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${link.value * linkWidthFactor};`;
+
+  // Template literal for the style (fill colour) of the class distribution visualisation inside the nodes.
+  const classDistRectStyle = (targetValue) =>
+      `stroke-width: 0px; fill: ${color(targetValue)};`;
+
+  /* HELPER FUNCTIONS FOR SHIFTING INNER RECTS IN CLASS DISTRIBUTION VISUALISATION IN NODES */
+  /* parameter: node (node Object)
+   * returns: a dict Object with the targetValues as keys and the shift amount 
+   * for the inner rect of the respective class.
+   */
+  const shiftClassDistributionRects = ( node, targetValues ) => { 
+
+    let shifts = new Object();
+
+    shifts[targetValues[0]] = 0;
+    // first (leftmost) mini-rect is not shifted, all others are shifted to the right by the sum
+    // of the widths of their left neighbours.
+    for (let k = 1; k < targetValues.length; k++) {
+      shifts[targetValues[k]] = shifts[targetValues[k-1]] 
+                                + (node.data.classDistribution[targetValues[k-1]]/node.data.numSamples)
+                                  * (nodeWidth/2);
+    }
+    return shifts;
+  };
+
+   
+
+
+  /* JUST SOME INSPECTION STUFF */
+  console.log(root);
+  console.log(parsedCSV.data);
+  console.log(properties);
+  console.log(color(true));
+  console.log(color(false));
+
+  // $inspect(linksShifted);
+  // $inspect(shiftedLinks);
+
+
+  // try some stuff: click on node -> some action happens
+  //variable Init
+	let count = $state(0);
+	//function to be called on click
+	function incrementCount() {
+		//incremtent
+		count++
+	}
+
+
+  // SVG Update Function: adds elements to the SVG to visualise new nodes created 
+  // by the CART step that was triggered by clicking on a node's "split" button.
+  function updateSVG() {
+    const svg = document.getElementById('tree-svg');
+
+    // Create a new rectangle element
+    const newRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const x = Math.random() * 400 + 50; // Random X position
+    const y = Math.random() * 400 + 50; // Random Y position
+    const width = 60;
+    const height = 40;
+
+    // Set attributes for the new rectangle
+    newRect.setAttribute('x', x);
+    newRect.setAttribute('y', y);
+    newRect.setAttribute('width', width);
+    newRect.setAttribute('height', height);
+    newRect.setAttribute('fill', 'orange'); // Color of the rectangle
+
+    // Append the new rectangle to the SVG element
+    svg.appendChild(newRect);
+  }
+
+
+  function addRectangle() {
+    const svg = document.getElementById('mySVG');
+
+    // Create a new rectangle element
+    const newRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const x = Math.random() * 400 + 50; // Random X position
+    const y = Math.random() * 400 + 50; // Random Y position
+    const width = 60;
+    const height = 40;
+
+    // Set attributes for the new rectangle
+    newRect.setAttribute('x', x);
+    newRect.setAttribute('y', y);
+    newRect.setAttribute('width', width);
+    newRect.setAttribute('height', height);
+    newRect.setAttribute('fill', 'orange'); // Color of the rectangle
+
+    // Append the new rectangle to the SVG element
+    svg.appendChild(newRect);
+  }
+
+
+
+  
+</script>
+
+
+<!-- HTML -->
+<div class="flex-column" style="width: 100%; height: 100%;">
+
+  <!-- Title and Nav Bar -->
+  <div class="flex-row">
+    <h1 style="margin: 0;">{ title }</h1>
+    <div class="flex-item">
+      <p> next free node id: { nodeId } </p>
+    </div>
+
+    <nav>
+      <a href="/">back</a>
+    </nav>    
+  </div>
+
+  <!-- Tree Vis -->
+  <div class="flex-row flex-item">
+    
+    <svg id="tree-svg" class="flex-item" viewBox="-500 -100 1000 1000" use:visTools.initPanzoom>
+        
+      <!--links/edges-->
+      {#each linksShifted as link}
+        <path
+          style={pathStyle(link,link.classLabel)}
+          d={pathString(link)}
+          use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
+        />
+        {#if link.value > 0}
+          <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
+            {link.classLabel.slice(0,3)}
+          </text>
+        {/if}
+      {/each}
+
+      <!--nodes-->
+      {#each root.descendants() as node}
+        <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
+        <g  transform={`translate(${node.x-(nodeWidth/2)},${node.y})`} >
+          <!-- outer rect representing the node -->
+          <rect class="node" width={nodeWidth} height={nodeHeight} />
+
+          <!-- g element which groups all information visualised inside the node: 
+            split attr., class distribution, "button" rect that triggers the next split.  -->
+          <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
+
+            <!-- Text element that shows the split attribute used in this node -->
+            <text text-anchor="middle" dominant-baseline="auto" dy=15
+                  style="font: 14px sans-serif; text-align: left; fill: black; ">
+              {count}
+              {labelText(node)}
+            </text>
+
+            <g transform={`translate(${-nodeWidth/4},30)`} >
+              <!-- Translate following rect to simulate padding in y-direction -->
+              <rect width={nodeWidth/2} height={15} /> 
+              <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues W/ WIDTH -->
+              <!-- node.data.classDistribution[tv] / node.data.numSamples -->
+              {#each targetValues as tv}
+                <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
+                      width={(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/2)} 
+                      height=15 
+                      style={classDistRectStyle(tv)}
+                />
+              {/each}
+              <!-- Add text inside and underneath the smaller rects: number of samples 
+                belonging to each class (inside), corresponding class name (underneath). -->
+              {#each targetValues as tv}
+                {#if node.data.classDistribution[tv] > 0}
+                  <text text-anchor="middle" dominant-baseline="auto" dy=12 
+                        dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+                        style="font: 10px sans-serif; text-align: left; fill: white; ">
+                    {node.data.classDistribution[tv]}
+                  </text>
+                  <text text-anchor="middle" dominant-baseline="auto" dy=30
+                        dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+                        style="font: 10px sans-serif; text-align: left; fill: black; ">
+                    {tv.slice(0,3)}
+                  </text>
+                {/if}
+              {/each}
+            </g>
+            <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further. -->
+            {#if !node.children}
+              <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+              <g transform={`translate(-25,${nodeHeight-40})`} 
+                  use:visTools.tooltip={`CLICK ME!`}
+                  onclick={() => incrementCount()}
+              >
+                <!-- {() => [nodeId, rootC] = CART( node.data.samples, 
+                    properties.features, 
+                    properties.target, 
+                    properties.targetValues, 
+                    nodeId
+                  )} -->
+                <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
+
+                <text text-anchor="middle" dominant-baseline="hanging" dx=25 dy=6
+                      style="font: 10px sans-serif; text-align: left; fill: black; ">
+                  split
+                </text>
+              </g>
+            {/if} 
+              
+            
+          </g>
+          
+        </g>
+      {/each}
+
+    </svg>
+
+  </div>  
+</div>
+
+<!--CSS-->
+<style>
+
+  .flex-column {
+    display: flex;
+    flex-direction: column;
+    /*gap: 10px;*/
+    box-sizing: border-box;
+
+    & > .flex-item {
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+  }
+
+  .flex-row {
+    display: flex;
+    flex-direction: row;
+    /*gap: 10px;*/
+    padding: 8px;
+    box-sizing: border-box;
+  }
+
+  .flex-item {
+    flex: 1;
+    /* border: dotted 5px rgba(0, 131, 11, 0.692);
+    padding: 2px;
+    margin: 2px; */
+    background-color: whitesmoke;
+  }
+
+  p {
+    text-align: center;
+    margin: 10px 0px;
+  }
+
+  nav {
+    /* align-self: flex-end; */
+    padding: 2px 0px;
+
+    & > a {
+      padding: 0px 8px 0px 2px;
+    }
+  }
+
+  rect {
+    stroke-linejoin: round;
+    stroke-opacity: 0.9;
+    stroke: black;
+  }
+
+  .node {
+    stroke-width: 2; 
+    fill: transparent;
+  }
+
+</style>
