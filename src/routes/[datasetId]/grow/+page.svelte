@@ -23,6 +23,9 @@
   // console.log(title);
   // console.log(properties);
 
+  const [ nodeWidth, nodeHeight ] = [ 200, 150 ];
+
+
   // Building the root node via CART call (and prep work):
   // Return value: [nodeId, root], where nodeId is the next free node id
   let [nodeId, rootC] = CART( parsedCSV.data,           // data associated w/ the node, here: all data
@@ -32,17 +35,16 @@
                               0                         // initial value for nodeId (id given to root)
   )
 
-  console.log(nodeId);
-  console.log(rootC);
+  // console.log(nodeId);
+  // console.log(rootC);
 
-  const [ nodeWidth, nodeHeight ] = [ 200, 130 ];
   // Then we draw the nodes that have been built via this initial call to CART:
   const {root, linksShifted, x0, dx, dy, width, height, linkWidthFactor} = d3TreeLayout(rootC, 
                                                                                         properties.trainSamples, 
                                                                                         properties.targetValues, 
                                                                                         nodeWidth, 
                                                                                         nodeHeight
-                                                                                       ); 
+                                                                                      ); 
 
   console.log(root);
   console.log(linksShifted);
@@ -52,6 +54,7 @@
   console.log(width);
   console.log(height);
   console.log(linkWidthFactor);
+
 
   // number of classes in the data set
   const targetValues = properties.targetValues;
@@ -153,11 +156,32 @@
 	}
 
 
+  // MAIN -- initialise the underlying data for the visualisation: No CART step yet, but 
+  // we still need a 'hierarchy' format for the input data. Thus, initialise this as a 
+  // one-node hierarchy that only contains the root node.
+  // HIERARCHY FORMAT (cf. 'db.json': the 'hierarchy' property, and the way the root is initialised inside CARTstep ): 
+  /* "hierarchy": [
+        {
+          "id": 0,
+          "feature": "outlook",
+          "featureType": "categorical",
+          "threshold": [ "sunny", "overcast", "rain" ],
+          "impurity": 0.4591836734693877,
+          "numSamples": 14,
+          "classDistribution": { "true": 9, "false": 5 },
+          "classLabel": "true",
+          "children": null
+        }
+      ] */
+
+
+
+
   // SVG Update Function: adds elements to the SVG to visualise new nodes created 
   // by the CART step that was triggered by clicking on a node's "split" button.
   function updateSVG() {
-    const svg = document.getElementById("treeSVG");
 
+    
     
   }
 

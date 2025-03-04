@@ -148,6 +148,8 @@ function weightedGini(examples, attribute, target = "target", targetValues) {
   const splitResult = []; // subsets resulting from splitting examples set on given attribute
   let currSubset = [];
   
+  // we're doing an n-ary split here, thus, simply computing the weighted Gini coefficient
+  // (no need for determining the optimal split point)
   for (const val of attributeValues) {
     // subset of examples that have specific attribute value val
     currSubset = examples.filter((d) => d[attribute] === val); 
@@ -156,7 +158,9 @@ function weightedGini(examples, attribute, target = "target", targetValues) {
     // add currSubset to "map" of all subsets (splitResult)
     splitResult.push(currSubset);
   }
+
   const result = {weightedGini: impurity, splitResult: splitResult};
+
   return result;
 }
 
@@ -180,9 +184,9 @@ function determineOptimalSplit(examples, attribute, target = "target", targetVal
   let leftSubset = [], rightSubset = [];
 
   // do binary splits only, check every val in attributeValues as potential split point
-  // (actually instead check midpoint between val and next entry in attributeValues)
+  // (actually, instead, check midpoint between val and next entry in attributeValues)
   // define subsets as leftChild = { d | d[attribute] <= val } and rightChild = { d | d[attribute] > val }
-  
+
   for (let i = 0; i < attributeValues.length - 1; i++) {
 
     console.log("determineOptimalSplit, Iteration " + i);
@@ -227,12 +231,26 @@ function determineOptimalSplit(examples, attribute, target = "target", targetVal
   return bestSplit;
 }
 
+/* Initialise root node (before first splitting step) -- part of the CART algorithm, 
+ * extracted to separate function. 
+ * Parameters: - nodeId = 0 : default value 0 for initial call, called in later CART steps w/ higher value
+ */
+export function initRoot(nodeId = 0) {
+
+  // create root node and set properties that are already known
+  let root = new Node(nodeId);
+  root.samples = examples;
+  root.numSamples = examples.length;
+  root.classDistribution = classDistribution;
+  root.classLabel = getMax(classDistribution)[0];
+
+  return root;
+}
 
 /* CART algorithm: implementation following "The Elements of Statistical Learning"
  * -- handles both numerical (continuous) and categorical attributes
  * -- this version is non-recursive for interaction purposes, each call does a single splitting step
  */
-
 /* Parameters:
  * - examples: the training examples (that are associated with the node that we want to split), given as 
  *             an array of objects, each of which represents a line in the dataset CSV, 
@@ -263,8 +281,9 @@ export function CART(examples, attributes, target, targetValues, nodeId = 0) {
   // increment nodeId, so that it is equal to the next free id
   nodeId++;
   
-  // if all examples belong to the same class, the root node is a leaf
-  // to check if this is the case, check if the Gini impurity of the set of examples is 0
+  // CHECK IF ROOT IS A LEAF / NON-SPLITTABLE
+  // check if Gini impurity of the set of examples is 0: 
+  // yes => all examples belong to the same class => root node is a leaf (non-splittable)
   let impurity = gini(examples, target, targetValues);
   root.impurity = impurity;
 
@@ -273,15 +292,16 @@ export function CART(examples, attributes, target, targetValues, nodeId = 0) {
     root.featureType = null;
     root.threshold = null;
     root.children = null;
-    // all other properties have been set at the beginning already
+    // remaining properties have been set at initialisation stage
   }
   else {
-    // otherwise compute the best split (attribute and split point) and create children:
+    // otherwise compute best split (attribute and split point) and create children:
     const thresholds = {};
     const weightedGinis = {};
     const splitResults = {};
 
-    // iterate through the candidates for best split _attribute_ and compute respective optimal split point
+    /* DETERMINE BEST SPLIT ATTRIBUTE / SPLIT ATTRIBUTE OPTIONS IN weightedGinis */
+    // iterate through candidates for best split _attribute_ and compute respective optimal split point
     // (the one that yields the lowest weighted Gini impurity for the resulting children)
     // handle categorical and numerical attributes differently
     for (const attr of attributes) {
@@ -322,8 +342,10 @@ export function CART(examples, attributes, target, targetValues, nodeId = 0) {
     // set remaining "primitive" properties of root node (only those that depend on the chosen split are left,
     // i.e. feature, featureType, threshold, children -- children array is set later)
     root.feature = result[0];
-    console.log("weighted Gini coefficients: ");
+    console.log("weightedGinis: ");
     console.log(weightedGinis);
+    console.log("thresholds: ");
+    console.log(thresholds);
     console.log("Result: ");
     console.log(result);
     console.log("Attributes");
@@ -333,7 +355,6 @@ export function CART(examples, attributes, target, targetValues, nodeId = 0) {
 
     // in case of split on categorical attribute: remove it from attributes list to avoid splitting 
     // twice on the same attribute
-
     // IF result[0] IS CONTAINED IN THE LIST OF ALL CATEGORICAL ATTRIBUTES
     /* 
     // I suspect we don't actually need this, since categorical attributes use multiway splits, which means
