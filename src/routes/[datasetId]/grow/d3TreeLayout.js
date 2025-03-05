@@ -33,18 +33,17 @@ export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth =
 
 
   console.log("HELLO FROM d3TreeLayout! root =");
-  console.log(root);
-  console.log("Does root have children? -- " + !root.data.children);
-  
+  console.log(root);  
   
   // Compute the height of the tree.
   let height;
   if (!root.data.children) { 
-    console.log("root is a leaf => tree is a single node");
+    console.log("root is a leaf (currently) => tree is a single node");
     // root is a leaf => tree is a single node
     height = dy * (root.height + 1);
   }
   else { 
+    console.log("root is not a leaf (anymore) => tree has several nodes");
     // tree has more than one node
     height = dy * (root.height + 0.5);
   }

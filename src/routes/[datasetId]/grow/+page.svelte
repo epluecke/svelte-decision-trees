@@ -10,7 +10,7 @@
 
   
   let { data } = $props();
-  const { title, properties, hierarchy, csv } = data;
+  const { title, properties, csv } = data;
   // parsedCSV.data: an array of objects, each of which corresponds to one row in the CSV file
   const parsedCSV = Papa.parse(csv, {
 	    delimiter: ",",
@@ -53,44 +53,33 @@
           "children": null
         }
       ] */
-  let nodeId = $state(0);
-  console.log("Initialised nodeId: ");
-  $inspect(nodeId);
-  // svelte-ignore state_referenced_locally
-  let rootC = createRoot( 
-                  parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
-                  properties.target,        // param: target; name of the target variable
-                  properties.targetValues,  // param: targetValues; set of possible values of the target variable (= classes)
-                  nodeId                    // param?: nodeId = 0; initial value for nodeId (id given to root)
-  )
-  nodeId++;
 
-  console.log("rootC (root before layouting):");
-  console.log(rootC);
+  let nodeId = 0;
+  console.log("Initialised nodeId: " + nodeId);
 
-  // Then we draw the nodes that have been built via this initial call to CART:
-  /* let treeLayout = $state(
-    {
-      root: null, 
-      linksShifted: null, 
-      x0: null, 
-      dx: null, 
-      dy: null, 
-      width: null, 
-      height: null, 
-      linkWidthFactor: null
-    }
-  ); */
+  // Initialise hierarchy as only the root node -- hierarchy is later used as input to d3TreeLayout.
+  let hierarchy = createRoot( 
+    parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
+    properties.target,        // param: target; name of the target variable
+    properties.targetValues,  // param: targetValues; set of possible values of the target variable (= classes)
+    nodeId                    // param?: nodeId = 0; initial value for nodeId (id given to root); $state
+  );
+
+  console.log("hierarchy (before layouting):");
+  console.log(hierarchy);
+
+  // Compute tree layout using the d3 tree layout algorithm.
+  // Use the $state rune, since hierarchy changes with each call to CART 
+  // --> treeLayout must be updated accordingly.
   let treeLayout = $state(
     d3TreeLayout( 
-      rootC, 
+      hierarchy, // only contains the initialised root node at this moment
       properties.trainSamples, 
       properties.targetValues, 
       nodeWidth, 
       nodeHeight
     )
   ); 
-  // let root = $derived(treeLayout.root);
 
   console.log("Initialised treeLayout:");
   $inspect(treeLayout);
@@ -206,6 +195,7 @@
 
     console.log("HELLO FROM updateSVG!");
 
+    // Do a CART splitting step: new nodes are added to the hierarchy.
     rootC = createRoot( 
               parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
               properties.target,        // param: target; name of the target variable
@@ -217,13 +207,14 @@
     console.log("rootC (root before layouting):");
     console.log(rootC);
 
-    // Then we draw the nodes that have been built via this initial call to CART:
-    treeLayout = d3TreeLayout(rootC, 
+    // Recompute the layout of the tree, with the updated hierarchy 
+    // (=> first parameter is different, but the others remain the same).
+    /* treeLayout = d3TreeLayout(rootC, 
                               properties.trainSamples, 
                               properties.targetValues, 
                               nodeWidth, 
                               nodeHeight
-    ); 
+    ); */ 
 
     console.log("root (after layouting):");
     console.log($state.snapshot(treeLayout.root));
@@ -385,11 +376,25 @@
 <!-- HTML -->
 <div class="flex-column" style="width: 100%; height: 100%;">
 
-  <!-- Title and Nav Bar -->
+  <!-- Title, Dropdown and Nav Bar -->
   <div class="flex-row">
     <h1 style="margin: 0;">{ title }</h1>
     <div class="flex-item">
-      <p> next free node id: { nodeId } </p>
+      <!-- Dropdown menu of splittable nodes -->
+      Select a node to split: 
+      <select bind:value={selectedSplitNode}>
+        {#each splitNodeOptions as splitNodeId}
+          <option value={splitNodeId}>
+            {splitNodeId}
+          </option>
+        {/each}
+	    </select>
+
+      <button type="button">
+        Split node {selectedSplitNode}
+      </button>
+
+      <p> expandable node w/ lowest id: { nodeId } </p>
     </div>
 
     <nav>
