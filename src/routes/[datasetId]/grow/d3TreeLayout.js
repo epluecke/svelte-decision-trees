@@ -11,8 +11,6 @@ export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth =
   const dx = nodeWidth * 1; // "width" of the nodes, i.e. space between node and its neighbours
   // flexible height drawing
   const dy = 250;
-  //const dy = height / (root.height + 1); // space between the levels of the tree, for fixed height
-  const height = dy * (root.height + 0.5);// dy * (root.height + 1);
 
   // Create a tree layout.
   const tree = d3.tree().nodeSize([dx, dy]);
@@ -32,6 +30,26 @@ export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth =
 
   // Compute the adjusted width of the tree.
   const width = x1 - x0 + dx ; // pos(leftmost-leaf) - post(rightmost-leaf) + the nodewidth as buffer
+
+
+  console.log("HELLO FROM d3TreeLayout! root =");
+  console.log(root);
+  console.log("Does root have children? -- " + !root.data.children);
+  
+  
+  // Compute the height of the tree.
+  let height;
+  if (!root.data.children) { 
+    console.log("root is a leaf => tree is a single node");
+    // root is a leaf => tree is a single node
+    height = dy * (root.height + 1);
+  }
+  else { 
+    // tree has more than one node
+    height = dy * (root.height + 0.5);
+  }
+  // const dy = height / (root.height + 1); // space between the levels of the tree, for fixed height
+
 
   /* COMPUTE LINKS FOR THE DRAWING */
   const linkWidthFactor = nodeWidth / trainSamples;

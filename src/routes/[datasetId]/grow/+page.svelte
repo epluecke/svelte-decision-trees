@@ -1,8 +1,9 @@
+<!-- svelte-ignore state_referenced_locally -->
 <!--JavaScript-->
 <script>
   import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
   // import { computeShiftedLinks } from '$lib/linkShifting.js';
-  import { CART } from './CARTstep.js';
+  import { CART, createRoot } from './CARTstep.js';
   import { d3TreeLayout } from './d3TreeLayout.js';
   import Papa from 'papaparse'; // library for parsing CSV data 
   import * as d3 from 'd3';
@@ -28,33 +29,71 @@
 
   // Building the root node via CART call (and prep work):
   // Return value: [nodeId, root], where nodeId is the next free node id
-  let [nodeId, rootC] = CART( parsedCSV.data,           // data associated w/ the node, here: all data
-                              properties.features,      // all features of the data set
-                              properties.target,        // name of the target variable
-                              properties.targetValues,  // set of possible values of the target variable (= classes)
-                              0                         // initial value for nodeId (id given to root)
-  )
+  // let [nodeId, rootC] = CART( parsedCSV.data,           // data associated w/ the node, here: all data
+  //                             properties.features,      // all features of the data set
+  //                             properties.target,        // name of the target variable
+  //                             properties.targetValues,  // set of possible values of the target variable (= classes)
+  //                             0                         // initial value for nodeId (id given to root)
+  // )
 
-  // console.log(nodeId);
-  // console.log(rootC);
+  // MAIN -- initialise the underlying data for the visualisation: No CART step yet, but 
+  // we still need a 'hierarchy' format for the input data. Thus, initialise this as a 
+  // one-node hierarchy that only contains the root node.
+  // HIERARCHY FORMAT (cf. 'db.json': the 'hierarchy' property, and the way the root is initialised inside CARTstep ): 
+  /* "hierarchy": [
+        {
+          "id": 0,
+          "feature": "outlook",
+          "featureType": "categorical",
+          "threshold": [ "sunny", "overcast", "rain" ],
+          "impurity": 0.4591836734693877,
+          "numSamples": 14,
+          "classDistribution": { "true": 9, "false": 5 },
+          "classLabel": "true",
+          "children": null
+        }
+      ] */
+  let nodeId = $state(0);
+  console.log("Initialised nodeId: ");
+  $inspect(nodeId);
+  // svelte-ignore state_referenced_locally
+  let rootC = createRoot( 
+                  parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
+                  properties.target,        // param: target; name of the target variable
+                  properties.targetValues,  // param: targetValues; set of possible values of the target variable (= classes)
+                  nodeId                    // param?: nodeId = 0; initial value for nodeId (id given to root)
+  )
+  nodeId++;
+
+  console.log("rootC (root before layouting):");
+  console.log(rootC);
 
   // Then we draw the nodes that have been built via this initial call to CART:
-  const {root, linksShifted, x0, dx, dy, width, height, linkWidthFactor} = d3TreeLayout(rootC, 
-                                                                                        properties.trainSamples, 
-                                                                                        properties.targetValues, 
-                                                                                        nodeWidth, 
-                                                                                        nodeHeight
-                                                                                      ); 
+  /* let treeLayout = $state(
+    {
+      root: null, 
+      linksShifted: null, 
+      x0: null, 
+      dx: null, 
+      dy: null, 
+      width: null, 
+      height: null, 
+      linkWidthFactor: null
+    }
+  ); */
+  let treeLayout = $state(
+    d3TreeLayout( 
+      rootC, 
+      properties.trainSamples, 
+      properties.targetValues, 
+      nodeWidth, 
+      nodeHeight
+    )
+  ); 
+  // let root = $derived(treeLayout.root);
 
-  console.log(root);
-  console.log(linksShifted);
-  console.log(x0);
-  console.log(dx);
-  console.log(dy);
-  console.log(width);
-  console.log(height);
-  console.log(linkWidthFactor);
-
+  console.log("Initialised treeLayout:");
+  $inspect(treeLayout);
 
   // number of classes in the data set
   const targetValues = properties.targetValues;
@@ -67,14 +106,15 @@
   color.domain(dom);
 
   // Extract the node positions from the tree layout.
-  let nodePositions = new Array(root.descendants().length);
-  root.each(d => nodePositions[d.data.id] = { x: d.x, y: d.y } );
+  // let nodePositions = new Array(root.descendants().length);
+  // root.each(d => nodePositions[d.data.id] = { x: d.x, y: d.y } );
 
   /* TEMPLATE LITERALS USED IN HTML PART (VIS) */  
   // Build template literal for SVG viewBox dimensions
-  const viewBoxDimensions = `${x0-(dx/2)} ${-dy/2} ${width} ${height}`;
+  let viewBoxDimensions = $derived(`${treeLayout.x0-(treeLayout.dx/2)} ${-treeLayout.dy/5} ${treeLayout.width} ${treeLayout.height}`);
 
-  console.log(viewBoxDimensions);
+  console.log("viewBoxDimensions: ")
+  $inspect(viewBoxDimensions);
 
   // Define transform template literal for nodes (g elements) (shifting)
   // const nodeTransform = (d) => 
@@ -136,11 +176,10 @@
 
 
   /* JUST SOME INSPECTION STUFF */
-  console.log(root);
   console.log(parsedCSV.data);
   console.log(properties);
-  console.log(color(true));
-  console.log(color(false));
+  // console.log(color(true));
+  // console.log(color(false));
 
   // $inspect(linksShifted);
   // $inspect(shiftedLinks);
@@ -156,23 +195,7 @@
 	}
 
 
-  // MAIN -- initialise the underlying data for the visualisation: No CART step yet, but 
-  // we still need a 'hierarchy' format for the input data. Thus, initialise this as a 
-  // one-node hierarchy that only contains the root node.
-  // HIERARCHY FORMAT (cf. 'db.json': the 'hierarchy' property, and the way the root is initialised inside CARTstep ): 
-  /* "hierarchy": [
-        {
-          "id": 0,
-          "feature": "outlook",
-          "featureType": "categorical",
-          "threshold": [ "sunny", "overcast", "rain" ],
-          "impurity": 0.4591836734693877,
-          "numSamples": 14,
-          "classDistribution": { "true": 9, "false": 5 },
-          "classLabel": "true",
-          "children": null
-        }
-      ] */
+  
 
 
 
@@ -181,8 +204,48 @@
   // by the CART step that was triggered by clicking on a node's "split" button.
   function updateSVG() {
 
+    console.log("HELLO FROM updateSVG!");
+
+    rootC = createRoot( 
+              parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
+              properties.target,        // param: target; name of the target variable
+              properties.targetValues,  // param: targetValues; set of possible values of the target variable (= classes)
+              nodeId                    // param?: nodeId = 0; initial value for nodeId (id given to root)
+    )
+    nodeId++;
+
+    console.log("rootC (root before layouting):");
+    console.log(rootC);
+
+    // Then we draw the nodes that have been built via this initial call to CART:
+    treeLayout = d3TreeLayout(rootC, 
+                              properties.trainSamples, 
+                              properties.targetValues, 
+                              nodeWidth, 
+                              nodeHeight
+    ); 
+
+    console.log("root (after layouting):");
+    console.log($state.snapshot(treeLayout.root));
+    console.log("linksShifted:");
+    console.log($state.snapshot(treeLayout.linksShifted));
+    console.log("x0: " + $state.snapshot(treeLayout.x0));
+    console.log("dx: " + $state.snapshot(treeLayout.dx));
+    console.log("dy: " + $state.snapshot(treeLayout.dy));
+    console.log("width (of drawing): " + $state.snapshot(treeLayout.width));
+    console.log("height (of drawing): " + $state.snapshot(treeLayout.height));
+    console.log("linkWidthFactor: " + $state.snapshot(treeLayout.linkWidthFactor));
     
+
+
+
+
+
+
+    console.log("root.descendants() = ");
+    console.log($state.snapshot(treeLayout.root.descendants()));
     
+    return;
   }
 
   // SVG Initialisation Function: adds initial elements to the SVG to visualise the root 
@@ -337,81 +400,82 @@
   <!-- Tree Vis -->
   <div class="flex-row flex-item">
     
-    <svg id="treeSVG" class="flex-item" viewBox="-500 -100 1000 1000" use:visTools.initPanzoom>
+    <svg id="treeSVG" class="flex-item" viewBox={viewBoxDimensions} use:visTools.initPanzoom>
 
-      <!-- links/edges -->
-      <!-- {#each linksShifted as link} -->
-        <!-- <path -->
-          <!-- style={pathStyle(link,link.classLabel)} -->
-          <!-- d={pathString(link)} -->
-          <!-- use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`} -->
-        <!-- /> -->
-        <!-- {#if link.value > 0} -->
-          <!-- <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;"> -->
-            <!-- {link.classLabel.slice(0,3)} -->
-          <!-- </text> -->
-        <!-- {/if} -->
-      <!-- {/each} -->
+      <!-- links/edges  -->
+      {#each treeLayout.linksShifted as link}
+        <path
+          style={pathStyle(link,link.classLabel)}
+          d={pathString(link)}
+          use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
+        />
+        {#if link.value > 0}
+          <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
+            {link.classLabel.slice(0,3)}
+          </text>
+        {/if}
+      {/each}
 
-      <!-- root node-->
-      <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
-      <g  transform={`translate(${root.x-(nodeWidth/2)},${root.y})`} >
-        <!-- outer rect representing the node -->
-        <rect class="node" width={nodeWidth} height={nodeHeight} />
+      <!-- nodes-->
+      {#each treeLayout.root.descendants() as node}
+          
+        <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
+        <g  transform={`translate(${node.x-(nodeWidth/2)},${node.y})`} >
+          <!-- outer rect representing the node -->
+          <rect class="node" width={nodeWidth} height={nodeHeight} />
 
-        <!-- g element which groups all information visualised inside the node: 
-          split attr., class distribution, "button" rect that triggers the next split.  -->
-        <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
+          <!-- g element which groups all information visualised inside the node: 
+            split attr., class distribution, "button" rect that triggers the next split.  -->
+          <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
 
-          <g transform={`translate(${-nodeWidth/4},30)`} >
+            <g transform={`translate(${-nodeWidth/4},30)`} >
 
-            <!-- Translate following rect to simulate padding in y-direction -->
-            <rect width={nodeWidth/2} height={15} /> 
+              <!-- Translate following rect to simulate padding in y-direction -->
+              <rect width={nodeWidth/2} height={15} /> 
 
-            <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues -->
-            {#each targetValues as tv}
-              <rect x={shiftClassDistributionRects(root,targetValues)[tv]}
-                    width={(root.data.classDistribution[tv]/root.data.numSamples)*(nodeWidth/2)} 
-                    height=15 
-                    style={classDistRectStyle(tv)} />
-            {/each}
-            <!-- Add text inside and underneath the smaller rects: number of samples 
-              belonging to each class (inside), corresponding class name (underneath). -->
-            {#each targetValues as tv}
-              {#if root.data.classDistribution[tv] > 0}
-                <text text-anchor="middle" dominant-baseline="auto" dy=12 
-                      dx={shiftClassDistributionRects(root,targetValues)[tv]+(root.data.classDistribution[tv]/root.data.numSamples)*(nodeWidth/4)} 
-                      style="font: 10px sans-serif; text-align: left; fill: white; ">
-                  {root.data.classDistribution[tv]}
-                </text>
-                <text text-anchor="middle" dominant-baseline="auto" dy=30
-                      dx={shiftClassDistributionRects(root,targetValues)[tv]+(root.data.classDistribution[tv]/root.data.numSamples)*(nodeWidth/4)} 
-                      style="font: 10px sans-serif; text-align: left; fill: black; ">
-                  {tv.slice(0,3)}
-                </text>
-              {/if}
-            {/each}
-          </g>
-
-          <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further. -->
-          {#if !root.children}
-
-            <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-            <g transform={`translate(-25,${nodeHeight-40})`} 
-                use:visTools.tooltip={`CLICK ME!`}
-                onclick={() => incrementCount()} >
-        
-              <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
-
-              <text text-anchor="middle" dominant-baseline="hanging" dx=25 dy=6
-                    style="font: 10px sans-serif; text-align: left; fill: black; ">
-                split
-              </text>
-
+              <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues -->
+              {#each targetValues as tv}
+                <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
+                      width={(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/2)} 
+                      height=15 
+                      style={classDistRectStyle(tv)} />
+              {/each}
+              <!-- Add text inside and underneath the smaller rects: number of samples 
+                belonging to each class (inside), corresponding class name (underneath). -->
+              {#each targetValues as tv}
+                {#if node.data.classDistribution[tv] > 0}
+                  <text text-anchor="middle" dominant-baseline="auto" dy=12 
+                        dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+                        style="font: 10px sans-serif; text-align: left; fill: white; ">
+                    {node.data.classDistribution[tv]}
+                  </text>
+                  <text text-anchor="middle" dominant-baseline="auto" dy=30
+                        dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+                        style="font: 10px sans-serif; text-align: left; fill: black; ">
+                    {tv.slice(0,3)}
+                  </text>
+                {/if}
+              {/each}
             </g>
-          {/if} 
+
+            <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further. -->
+            {#if !node.children}
+
+              <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+              <g transform={`translate(-25,${nodeHeight-40})`} onclick={updateSVG} >
+                 <!-- use:visTools.tooltip={`CLICK ME!`} -->
+          
+                <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
+
+                <text text-anchor="middle" dominant-baseline="hanging" dx=25 dy=6
+                      style="font: 10px sans-serif; text-align: left; fill: black; ">
+                  split
+                </text>
+              </g>
+            {/if} 
+          </g>
         </g>
-      </g>
+      {/each}
 
     </svg>
 

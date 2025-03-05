@@ -20,7 +20,7 @@ class Node {
     this.numSamples = numSamples;
     this.classDistribution = classDistribution;
     this.classLabel = classLabel;
-    this.children = undefined;
+    this.children = null;
   }
 }
 
@@ -235,7 +235,10 @@ function determineOptimalSplit(examples, attribute, target = "target", targetVal
  * extracted to separate function. 
  * Parameters: - nodeId = 0 : default value 0 for initial call, called in later CART steps w/ higher value
  */
-export function initRoot(nodeId = 0) {
+export function createRoot(examples, target, targetValues, nodeId = 0) {
+
+  // compute the class distribution for the set of examples (how many examples per target)
+  let classDistribution = computeValueCounts(examples, target, targetValues); 
 
   // create root node and set properties that are already known
   let root = new Node(nodeId);
