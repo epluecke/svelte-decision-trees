@@ -1,3 +1,5 @@
+import { error } from '@sveltejs/kit';
+
 /* Decision Tree Algorithm - Final Version
  * CART - Original Tennis Example by Quinlan (1993)
  *
@@ -24,11 +26,37 @@ class Node {
   }
 }
 
-// Tree class (multiple children, not necessarily binary)
-class Tree {
-  constructor(){
-      this.root = null
+// Hierarchy (Tree) class (multiple children, not necessarily binary)
+// This just describes a rooted tree, but we name it Hierarchy to differentiate between the tree before
+// and after computing the d3 tree layout.
+class Hierarchy {
+
+  // Constructor: takes a Node object and makes it the root of the new Tree object
+  constructor(root){
+    this.root = root;
   }
+
+  // Get node by id
+  getNodeById(id){
+
+    const checkNext = []; // Array of nodes to be checked next; functions as a Queue.
+    let node = this.root; // Start search in root node
+
+    while (node.id !== id) {
+      // Append children of the current node to checkNext
+      checkNext.concat(node.children);
+      if (checkNext.length) { // checkNext is not empty
+        // Remove first element of checkNext and save it in variable node; continue while-loop
+        node = checkNext.shift();
+      }
+      else {
+        return -1;
+      }        
+    }  
+
+    return node;
+  }
+
 }
 
 /* Some helper functions */
@@ -231,9 +259,9 @@ function determineOptimalSplit(examples, attribute, target = "target", targetVal
   return bestSplit;
 }
 
-/* Create/initialise the full tree's root node ("global root") -- before performing the first CART splitting step.
+/* Creates a hierarchy and initialises it with the "global" root node -- before performing the first CART splitting step.
  */
-export function createRoot(examples, target, targetValues) {
+export function createHierarchy(examples, target, targetValues) {
 
   // compute the class distribution for the set of examples (how many examples per target)
   let classDistribution = computeValueCounts(examples, target, targetValues); 
@@ -251,7 +279,7 @@ export function createRoot(examples, target, targetValues) {
   root.classDistribution = classDistribution;
   root.classLabel = getMax(classDistribution)[0];
 
-  return root;
+  return new Hierarchy(root);
 }
 
 /* CART algorithm: implementation following "The Elements of Statistical Learning"
@@ -259,181 +287,134 @@ export function createRoot(examples, target, targetValues) {
  * -- this version is non-recursive for interaction purposes, each call does a single splitting step
  */
 /* Parameters:
- * - examples: the training examples (that are associated with the node that we want to split), given as 
- *             an array of objects, each of which represents a line in the dataset CSV, 
- * - target: the attribute whose value is to be predicted by the tree (a string)
- * - attributes: array of all attributes (aka features) of the dataset, candidates for best split attribute.
+ * - currentNodeId: id of the node to be split,
+ * - hierarchy: the hierarchy which the current node is a part of and which is modified by the split by adding
+ *              children to the current node,
+ * - attributes: array of all attributes (aka features) of the dataset, candidates for best split attribute,
+ * - target: the attribute whose value is to be predicted by the tree (a string),
+ * - targetValues: all possible values of the target attribute/feature,
+ * - nextFreeNodeId: next free node id, to be used for the first (i.e. leftmost) child of the current (split) node.
  * Returns:
- * - the next free nodeId (highest id among the children plus one)
+ * - nextFreeNodeId: the next free node id (highest id among the new children plus 1)
  * - a reference to the (sub)tree rooted in the node that was just split
  * Notes:
- * - initial call on global root with nodeId = 0.
+ * - initial call on global root with currentNodeId = 0, nextFreeNodeId = 1.
  */
   
-export function CART(examples, attributes, target, targetValues, nodeId) { 
+export function CART(currentNodeId, hierarchy, attributes, target, targetValues, nextFreeNodeId) { 
   
   // Compute the class distribution for the set of examples (how many examples per target).
   let classDistribution = computeValueCounts(examples, target, targetValues);
   // Compute Gini impurity for the current node.
   let impurity = gini(examples, target, targetValues);
 
-  // Create root node (of the current subtree) and set all properties that are already known.
-  let root = new Node(nodeId);    
-  root.impurity = impurity;
-  root.samples = examples;
-  root.numSamples = examples.length;
-  root.classDistribution = classDistribution;
-  root.classLabel = getMax(classDistribution)[0];
+  let optimalSplit;  
+  let result;
+  // let remainingAttributes = attributes;
+  
+  // Compute best split (attribute and split point) and create children:
+  const thresholds = {};
+  const weightedGinis = {};
+  const splitResults = {};
 
-  // Increment nodeId, so that it is equal to the next free id.
-  nodeId++;
+  /* DETERMINE BEST SPLIT ATTRIBUTE / SPLIT ATTRIBUTE OPTIONS IN weightedGinis */
+  // Iterate through candidates for best split attribute and compute respective optimal split point
+  // (the one that minimizes the weighted Gini impurity of the resulting children).
+  // Categorical and numerical attributes are handled differently.
+  for (const attr of attributes) {
 
+    console.log("CART here ... determining best split attribute ... current candidate:")
+    console.log(attr.name);
+    console.log("Type: ");
+    console.log(attr.type);
 
-  if (nodeId === 0 || impurity === 0) { //|| attributes.length === 0 ) { //|| examples.length < 3) { 
-    // nodeId === 0
-    //  => current node (root of current subtree) is the global root => initialise remaining properties,
-    // impurity === 0
-    //  => current node can/should not be split further.
-    root.feature = null;
-    root.featureType = null;
-    root.threshold = null;
-    root.children = null;
-  }
-  else {
-    // Case: nodeId !== 0 && impurity !== 0
-    // Node id 0 is reserved for the (global) root, thus if (nodeId !== 0), the current root 
-    // is not the full tree's root => perform a CART splitting step.
-    
-    let optimalSplit;  
-    let result;
-    // let remainingAttributes = attributes;
-
-    
-    if (impurity === 0) {     
-      root.feature = null;
-      root.featureType = null;
-      root.threshold = null;
-      root.children = null;
-      // remaining properties have been set at initialisation stage
+    let split;
+    if (attr.type === "categorical") {
+      // n-ary splits, where n is the number of values the current categorical attribute can take
+      split = weightedGini(examples, attr.name, target, targetValues);
+      thresholds[attr.name] = getAttributeValues(examples, attr.name);
+      console.log(attr.type + " attribute --> using 'weightedGini' method.");
+    }
+    else if (attr.type === "numerical") {
+      // binary splits only
+      split = determineOptimalSplit(examples, attr.name, target, targetValues);
+      thresholds[attr.name] = split.threshold;
+      console.log(attr.type + " attribute --> using 'determineOptimalSplit' method.");
     }
     else {
-      // otherwise compute best split (attribute and split point) and create children:
-      const thresholds = {};
-      const weightedGinis = {};
-      const splitResults = {};
-
-      /* DETERMINE BEST SPLIT ATTRIBUTE / SPLIT ATTRIBUTE OPTIONS IN weightedGinis */
-      // iterate through candidates for best split _attribute_ and compute respective optimal split point
-      // (the one that yields the lowest weighted Gini impurity for the resulting children)
-      // handle categorical and numerical attributes differently
-      for (const attr of attributes) {
-
-        console.log("CART here ... determining best split attribute ... current candidate:")
-        console.log(attr.name);
-        console.log("Type: ");
-        console.log(attr.type);
-
-        let split;
-        if (attr.type === "categorical") {
-          // n-ary splits, where n is the number of values the current categorical attribute can take
-          split = weightedGini(examples, attr.name, target, targetValues);
-          thresholds[attr.name] = getAttributeValues(examples, attr.name);
-          console.log(attr.type + " attribute --> using 'weightedGini' method.");
-        }
-        else if (attr.type === "numerical") {
-          // binary splits only
-          split = determineOptimalSplit(examples, attr.name, target, targetValues);
-          thresholds[attr.name] = split.threshold;
-          console.log(attr.type + " attribute --> using 'determineOptimalSplit' method.");
-        }
-        else {
-          // throw error
-        }
-        console.log("Resulting threshold: ");
-        console.log(thresholds[attr.name]);
-        
-        console.log("Best split determined for current attribute: ");
-        console.log(split);
-        weightedGinis[attr.name] = split.weightedGini;
-        splitResults[attr.name] = split.splitResult;
-      }
-      // search for min value in impurities and return the corresponding attribute (argMin = result[0])
-      // and weighted Gini impurity (min = result[1]) of the split 
-      result = getMin(weightedGinis);  
-      
-      // set remaining "primitive" properties of root node (only those that depend on the chosen split are left,
-      // i.e. feature, featureType, threshold, children -- children array is set later)
-      root.feature = result[0];
-      console.log("weightedGinis: ");
-      console.log(weightedGinis);
-      console.log("thresholds: ");
-      console.log(thresholds);
-      console.log("Result: ");
-      console.log(result);
-      console.log("Attributes");
-      console.log(attributes);
-      root.featureType = attributes.find(a => a.name === result[0]).type
-      root.threshold = thresholds[result[0]];
-
-      // in case of split on categorical attribute: remove it from attributes list to avoid splitting 
-      // twice on the same attribute
-      // IF result[0] IS CONTAINED IN THE LIST OF ALL CATEGORICAL ATTRIBUTES
-      /* 
-      // I suspect we don't actually need this, since categorical attributes use multiway splits, which means
-      // that after the data is split once on a given cat. attribute, splitting again on the same attribute 
-      // will give 0 information gain.
-      if (attributes.filter(attr => attr.type === "categorical").map(attr => attr.name).includes(result[0])) {
-        remainingAttributes = attributes.filter(attr => attr.name !== result[0])
-      }
-      */
-      
-      // get result of the split (array containing the subset of samples for each child node)
-      optimalSplit = splitResults[result[0]];
-
-      // build children nodes from bestSplit 
-      /* - binary split (continuous attribute): left (children[0]) gets result of "attr <= threshold", 
-      *                                        right (children[1]) gets "attr > threshold"
-      * - multiway split (categorical attr.): each child gets the examples that have "attr === value"
-      */
-      const children = [];
-
-      // set some properties for the child node objects: 
-      // id; feature; featureType; threshold; impurity; samples;
-      // numSamples; classDistribution; classLabel; children;
-
-      // each subset from optimal split gets its associated child node
-      for (const examplesSubset of optimalSplit) {
-        classDistribution = computeValueCounts(examplesSubset, target, targetValues);
-        children.push(
-          new Node(
-            // id
-            nodeId, 
-            // feature
-            undefined,
-            // featureType
-            undefined,
-            // threshold
-            undefined,
-            // impurity 
-            gini(examplesSubset, target, targetValues), 
-            // samples
-            examplesSubset,
-            // numSamples
-            examplesSubset.length, 
-            // classDistribution
-            classDistribution,
-            // classLabel
-            getMax(classDistribution)[0],
-            // children
-            undefined
-          )
-        );
-        nodeId++;
-      }
-      root.children = children;
+      error({message: 'Attribute type must be "categorical" or "numerical".'});
     }
+    console.log("Resulting threshold: ");
+    console.log(thresholds[attr.name]);
+    
+    console.log("Best split determined for current attribute: ");
+    console.log(split);
+    weightedGinis[attr.name] = split.weightedGini;
+    splitResults[attr.name] = split.splitResult;
   }
+  // search for min value in impurities and return the corresponding attribute (argMin = result[0])
+  // and weighted Gini impurity (min = result[1]) of the split 
+  result = getMin(weightedGinis);  
+  
+  // set remaining "primitive" properties of root node (only those that depend on the chosen split are left,
+  // i.e. feature, featureType, threshold, children -- children array is set later)
+  root.feature = result[0];
+  console.log("weightedGinis: ");
+  console.log(weightedGinis);
+  console.log("thresholds: ");
+  console.log(thresholds);
+  console.log("Result: ");
+  console.log(result);
+  console.log("Attributes");
+  console.log(attributes);
+  root.featureType = attributes.find(a => a.name === result[0]).type
+  root.threshold = thresholds[result[0]];
+  
+  // get result of the split (array containing the subset of samples for each child node)
+  optimalSplit = splitResults[result[0]];
 
+  // build children nodes from bestSplit 
+  /* - binary split (continuous attribute): left (children[0]) gets result of "attr <= threshold", 
+  *                                        right (children[1]) gets "attr > threshold"
+  * - multiway split (categorical attr.): each child gets the examples that have "attr === value"
+  */
+  const children = [];
+
+  // set some properties for the child node objects: 
+  // id; feature; featureType; threshold; impurity; samples; numSamples; classDistribution; classLabel; children;
+
+  // each subset produced by the optimal split gets its associated child node
+  for (const examplesSubset of optimalSplit) {
+    classDistribution = computeValueCounts(examplesSubset, target, targetValues);
+    children.push(
+      new Node(
+        // id
+        nodeId, 
+        // feature
+        undefined,
+        // featureType
+        undefined,
+        // threshold
+        undefined,
+        // impurity 
+        gini(examplesSubset, target, targetValues), 
+        // samples
+        examplesSubset,
+        // numSamples
+        examplesSubset.length, 
+        // classDistribution
+        classDistribution,
+        // classLabel
+        getMax(classDistribution)[0],
+        // children
+        undefined
+      )
+    );
+    nodeId++;
+  }
+  root.children = children;
+
+/* } */
   return [ nodeId, root ];
 }
 

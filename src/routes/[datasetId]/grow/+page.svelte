@@ -3,7 +3,7 @@
 <script>
   import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
   // import { computeShiftedLinks } from '$lib/linkShifting.js';
-  import { CART, createRoot } from './CARTstep.js';
+  import { CART, createHierarchy } from './CARTstep.js';
   import { d3TreeLayout } from './d3TreeLayout.js';
   import Papa from 'papaparse'; // library for parsing CSV data 
   import * as d3 from 'd3';
@@ -58,7 +58,7 @@
   console.log("Initialised nodeId: " + nodeId);
 
   // Initialise hierarchy as only the root node -- hierarchy is later used as input to d3TreeLayout.
-  let hierarchy = createRoot( 
+  let hierarchy = createHierarchy( 
     parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
     properties.target,        // param: target; name of the target variable
     properties.targetValues,  // param: targetValues; set of possible values of the target variable (= classes)
@@ -67,13 +67,16 @@
 
   console.log("hierarchy (before layouting):");
   console.log(hierarchy);
+  console.log(hierarchy.root);
+  console.log(hierarchy.getNodeById(0)); // should return the root
+  console.log(hierarchy.getNodeById(3)); // should return -1
 
   // Compute tree layout using the d3 tree layout algorithm.
   // Use the $state rune, since hierarchy changes with each call to CART 
   // --> treeLayout must be updated accordingly.
   let treeLayout = $state(
     d3TreeLayout( 
-      hierarchy, // only contains the initialised root node at this moment
+      hierarchy.root, // only contains the initialised root node at this moment
       properties.trainSamples, 
       properties.targetValues, 
       nodeWidth, 
@@ -202,8 +205,11 @@
 
 
 
-  // SVG Update Function: adds elements to the SVG to visualise new nodes created 
-  // by the CART step that was triggered by clicking on a node's "split" button.
+  // Tree & SVG Update Function: triggered when the user clicks the button to split a node.
+  //  - Calls CART to update the tree hierarchy (adding new children to the split node and setting/updating 
+  //    fields such as feature, threshold and impurity).
+  //  - Calls d3treeLayout to update the tree layout. ??? or did we define this with $derived...
+  // SVG is reloaded automatically since the underlying data has changed (reactivity due to $state & $derived).
   function updateSVG() {
 
     console.log("HELLO FROM updateSVG!");
@@ -359,7 +365,7 @@
     
   }
 
-  function addRectangle() {
+  /* function addRectangle() {
     const svg = document.getElementById('mySVG');
 
     // Create a new rectangle element
@@ -378,7 +384,7 @@
 
     // Append the new rectangle to the SVG element
     svg.appendChild(newRect);
-  }
+  } */
 
 
 
@@ -482,14 +488,14 @@
             {#if !node.children}
 
               <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-              <g transform={`translate(-25,${nodeHeight-40})`} onclick={updateSVG} >
+              <g transform={`translate(-25,${nodeHeight-40})`} onclick={()=> console.log(node.data.id)} >
                  <!-- use:visTools.tooltip={`CLICK ME!`} -->
           
                 <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
 
-                <text text-anchor="middle" dominant-baseline="hanging" dx=25 dy=6
-                      style="font: 10px sans-serif; text-align: left; fill: black; ">
-                  split
+                <text class="unselectable" unselectable="on" text-anchor="middle" dominant-baseline="hanging" 
+                      dx=25 dy=6 style="font: 10px sans-serif; text-align: left; fill: black; ">
+                  Split
                 </text>
               </g>
             {/if} 
@@ -556,6 +562,18 @@
   .node {
     stroke-width: 2; 
     fill: transparent;
+  }
+
+  *.unselectable {
+    -moz-user-select: -moz-none;
+    -khtml-user-select: none;
+    -webkit-user-select: none;
+    /*
+      Introduced in IE 10.
+      See http://ie.microsoft.com/testdrive/HTML5/msUserSelect/
+    */
+    -ms-user-select: none;
+    user-select: none;
   }
 
 </style>
