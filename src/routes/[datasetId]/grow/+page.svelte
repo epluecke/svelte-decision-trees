@@ -84,6 +84,19 @@
   console.log("Initialised treeLayout:");
   $inspect(treeLayout);
 
+  console.log(treeLayout.root.descendants().map(node => node.data.id));
+
+
+  /* Declarations for dropdown menu: */
+  let splitNodeOptions = $derived(
+    treeLayout.root.descendants()
+      .filter(node => node.data.impurity > 0)
+      .map(node => node.data.id)
+  );
+
+	let selectedSplitNode = $state();
+  /* End of declarations for dropdown menu. */
+
   // number of classes in the data set
   const targetValues = properties.targetValues;
   // const nClasses = targetValues.length;
@@ -383,15 +396,17 @@
       <!-- Dropdown menu of splittable nodes -->
       Select a node to split: 
       <select bind:value={selectedSplitNode}>
+        <option value={null}>Select...</option>
         {#each splitNodeOptions as splitNodeId}
           <option value={splitNodeId}>
-            {splitNodeId}
+            node {splitNodeId}
           </option>
         {/each}
 	    </select>
 
-      <button type="button">
-        Split node {selectedSplitNode}
+      <button type="button" disabled={selectedSplitNode === null} 
+              onclick={()=> console.log("Node " + selectedSplitNode + " will be split.")}>
+        Split
       </button>
 
       <p> expandable node w/ lowest id: { nodeId } </p>
