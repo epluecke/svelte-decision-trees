@@ -32,12 +32,13 @@ class Node {
 class Hierarchy {
 
   // Constructor: takes a Node object and makes it the root of the new Tree object
-  constructor(root){
+  constructor(root, nextFreeId){
     this.root = root;
+    this.nextFreeId = nextFreeId;
   }
 
   // Get node by id
-  getNodeById(id){
+  getNode(id){
 
     const checkNext = []; // Array of nodes to be checked next; functions as a Queue.
     let node = this.root; // Start search in root node
@@ -50,10 +51,9 @@ class Hierarchy {
         node = checkNext.shift();
       }
       else {
-        return -1;
+        return null;
       }        
-    }  
-
+    }
     return node;
   }
 
@@ -199,14 +199,16 @@ function weightedGini(examples, attribute, target = "target", targetValues) {
  * only keeps the current minimum impurity (and the corresponding split point + split result)
  */
 function determineOptimalSplit(examples, attribute, target = "target", targetValues) {
-  
+  /* 
   console.log("examples: ");
   console.log(examples);
-
+ */
   // get all values of the (numerical) attribute present in the set of examples, sort them (ascending)
   const attributeValues = getAttributeValues(examples,attribute).sort();
+  /* 
   console.log("Values of current attribute '" + attribute + "':");
   console.log(attributeValues);
+   */
   // object bestSplit that saves properties of the best split among the ones considered so far
   let bestSplit = {threshold: null, weightedGini: Infinity, splitResult: null};
   let leftSubset = [], rightSubset = [];
@@ -216,43 +218,45 @@ function determineOptimalSplit(examples, attribute, target = "target", targetVal
   // define subsets as leftChild = { d | d[attribute] <= val } and rightChild = { d | d[attribute] > val }
 
   for (let i = 0; i < attributeValues.length - 1; i++) {
-
+    /*   
     console.log("determineOptimalSplit, Iteration " + i);
-
     console.log("Determining split point ... computing mean of entries " + i + " and " + Number(i+1) + " in 'attributeValues': ");
     console.log("( " + attributeValues[i] + " + " + attributeValues[i+1] + ") / 2");
-    
+     */
     const splitPoint = (attributeValues[i] + attributeValues[i+1]) / 2;
 
-    console.log("Split point: " + splitPoint);
+    /* console.log("Split point: " + splitPoint); */
     
     // subsets of examples for left and right child, respectively, defined as above
     leftSubset = examples.filter((d) => d[attribute] <= splitPoint); 
     rightSubset = examples.filter((d) => d[attribute] > splitPoint);
+    /* 
     console.log("Left and right subset, respectively:");
     console.log(leftSubset);
     console.log(rightSubset);
-    
+     */
     // compute weighted Gini impurity of split at current splitPoint 
     const weightedGini = (leftSubset.length / examples.length) 
                               * gini(leftSubset, target, targetValues) 
                        + (rightSubset.length / examples.length) 
                               * gini(rightSubset, target, targetValues);
 
-    console.log("Weighted Gini coefficient: " + weightedGini);
+    /* console.log("Weighted Gini coefficient: " + weightedGini); */
     
     // check if impurity is lower than the previous minimum: if yes, update bestSplit accordingly 
     if (weightedGini < bestSplit.weightedGini) {
-      console.log("Weighted Gini updated! Found lower impurity.")
+      /* console.log("Weighted Gini updated! Found lower impurity.") */
       bestSplit.threshold = splitPoint;
       bestSplit.weightedGini = weightedGini;
       bestSplit.splitResult = [leftSubset, rightSubset];
+      /*   
       console.log("New split point: ");
       console.log(splitPoint);
       console.log("New (weighted Gini) impurity: ");   
       console.log(weightedGini);
       console.log("New split result (left + right subset): ");
       console.log(bestSplit.splitResult);
+      */
     }
   }
 
@@ -279,7 +283,7 @@ export function createHierarchy(examples, target, targetValues) {
   root.classDistribution = classDistribution;
   root.classLabel = getMax(classDistribution)[0];
 
-  return new Hierarchy(root);
+  return new Hierarchy(root, 1);
 }
 
 /* CART algorithm: implementation following "The Elements of Statistical Learning"
@@ -288,21 +292,28 @@ export function createHierarchy(examples, target, targetValues) {
  */
 /* Parameters:
  * - currentNodeId: id of the node to be split,
- * - hierarchy: the hierarchy which the current node is a part of and which is modified by the split by adding
+ * - hierarchy: the hierarchy which the current node is a part of and which is modified by the split, adding
  *              children to the current node,
  * - attributes: array of all attributes (aka features) of the dataset, candidates for best split attribute,
  * - target: the attribute whose value is to be predicted by the tree (a string),
  * - targetValues: all possible values of the target attribute/feature,
- * - nextFreeNodeId: next free node id, to be used for the first (i.e. leftmost) child of the current (split) node.
  * Returns:
- * - nextFreeNodeId: the next free node id (highest id among the new children plus 1)
- * - a reference to the (sub)tree rooted in the node that was just split
+ * - a reference to the updated hierarchy (including updated property nextFreeId)
  * Notes:
- * - initial call on global root with currentNodeId = 0, nextFreeNodeId = 1.
+ * - initial call on global root with currentNodeId = 0.
  */
   
-export function CART(currentNodeId, hierarchy, attributes, target, targetValues, nextFreeNodeId) { 
+export function CART(currentNodeId, hierarchy, attributes, target, targetValues) { 
   
+  const currentNode = hierarchy.getNode(currentNodeId);
+  let examples;
+
+  if (currentNode) {
+    examples = currentNode.samples;
+  } else {
+    error({message: 'Invalid id: hierarchy does not contain a node with currentNodeId.'});
+  }
+
   // Compute the class distribution for the set of examples (how many examples per target).
   let classDistribution = computeValueCounts(examples, target, targetValues);
   // Compute Gini impurity for the current node.
@@ -322,33 +333,35 @@ export function CART(currentNodeId, hierarchy, attributes, target, targetValues,
   // (the one that minimizes the weighted Gini impurity of the resulting children).
   // Categorical and numerical attributes are handled differently.
   for (const attr of attributes) {
-
+    /* 
     console.log("CART here ... determining best split attribute ... current candidate:")
     console.log(attr.name);
     console.log("Type: ");
     console.log(attr.type);
-
+    */
     let split;
     if (attr.type === "categorical") {
       // n-ary splits, where n is the number of values the current categorical attribute can take
       split = weightedGini(examples, attr.name, target, targetValues);
       thresholds[attr.name] = getAttributeValues(examples, attr.name);
-      console.log(attr.type + " attribute --> using 'weightedGini' method.");
+      /* console.log(attr.type + " attribute --> using 'weightedGini' method."); */
     }
     else if (attr.type === "numerical") {
       // binary splits only
       split = determineOptimalSplit(examples, attr.name, target, targetValues);
       thresholds[attr.name] = split.threshold;
-      console.log(attr.type + " attribute --> using 'determineOptimalSplit' method.");
+      /* console.log(attr.type + " attribute --> using 'determineOptimalSplit' method."); */
     }
     else {
       error({message: 'Attribute type must be "categorical" or "numerical".'});
     }
+    /* 
     console.log("Resulting threshold: ");
     console.log(thresholds[attr.name]);
     
     console.log("Best split determined for current attribute: ");
-    console.log(split);
+    console.log(split); 
+    */
     weightedGinis[attr.name] = split.weightedGini;
     splitResults[attr.name] = split.splitResult;
   }
@@ -356,9 +369,10 @@ export function CART(currentNodeId, hierarchy, attributes, target, targetValues,
   // and weighted Gini impurity (min = result[1]) of the split 
   result = getMin(weightedGinis);  
   
-  // set remaining "primitive" properties of root node (only those that depend on the chosen split are left,
+  // set remaining "primitive" properties of currentNode (only those that depend on the chosen split are left,
   // i.e. feature, featureType, threshold, children -- children array is set later)
-  root.feature = result[0];
+  currentNode.feature = result[0];
+  /* 
   console.log("weightedGinis: ");
   console.log(weightedGinis);
   console.log("thresholds: ");
@@ -367,8 +381,9 @@ export function CART(currentNodeId, hierarchy, attributes, target, targetValues,
   console.log(result);
   console.log("Attributes");
   console.log(attributes);
-  root.featureType = attributes.find(a => a.name === result[0]).type
-  root.threshold = thresholds[result[0]];
+   */
+  currentNode.featureType = attributes.find(a => a.name === result[0]).type
+  currentNode.threshold = thresholds[result[0]];
   
   // get result of the split (array containing the subset of samples for each child node)
   optimalSplit = splitResults[result[0]];
@@ -386,10 +401,13 @@ export function CART(currentNodeId, hierarchy, attributes, target, targetValues,
   // each subset produced by the optimal split gets its associated child node
   for (const examplesSubset of optimalSplit) {
     classDistribution = computeValueCounts(examplesSubset, target, targetValues);
+
+    /* console.log("Creating a new child node with id " + hierarchy.nextFreeId); */
+
     children.push(
       new Node(
         // id
-        nodeId, 
+        hierarchy.nextFreeId, 
         // feature
         undefined,
         // featureType
@@ -410,12 +428,12 @@ export function CART(currentNodeId, hierarchy, attributes, target, targetValues,
         undefined
       )
     );
-    nodeId++;
+    hierarchy.nextFreeId++;
   }
-  root.children = children;
+  currentNode.children = children;
 
 /* } */
-  return [ nodeId, root ];
+  return hierarchy;
 }
 
 // recursive calls to grow subtrees rooted in children (one call per child, using 

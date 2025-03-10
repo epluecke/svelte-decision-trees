@@ -1,6 +1,7 @@
 <!-- svelte-ignore state_referenced_locally -->
 <!--JavaScript-->
 <script>
+
   import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
   // import { computeShiftedLinks } from '$lib/linkShifting.js';
   import { CART, createHierarchy } from './CARTstep.js';
@@ -54,27 +55,26 @@
         }
       ] */
 
-  let nodeId = 0;
-  console.log("Initialised nodeId: " + nodeId);
 
   // Initialise hierarchy as only the root node -- hierarchy is later used as input to d3TreeLayout.
-  let hierarchy = createHierarchy( 
+  let hierarchy = $state(createHierarchy( 
     parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
     properties.target,        // param: target; name of the target variable
     properties.targetValues,  // param: targetValues; set of possible values of the target variable (= classes)
-    nodeId                    // param?: nodeId = 0; initial value for nodeId (id given to root); $state
-  );
+  ));
 
   console.log("hierarchy (before layouting):");
-  console.log(hierarchy);
-  console.log(hierarchy.root);
-  console.log(hierarchy.getNodeById(0)); // should return the root
-  console.log(hierarchy.getNodeById(3)); // should return -1
+  $inspect(hierarchy);
+  /* console.log(hierarchy.root);
+  console.log(hierarchy.nextFreeId);
+  console.log(hierarchy.getNode(0)); // should return the root
+  console.log(hierarchy.getNode(3)); // should return null */
+
 
   // Compute tree layout using the d3 tree layout algorithm.
   // Use the $state rune, since hierarchy changes with each call to CART 
   // --> treeLayout must be updated accordingly.
-  let treeLayout = $state(
+  let treeLayout = $derived(
     d3TreeLayout( 
       hierarchy.root, // only contains the initialised root node at this moment
       properties.trainSamples, 
@@ -87,7 +87,20 @@
   console.log("Initialised treeLayout:");
   $inspect(treeLayout);
 
-  console.log(treeLayout.root.descendants().map(node => node.data.id));
+  // console.log(treeLayout.root.descendants().map(node => node.data.id));
+
+  // Test current CART version:
+  /* 
+  const CARTResult = CART(0,hierarchy,properties.features,properties.target,properties.targetValues,1);
+  console.log("CART TEST FINISHED -- SPLIT ON ROOT (ID 0):");
+  console.log(CARTResult); 
+  */
+
+  // Test current CART version:
+  hierarchy = CART(0,hierarchy,properties.features,properties.target,properties.targetValues,1);
+  console.log("CART TEST FINISHED -- SPLIT ON ROOT (ID 0):");
+  console.log(hierarchy);
+
 
 
   /* Declarations for dropdown menu: */
@@ -415,7 +428,6 @@
         Split
       </button>
 
-      <p> expandable node w/ lowest id: { nodeId } </p>
     </div>
 
     <nav>
