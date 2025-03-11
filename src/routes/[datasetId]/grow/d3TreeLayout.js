@@ -1,6 +1,6 @@
 /* TREE LAYOUT COMPUTATION via d3.tree */
 import * as d3 from 'd3';
-import { computeShiftedLinks_Grow } from '$lib/linkShifting.js';
+import { computeShiftedLinks_Grow } from '$lib/vis/linkShifting.js';
 
 // Parameters: hierarchy (= tree built by CART), properties.trainSamples, properties.targetValues, nodeWidth, nodeHeight
 export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth = 150, nodeHeight = 20 ) {

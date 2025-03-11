@@ -1,0 +1,141 @@
+import { getAttributeValues, computeTargetSharesArray } from "$lib/CART/helpers";
+
+/* Helper functions for calculating Gini Index, Entropy, etc. */
+
+// helper function to compute entropy of a set of examples w.r.t. the given target
+function entropy(examples, target = "target", targetValues) {
+  
+  let tsa = computeTargetSharesArray(examples, target, targetValues);
+  
+  let entropy = tsa.reduce((acc, d) => acc - (d * Math.log2(d)), 0);
+  
+  return entropy;
+}
+
+// helper function to compute information gain of an attribute on a set of examples w.r.t. target
+// NOTE: THIS ONLY WORKS ON CATEGORICAL ATTRIBUTES (DISCRETE VALUED)
+function informationGain(examples, attribute, target = "target", targetValues) {
+  
+  let gain = entropy(examples, target, targetValues);
+  const attributeValues = getAttributeValues(examples, attribute);
+  const splitSubsets = {}; // subsets resulting from splitting examples set on given attribute
+  let currSubset = [];
+  
+  for (const val of attributeValues) {
+    // subset of examples that have specific attribute value val
+    currSubset = examples.filter((d) => d[attribute] === val); 
+    gain -= (currSubset.length / examples.length) * entropy(currSubset, target);
+    // add currSubset to map of all subsets (splitSubsets)
+    if (splitSubsets[val] == undefined) {
+      splitSubsets[val] = currSubset;
+    }
+  }
+  const result = {"gain": gain, "split": splitSubsets};
+  return result;
+}
+
+// helper function to compute the Gini impurity of a set of examples w.r.t. the given target
+export function gini(examples, target = "target", targetValues) {
+  
+  let tsa = computeTargetSharesArray(examples, target, targetValues);
+  
+  let gini = tsa.reduce((acc, d) => acc - (d * d), 1);
+
+  return gini;
+}
+
+// helper function to compute weighted Gini coefficient of an attribute on a set of examples w.r.t. target
+// NOTE: THIS ONLY WORKS ON CATEGORICAL ATTRIBUTES (DISCRETE VALUED)
+export function weightedGini(examples, attribute, target = "target", targetValues) {
+  
+  let impurity = 0;
+  const attributeValues = getAttributeValues(examples, attribute);
+  const splitResult = []; // subsets resulting from splitting examples set on given attribute
+  let currSubset = [];
+  
+  // we're doing an n-ary split here, thus, simply computing the weighted Gini coefficient
+  // (no need for determining the optimal split point)
+  for (const val of attributeValues) {
+    // subset of examples that have specific attribute value val
+    currSubset = examples.filter((d) => d[attribute] === val); 
+    impurity += (currSubset.length / examples.length) 
+                    * gini(currSubset, target, targetValues);
+    // add currSubset to "map" of all subsets (splitResult)
+    splitResult.push(currSubset);
+  }
+
+  const result = {weightedGini: impurity, splitResult: splitResult};
+
+  return result;
+}
+
+/* helper function that determines the best split point for a _given_ continuous-valued attribute
+ * on a set of examples w.r.t. categorical target (classification tree)
+ *
+ * new version that does _not_ save impurity and split result for all possible split points but
+ * only keeps the current minimum impurity (and the corresponding split point + split result)
+ */
+export function determineOptimalSplit(examples, attribute, target = "target", targetValues) {
+  /* 
+  console.log("examples: ");
+  console.log(examples);
+ */
+  // get all values of the (numerical) attribute present in the set of examples, sort them (ascending)
+  const attributeValues = getAttributeValues(examples,attribute).sort();
+  /* 
+  console.log("Values of current attribute '" + attribute + "':");
+  console.log(attributeValues);
+   */
+  // object bestSplit that saves properties of the best split among the ones considered so far
+  let bestSplit = {threshold: null, weightedGini: Infinity, splitResult: null};
+  let leftSubset = [], rightSubset = [];
+
+  // do binary splits only, check every val in attributeValues as potential split point
+  // (actually, instead, check midpoint between val and next entry in attributeValues)
+  // define subsets as leftChild = { d | d[attribute] <= val } and rightChild = { d | d[attribute] > val }
+
+  for (let i = 0; i < attributeValues.length - 1; i++) {
+    /*   
+    console.log("determineOptimalSplit, Iteration " + i);
+    console.log("Determining split point ... computing mean of entries " + i + " and " + Number(i+1) + " in 'attributeValues': ");
+    console.log("( " + attributeValues[i] + " + " + attributeValues[i+1] + ") / 2");
+     */
+    const splitPoint = (attributeValues[i] + attributeValues[i+1]) / 2;
+
+    /* console.log("Split point: " + splitPoint); */
+    
+    // subsets of examples for left and right child, respectively, defined as above
+    leftSubset = examples.filter((d) => d[attribute] <= splitPoint); 
+    rightSubset = examples.filter((d) => d[attribute] > splitPoint);
+    /* 
+    console.log("Left and right subset, respectively:");
+    console.log(leftSubset);
+    console.log(rightSubset);
+     */
+    // compute weighted Gini impurity of split at current splitPoint 
+    const weightedGini = (leftSubset.length / examples.length) 
+                              * gini(leftSubset, target, targetValues) 
+                       + (rightSubset.length / examples.length) 
+                              * gini(rightSubset, target, targetValues);
+
+    /* console.log("Weighted Gini coefficient: " + weightedGini); */
+    
+    // check if impurity is lower than the previous minimum: if yes, update bestSplit accordingly 
+    if (weightedGini < bestSplit.weightedGini) {
+      /* console.log("Weighted Gini updated! Found lower impurity.") */
+      bestSplit.threshold = splitPoint;
+      bestSplit.weightedGini = weightedGini;
+      bestSplit.splitResult = [leftSubset, rightSubset];
+      /*   
+      console.log("New split point: ");
+      console.log(splitPoint);
+      console.log("New (weighted Gini) impurity: ");   
+      console.log(weightedGini);
+      console.log("New split result (left + right subset): ");
+      console.log(bestSplit.splitResult);
+      */
+    }
+  }
+
+  return bestSplit;
+}

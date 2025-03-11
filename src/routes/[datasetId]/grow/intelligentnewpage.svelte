@@ -2,7 +2,7 @@
 <script>
   import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
   // import { computeShiftedLinks } from '$lib/linkShifting.js';
-  import { CART } from './CARTstep.js';
+  import { CART } from './CARTstepOLD.js';
   import { d3TreeLayout } from './d3TreeLayout.js';
   import Papa from 'papaparse'; // library for parsing CSV data 
   import * as d3 from 'd3';

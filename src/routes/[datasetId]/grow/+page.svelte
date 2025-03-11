@@ -4,7 +4,7 @@
 
   import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
   // import { computeShiftedLinks } from '$lib/linkShifting.js';
-  import { CART, createHierarchy } from './CARTstep.js';
+  import { CART, createHierarchy } from './CARTstepOLD.js';
   import { d3TreeLayout } from './d3TreeLayout.js';
   import Papa from 'papaparse'; // library for parsing CSV data 
   import * as d3 from 'd3';
@@ -57,11 +57,18 @@
 
 
   // Initialise hierarchy as only the root node -- hierarchy is later used as input to d3TreeLayout.
-  let hierarchy = $state(createHierarchy( 
-    parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
-    properties.target,        // param: target; name of the target variable
-    properties.targetValues,  // param: targetValues; set of possible values of the target variable (= classes)
-  ));
+  /* Re: $state.raw() -- "In cases where you don’t want objects and arrays to be deeply reactive you 
+     can use $state.raw. State declared with $state.raw cannot be mutated; it can only be reassigned. 
+     In other words, rather than assigning to a property of an object, or using an array method like 
+     push, replace the object or array altogether if you’d like to update it." 
+  */
+  let hierarchy = $state.raw(
+    createHierarchy( 
+      parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
+      properties.target,        // param: target; name of the target variable
+      properties.targetValues,  // param: targetValues; set of possible values of the target variable (= classes)
+    )
+  );
 
   console.log("hierarchy (before layouting):");
   $inspect(hierarchy);
