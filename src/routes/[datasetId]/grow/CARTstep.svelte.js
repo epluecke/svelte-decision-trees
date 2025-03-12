@@ -38,27 +38,61 @@ class Node {
 
 export class DecisionTree {
 
+  root = $state(null);
+  nextFreeId = $state(0);
+
   // Constructor: takes a Node object and makes it the root of the new DecisionTree object
-  constructor(root, nextFreeId, features, target, targetValues){
+  constructor(samples, features, target, targetValues){
+
+    // compute the class distribution for the set of samples (how many samples per target)
+    const classDistribution = computeValueCounts(samples, target, targetValues); 
+
+    // Create root node and set properties that are already known.
+    const root = new Node();
+    root.id = 0; 
+    root.feature = null;
+    root.featureType = null;
+    root.threshold = null;
+    root.impurity = gini(samples, target, targetValues);;
+    root.samples = samples;
+    root.numSamples = samples.length;
+    root.classDistribution = classDistribution;
+    root.classLabel = getMax(classDistribution)[0];
+
+    // Set root of the decision tree + all other properties.
     this.root = root;
-    this.nextFreeId = nextFreeId;
+    this.nextFreeId = 1;
     this.features = features;
     this.target = target;
     this.targetValues = targetValues;
   }
-
+ 
   // Get node by id
   getNode(id){
 
-    const checkNext = []; // Array of nodes to be checked next; functions as a Queue.
+    console.log("FUNCTION getNode(id) -- Searching for node w/ id " + id + "...");
+
+    let checkNext = []; // Array of nodes to be checked next; functions as a Queue.
     let node = this.root; // Start search in root node
 
     while (node.id !== id) {
+
+      console.log("... node has not been found yet.");
+
       // Append children of the current node to checkNext
-      checkNext.concat(node.children);
+      checkNext = checkNext.concat(node.children);
+
+      console.log("...children of current node: ");
+      console.log(node.children);
+
+      console.log("... queue of nodes to be checked next: " + checkNext);
+
       if (checkNext.length) { // checkNext is not empty
         // Remove first element of checkNext and save it in variable node; continue while-loop
         node = checkNext.shift();
+
+        console.log("...checking this node: ");
+        console.log(node);
       }
       else {
         return null;
@@ -94,7 +128,7 @@ export class DecisionTree {
     if (currentNode) {
       samples = currentNode.samples;
     } else {
-      error({message: 'Invalid id: decision tree does not contain a node with id ' + splitNodeId + '.'});
+      error(404, {message: 'Invalid id: decision tree does not contain a node with id ' + splitNodeId + '.'});
     }
 
     // Compute the class distribution for the set of samples (how many samples per target).
@@ -221,10 +255,11 @@ export class DecisionTree {
 }
 
 
-/* 
+ /* 
  * Creates a DecisionTree and initialises it with the "global" root node and the 
  * main properties of the classification problem.
  */
+/*
 export function createDecisionTree(samples, features, target, targetValues) {
 
   // compute the class distribution for the set of samples (how many samples per target)
@@ -245,3 +280,4 @@ export function createDecisionTree(samples, features, target, targetValues) {
 
   return new DecisionTree(root, 1, features, target, targetValues);
 }
+ */

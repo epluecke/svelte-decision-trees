@@ -1,7 +1,7 @@
 <!--JavaScript-->
 <script>
-  import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
-  import { computeShiftedLinks } from '$lib/linkShifting.js';
+  import * as visTools from '$lib/vis/visToolbox.svelte.js'; // zoom and tooltips
+  import { computeShiftedLinks } from '$lib/vis/linkShifting.js';
   import * as d3 from 'd3';
   
   // boolean variable that determines whether data about nodes, links, etc. is visible
@@ -244,7 +244,7 @@
       {#each linksShifted as link}
       <!--each entry of beziers is the path string for a specific link-->
         <path
-          style={pathStyle(link,link.classLabel)}
+          style={pathStyle(link)}
           d={pathString(link)}
           use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
         />

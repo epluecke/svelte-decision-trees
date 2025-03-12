@@ -1,4 +1,3 @@
-<!-- svelte-ignore state_referenced_locally -->
 <!--JavaScript-->
 <script>
 
@@ -6,7 +5,7 @@
   // import { computeShiftedLinks } from '$lib/linkShifting.js';
   import { CART, createHierarchy } from './CARTstepOLD.js';
   import { d3TreeLayout } from './d3TreeLayout.js';
-  import { createDecisionTree } from './CARTstep.js';
+  import { DecisionTree } from './CARTstep.svelte.js';
   import Papa from 'papaparse'; // library for parsing CSV data 
   import * as d3 from 'd3';
 
@@ -64,27 +63,7 @@
         `class: ${node.data.classLabel}` // leaf
   )
 
-  // Path string generator function for Bézier curves
-  // C x1,y1  x2,y2  x,y -- x1,y1: control point 1; x2,y2: control point 2
-  const pathString = (link) =>      // `M${link.x0},${link.y0} ` + ` L${link.x1},${link.y1}`;
-    `M${link.x0},${link.y0} ` +
-    `C${link.x0},${(link.y1+link.y0)/2}` +
-    ` ${link.x1},${(link.y1+link.y0)/2}` +
-    ` ${link.x1},${link.y1}`;
 
-  // Template literal for the style of the path elements (i.e. links), colour according to class.
-  const pathStyle = (link) => 
-      `fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${link.value * linkWidthFactor};`;
-
-  // Template literal for the style (fill colour) of the class distribution visualisation inside the nodes.
-  const classDistRectStyle = (targetValue) =>
-      `stroke-width: 0px; fill: ${color(targetValue)};`;
-
-  /* HELPER FUNCTIONS FOR SHIFTING INNER RECTS IN CLASS DISTRIBUTION VISUALISATION IN NODES */
-  /* parameter: node (node Object)
-   * returns: a dict Object with the targetValues as keys and the shift amount 
-   * for the inner rect of the respective class.
-   */
   const shiftClassDistributionRects = ( node, targetValues ) => { 
 
     let shifts = new Object();
@@ -106,21 +85,6 @@
   /* JUST SOME INSPECTION STUFF */
   console.log(parsedCSV.data);
   console.log(properties);
-  // console.log(color(true));
-  // console.log(color(false));
-
-  // $inspect(linksShifted);
-  // $inspect(shiftedLinks);
-
-
-  // try some stuff: click on node -> some action happens
-  //variable Init
-	let count = $state(0);
-	//function to be called on click
-	function incrementCount() {
-		//incremtent
-		count++
-	}
 
 
   // SVG Update Function: triggered when the user clicks the button to split a node.
@@ -150,9 +114,12 @@
                    nodeHeight
                  ); 
 
+    // selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
+    selectedSplitNode = null;
 
-    console.log("root.descendants() = ");
-    console.log(treeLayout.root.descendants());
+
+    /* console.log("root.descendants() = ");
+    console.log(treeLayout.root.descendants()); */
     /* 
     console.log("root (after layouting):");
     console.log(treeLayout.root);
@@ -164,16 +131,7 @@
     console.log("width (of drawing): " + treeLayout.width);
     console.log("height (of drawing): " + treeLayout.height);
     console.log("linkWidthFactor: " + treeLayout.linkWidthFactor); 
-    */
-
-    viewBoxDimensions = `${treeLayout.x0-(treeLayout.dx/2)} ${-treeLayout.dy/5} ${treeLayout.width} ${treeLayout.height}`;
-    console.log("viewBoxDimensions: " + viewBoxDimensions);
-  
-    let splitNodeOptions =
-      treeLayout.root.descendants()
-        .filter(node => node.data.impurity > 0)
-        .map(node => node.data.id);
-  
+    */  
   }
 
   /* Decision Tree + Layout Initialisation */
@@ -184,16 +142,17 @@
   // Unique key value (used to trigger SVG updates)
   let key = $state(0);
 
-  let decisionTree = 
-    createDecisionTree(
+  let decisionTree = (
+    new DecisionTree(
       parsedCSV.data,           // param: samples - data associated w/ the node, here: all data
       properties.features,      // param: features - list of features (each w/ type) of the classification problem
       properties.target,        // param: target; name of the target variable 
       properties.targetValues,  // param: targetValues; list of possible values of the target variable (= classes)
-    );
+    )
+  );
 
   console.log("decisionTree (before layouting):");
-  console.log(decisionTree);
+  $inspect(decisionTree);
   /* console.log(decisionTree.root);
   console.log(decisionTree.nextFreeId);
   console.log(decisionTree.getNode(0)); // should return the root
@@ -201,32 +160,37 @@
 
 
   // Compute initial tree layout.
-  let treeLayout =
+  let treeLayout = $state(
     d3TreeLayout( 
       decisionTree.root, // only contains the initialised root node at this moment
       properties.trainSamples, 
       properties.targetValues, 
       nodeWidth,
       nodeHeight
-    ); 
+    )
+  ); 
 
   console.log("Initialised treeLayout:");
-  console.log(treeLayout);
+  $inspect(treeLayout);
 
   // console.log(treeLayout.root.descendants().map(node => node.data.id));
 
   // Build template literal for SVG viewBox dimensions
-  let viewBoxDimensions = (`${treeLayout.x0-(treeLayout.dx/2)} ${-treeLayout.dy/5} ${treeLayout.width} ${treeLayout.height}`);
+  let viewBoxDimensions = $derived(`${treeLayout.x0-(treeLayout.dx/2)} ${-treeLayout.dy/4} ${treeLayout.width} ${treeLayout.height+(treeLayout.dx)}`);
 
-  console.log("viewBoxDimensions: " + viewBoxDimensions);
+  console.log("viewBoxDimensions: ");
+  $inspect(viewBoxDimensions);
 
   /* Declarations for dropdown menu (split node selection): */
-  let splitNodeOptions =
+  let splitNodeOptions = $derived(
     treeLayout.root.descendants()
-      .filter(node => node.data.impurity > 0)
-      .map(node => node.data.id);
+      .filter(node => (node.data.impurity > 0) && (!node.children))
+      .map(node => node.data.id)
+  );
+  $inspect(splitNodeOptions);
 
 	let selectedSplitNode = $state();
+  $inspect(selectedSplitNode);
   /* End of declarations for dropdown menu. */
 
 </script>
@@ -237,11 +201,12 @@
 
   <!-- Title, Dropdown and Nav Bar -->
   <div class="flex-row">
+
     <h1 style="margin: 0;">{ title }</h1>
+
     <div class="flex-item">
       <!-- Dropdown menu of splittable nodes -->
       Select a node to split: 
-      <!-- {#key key} -->
       <select bind:value={selectedSplitNode}>
         <option value={null}>Select...</option>
         {#each splitNodeOptions as splitNodeId}
@@ -249,9 +214,7 @@
             node {splitNodeId}
           </option>
         {/each}
-      </select>
-      <!-- {/key} -->
-        
+      </select>        
 
       <button type="button" disabled={selectedSplitNode === null} 
               onclick={() => updateSVG(selectedSplitNode)
@@ -259,7 +222,6 @@
               }>
         Split
       </button>
-
     </div>
 
     <nav>
@@ -275,8 +237,8 @@
       <!-- links/edges  -->
       {#each treeLayout.linksShifted as link}
         <path {key}
-          style={pathStyle(link,link.classLabel)}
-          d={pathString(link)}
+          style={`fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${link.value * treeLayout.linkWidthFactor};`}
+          d={`M${link.x0},${link.y0} C${link.x0},${(link.y1+link.y0)/2} ${link.x1},${(link.y1+link.y0)/2} ${link.x1},${link.y1}`}
           use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
         />
         {#if link.value > 0}
@@ -308,7 +270,7 @@
                 <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
                       width={(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/2)} 
                       height=15 
-                      style={classDistRectStyle(tv)} />
+                      style={`stroke-width: 0px; fill: ${color(tv)};`} />
               {/each}
               <!-- Add text inside and underneath the smaller rects: number of samples 
                 belonging to each class (inside), corresponding class name (underneath). -->
@@ -329,7 +291,7 @@
             </g>
 
             <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further. -->
-            {#if !node.children}
+            {#if !node.children && node.data.impurity > 0}
 
               <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
               <g transform={`translate(-25,${nodeHeight-40})`} onclick={()=> console.log(node.data.id)} >
