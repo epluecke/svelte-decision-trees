@@ -2,10 +2,11 @@
 <!--JavaScript-->
 <script>
 
-  import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
+  import * as visTools from '$lib/vis/visToolbox.svelte.js'; // zoom and tooltips
   // import { computeShiftedLinks } from '$lib/linkShifting.js';
   import { CART, createHierarchy } from './CARTstepOLD.js';
   import { d3TreeLayout } from './d3TreeLayout.js';
+  import { createDecisionTree } from './CARTstep.js';
   import Papa from 'papaparse'; // library for parsing CSV data 
   import * as d3 from 'd3';
 
@@ -27,99 +28,6 @@
 
   const [ nodeWidth, nodeHeight ] = [ 200, 150 ];
 
-
-  // Building the root node via CART call (and prep work):
-  // Return value: [nodeId, root], where nodeId is the next free node id
-  // let [nodeId, rootC] = CART( parsedCSV.data,           // data associated w/ the node, here: all data
-  //                             properties.features,      // all features of the data set
-  //                             properties.target,        // name of the target variable
-  //                             properties.targetValues,  // set of possible values of the target variable (= classes)
-  //                             0                         // initial value for nodeId (id given to root)
-  // )
-
-  // MAIN -- initialise the underlying data for the visualisation: No CART step yet, but 
-  // we still need a 'hierarchy' format for the input data. Thus, initialise this as a 
-  // one-node hierarchy that only contains the root node.
-  // HIERARCHY FORMAT (cf. 'db.json': the 'hierarchy' property, and the way the root is initialised inside CARTstep ): 
-  /* "hierarchy": [
-        {
-          "id": 0,
-          "feature": "outlook",
-          "featureType": "categorical",
-          "threshold": [ "sunny", "overcast", "rain" ],
-          "impurity": 0.4591836734693877,
-          "numSamples": 14,
-          "classDistribution": { "true": 9, "false": 5 },
-          "classLabel": "true",
-          "children": null
-        }
-      ] */
-
-
-  // Initialise hierarchy as only the root node -- hierarchy is later used as input to d3TreeLayout.
-  /* Re: $state.raw() -- "In cases where you don’t want objects and arrays to be deeply reactive you 
-     can use $state.raw. State declared with $state.raw cannot be mutated; it can only be reassigned. 
-     In other words, rather than assigning to a property of an object, or using an array method like 
-     push, replace the object or array altogether if you’d like to update it." 
-  */
-  let hierarchy = $state.raw(
-    createHierarchy( 
-      parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
-      properties.target,        // param: target; name of the target variable
-      properties.targetValues,  // param: targetValues; set of possible values of the target variable (= classes)
-    )
-  );
-
-  console.log("hierarchy (before layouting):");
-  $inspect(hierarchy);
-  /* console.log(hierarchy.root);
-  console.log(hierarchy.nextFreeId);
-  console.log(hierarchy.getNode(0)); // should return the root
-  console.log(hierarchy.getNode(3)); // should return null */
-
-
-  // Compute tree layout using the d3 tree layout algorithm.
-  // Use the $state rune, since hierarchy changes with each call to CART 
-  // --> treeLayout must be updated accordingly.
-  let treeLayout = $derived(
-    d3TreeLayout( 
-      hierarchy.root, // only contains the initialised root node at this moment
-      properties.trainSamples, 
-      properties.targetValues, 
-      nodeWidth, 
-      nodeHeight
-    )
-  ); 
-
-  console.log("Initialised treeLayout:");
-  $inspect(treeLayout);
-
-  // console.log(treeLayout.root.descendants().map(node => node.data.id));
-
-  // Test current CART version:
-  /* 
-  const CARTResult = CART(0,hierarchy,properties.features,properties.target,properties.targetValues,1);
-  console.log("CART TEST FINISHED -- SPLIT ON ROOT (ID 0):");
-  console.log(CARTResult); 
-  */
-
-  // Test current CART version:
-  hierarchy = CART(0,hierarchy,properties.features,properties.target,properties.targetValues,1);
-  console.log("CART TEST FINISHED -- SPLIT ON ROOT (ID 0):");
-  console.log(hierarchy);
-
-
-
-  /* Declarations for dropdown menu: */
-  let splitNodeOptions = $derived(
-    treeLayout.root.descendants()
-      .filter(node => node.data.impurity > 0)
-      .map(node => node.data.id)
-  );
-
-	let selectedSplitNode = $state();
-  /* End of declarations for dropdown menu. */
-
   // number of classes in the data set
   const targetValues = properties.targetValues;
   // const nClasses = targetValues.length;
@@ -135,12 +43,7 @@
   // root.each(d => nodePositions[d.data.id] = { x: d.x, y: d.y } );
 
   /* TEMPLATE LITERALS USED IN HTML PART (VIS) */  
-  // Build template literal for SVG viewBox dimensions
-  let viewBoxDimensions = $derived(`${treeLayout.x0-(treeLayout.dx/2)} ${-treeLayout.dy/5} ${treeLayout.width} ${treeLayout.height}`);
-
-  console.log("viewBoxDimensions: ")
-  $inspect(viewBoxDimensions);
-
+  
   // Define transform template literal for nodes (g elements) (shifting)
   // const nodeTransform = (d) => 
         // `translate(${d.x-(nodeWidth/2)},${d.y})`;
@@ -220,195 +123,112 @@
 	}
 
 
-  
-
-
-
-
-  // Tree & SVG Update Function: triggered when the user clicks the button to split a node.
+  // SVG Update Function: triggered when the user clicks the button to split a node.
   //  - Calls CART to update the tree hierarchy (adding new children to the split node and setting/updating 
   //    fields such as feature, threshold and impurity).
   //  - Calls d3treeLayout to update the tree layout. ??? or did we define this with $derived...
   // SVG is reloaded automatically since the underlying data has changed (reactivity due to $state & $derived).
-  function updateSVG() {
+  function updateSVG(splitNodeId) {
 
-    console.log("HELLO FROM updateSVG!");
+    // console.log("HELLO FROM updateSVG!");
+    key++;
 
-    // Do a CART splitting step: new nodes are added to the hierarchy.
-    rootC = createRoot( 
-              parsedCSV.data,           // param: examples; data associated w/ the node, here: all data
-              properties.target,        // param: target; name of the target variable
-              properties.targetValues,  // param: targetValues; set of possible values of the target variable (= classes)
-              nodeId                    // param?: nodeId = 0; initial value for nodeId (id given to root)
-    )
-    nodeId++;
+    // Do a CART splitting step: new nodes are added to the decision tree.
+    decisionTree.CART(splitNodeId);
 
-    console.log("rootC (root before layouting):");
-    console.log(rootC);
+    console.log("Updated decision tree -- result of CART step:");
+    console.log("nextFreeId = " + decisionTree.nextFreeId);
+    console.log("root = ");
+    console.log(decisionTree.root);
 
     // Recompute the layout of the tree, with the updated hierarchy 
-    // (=> first parameter is different, but the others remain the same).
-    /* treeLayout = d3TreeLayout(rootC, 
-                              properties.trainSamples, 
-                              properties.targetValues, 
-                              nodeWidth, 
-                              nodeHeight
-    ); */ 
-
-    console.log("root (after layouting):");
-    console.log($state.snapshot(treeLayout.root));
-    console.log("linksShifted:");
-    console.log($state.snapshot(treeLayout.linksShifted));
-    console.log("x0: " + $state.snapshot(treeLayout.x0));
-    console.log("dx: " + $state.snapshot(treeLayout.dx));
-    console.log("dy: " + $state.snapshot(treeLayout.dy));
-    console.log("width (of drawing): " + $state.snapshot(treeLayout.width));
-    console.log("height (of drawing): " + $state.snapshot(treeLayout.height));
-    console.log("linkWidthFactor: " + $state.snapshot(treeLayout.linkWidthFactor));
-    
-
-
-
-
+    treeLayout = d3TreeLayout( 
+                   decisionTree.root, // only contains the initialised root node at this moment
+                   properties.trainSamples, 
+                   properties.targetValues, 
+                   nodeWidth,
+                   nodeHeight
+                 ); 
 
 
     console.log("root.descendants() = ");
-    console.log($state.snapshot(treeLayout.root.descendants()));
-    
-    return;
-  }
+    console.log(treeLayout.root.descendants());
+    /* 
+    console.log("root (after layouting):");
+    console.log(treeLayout.root);
+    console.log("linksShifted:");
+    console.log(treeLayout.linksShifted);
+    console.log("x0: " + treeLayout.x0);
+    console.log("dx: " + treeLayout.dx);
+    console.log("dy: " + treeLayout.dy);
+    console.log("width (of drawing): " + treeLayout.width);
+    console.log("height (of drawing): " + treeLayout.height);
+    console.log("linkWidthFactor: " + treeLayout.linkWidthFactor); 
+    */
 
-  // SVG Initialisation Function: adds initial elements to the SVG to visualise the root 
-  // node before the CART step is triggered for the first time.
-  function initSVG() {
-    const svg = document.getElementById("treeSVG");
-
-    // Create outer g element that groups the rect and the inner g
-    const outerGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    // Set attributes for the new group
-    outerGroup.setAttribute("id", "outerGroup");
-    outerGroup.setAttribute("transform", `translate(${node.x-(nodeWidth/2)},${node.y})`);
-    // Append the new group to the SVG element
-    svg.appendChild(outerGroup);
-
-    // Create a rectangle element for the initial root node
-    const rootRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    // Set attributes for the new rectangle
-    rootRect.setAttribute("width", nodeWidth);
-    rootRect.setAttribute("height", nodeHeight);
-    rootRect.setAttribute("class", "node");
-    rootRect.setAttribute("id", "rootRect")
-    // Append the new rectangle to the outerGroup element, which is itself a child of treeSVG
-    document.getElementById("outerGroup").appendChild(rootRect);
-
-    // Create the g element inside the root node (child of the rect element)
-    const innerGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    // Set attributes for the new group
-    innerGroup.setAttribute("id", "innerGroup");
-    innerGroup.setAttribute("transform", `translate(${nodeWidth/2},10)`);
-    innerGroup.setAttribute("class", "node-label");
-    // Append the new group to the SVG element
-    document.getElementById("rootRect").appendChild(innerGroup);
-
-    // <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
-    //       <g  transform={`translate(${node.x-(nodeWidth/2)},${node.y})`} >
-    //         <!-- outer rect representing the node -->
-    //         <rect class="node" width={nodeWidth} height={nodeHeight} />
-
-    //         <!-- g element which groups all information visualised inside the node: 
-    //            split attr., class distribution, "button" rect that triggers the next split.  -->
-    //           <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
-
-          //     <!-- Text element that shows the split attribute used in this node -->
-          //     <text text-anchor="middle" dominant-baseline="auto" dy=15
-          //           style="font: 14px sans-serif; text-align: left; fill: black; ">
-          //       {count}
-          //       {labelText(node)}
-          //     </text>
-
-          //     <g transform={`translate(${-nodeWidth/4},30)`} >
-          //       <!-- Translate following rect to simulate padding in y-direction -->
-          //       <rect width={nodeWidth/2} height={15} /> 
-          //       <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues W/ WIDTH -->
-          //       <!-- node.data.classDistribution[tv] / node.data.numSamples -->
-          //       {#each targetValues as tv}
-          //         <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
-          //               width={(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/2)} 
-          //               height=15 
-          //               style={classDistRectStyle(tv)}
-          //         />
-          //       {/each}
-          //       <!-- Add text inside and underneath the smaller rects: number of samples 
-          //         belonging to each class (inside), corresponding class name (underneath). -->
-          //       {#each targetValues as tv}
-          //         {#if node.data.classDistribution[tv] > 0}
-          //           <text text-anchor="middle" dominant-baseline="auto" dy=12 
-          //                 dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
-          //                 style="font: 10px sans-serif; text-align: left; fill: white; ">
-          //             {node.data.classDistribution[tv]}
-          //           </text>
-          //           <text text-anchor="middle" dominant-baseline="auto" dy=30
-          //                 dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
-          //                 style="font: 10px sans-serif; text-align: left; fill: black; ">
-          //             {tv.slice(0,3)}
-          //           </text>
-          //         {/if}
-          //       {/each}
-          //     </g>
-          //     <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further. -->
-          //     {#if !node.children}
-          //       <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-          //       <g transform={`translate(-25,${nodeHeight-40})`} 
-          //          use:visTools.tooltip={`CLICK ME!`}
-          //          onclick={() => incrementCount()}
-          //       >
-          //         <!-- {() => [nodeId, rootC] = CART( node.data.samples, 
-          //             properties.features, 
-          //             properties.target, 
-          //             properties.targetValues, 
-          //             nodeId
-          //           )} -->
-          //         <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
-
-          //         <text text-anchor="middle" dominant-baseline="hanging" dx=25 dy=6
-          //               style="font: 10px sans-serif; text-align: left; fill: black; ">
-          //           split
-          //         </text>
-          //       </g>
-          //     {/if} 
-                
-              
-          //   </g>
-            
-          // </g>
-
-    
-  }
-
-  /* function addRectangle() {
-    const svg = document.getElementById('mySVG');
-
-    // Create a new rectangle element
-    const newRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    const x = Math.random() * 400 + 50; // Random X position
-    const y = Math.random() * 400 + 50; // Random Y position
-    const width = 60;
-    const height = 40;
-
-    // Set attributes for the new rectangle
-    newRect.setAttribute('x', x);
-    newRect.setAttribute('y', y);
-    newRect.setAttribute('width', width);
-    newRect.setAttribute('height', height);
-    newRect.setAttribute('fill', 'orange'); // Color of the rectangle
-
-    // Append the new rectangle to the SVG element
-    svg.appendChild(newRect);
-  } */
-
-
-
+    viewBoxDimensions = `${treeLayout.x0-(treeLayout.dx/2)} ${-treeLayout.dy/5} ${treeLayout.width} ${treeLayout.height}`;
+    console.log("viewBoxDimensions: " + viewBoxDimensions);
   
+    let splitNodeOptions =
+      treeLayout.root.descendants()
+        .filter(node => node.data.impurity > 0)
+        .map(node => node.data.id);
+  
+  }
+
+  /* Decision Tree + Layout Initialisation */
+  // - Creates the decision tree for the first time (i.e. the DecisionTree object that is visualised 
+  //   w/ d3TreeLayout -- after initialisation, it consists of only the root node).
+  // - Computes the layout of the initial tree using the d3TreeLayout algorithm.
+
+  // Unique key value (used to trigger SVG updates)
+  let key = $state(0);
+
+  let decisionTree = 
+    createDecisionTree(
+      parsedCSV.data,           // param: samples - data associated w/ the node, here: all data
+      properties.features,      // param: features - list of features (each w/ type) of the classification problem
+      properties.target,        // param: target; name of the target variable 
+      properties.targetValues,  // param: targetValues; list of possible values of the target variable (= classes)
+    );
+
+  console.log("decisionTree (before layouting):");
+  console.log(decisionTree);
+  /* console.log(decisionTree.root);
+  console.log(decisionTree.nextFreeId);
+  console.log(decisionTree.getNode(0)); // should return the root
+  console.log(decisionTree.getNode(3)); // should return null */
+
+
+  // Compute initial tree layout.
+  let treeLayout =
+    d3TreeLayout( 
+      decisionTree.root, // only contains the initialised root node at this moment
+      properties.trainSamples, 
+      properties.targetValues, 
+      nodeWidth,
+      nodeHeight
+    ); 
+
+  console.log("Initialised treeLayout:");
+  console.log(treeLayout);
+
+  // console.log(treeLayout.root.descendants().map(node => node.data.id));
+
+  // Build template literal for SVG viewBox dimensions
+  let viewBoxDimensions = (`${treeLayout.x0-(treeLayout.dx/2)} ${-treeLayout.dy/5} ${treeLayout.width} ${treeLayout.height}`);
+
+  console.log("viewBoxDimensions: " + viewBoxDimensions);
+
+  /* Declarations for dropdown menu (split node selection): */
+  let splitNodeOptions =
+    treeLayout.root.descendants()
+      .filter(node => node.data.impurity > 0)
+      .map(node => node.data.id);
+
+	let selectedSplitNode = $state();
+  /* End of declarations for dropdown menu. */
+
 </script>
 
 
@@ -421,6 +241,7 @@
     <div class="flex-item">
       <!-- Dropdown menu of splittable nodes -->
       Select a node to split: 
+      <!-- {#key key} -->
       <select bind:value={selectedSplitNode}>
         <option value={null}>Select...</option>
         {#each splitNodeOptions as splitNodeId}
@@ -428,10 +249,14 @@
             node {splitNodeId}
           </option>
         {/each}
-	    </select>
+      </select>
+      <!-- {/key} -->
+        
 
       <button type="button" disabled={selectedSplitNode === null} 
-              onclick={()=> console.log("Node " + selectedSplitNode + " will be split.")}>
+              onclick={() => updateSVG(selectedSplitNode)
+              //console.log("Node " + selectedSplitNode + " will be split.")
+              }>
         Split
       </button>
 
@@ -445,11 +270,11 @@
   <!-- Tree Vis -->
   <div class="flex-row flex-item">
     
-    <svg id="treeSVG" class="flex-item" viewBox={viewBoxDimensions} use:visTools.initPanzoom>
+    <svg {key} id="treeSVG" class="flex-item" viewBox={viewBoxDimensions} use:visTools.initPanzoom>
 
       <!-- links/edges  -->
       {#each treeLayout.linksShifted as link}
-        <path
+        <path {key}
           style={pathStyle(link,link.classLabel)}
           d={pathString(link)}
           use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
