@@ -297,9 +297,9 @@
 
   .flex-item {
     flex: 1;
-    /* border: dotted 5px rgba(0, 131, 11, 0.692);
+    border: dotted 5px rgba(0, 131, 11, 0.692);
     padding: 2px;
-    margin: 2px; */
+    margin: 2px;
     background-color: whitesmoke;
   }
 

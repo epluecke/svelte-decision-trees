@@ -87,15 +87,18 @@
   console.log(properties);
 
 
-  // SVG Update Function: triggered when the user clicks the button to split a node.
+  // CART Split Function: triggered when the user clicks the button to split a node.
   //  - Calls CART to update the tree hierarchy (adding new children to the split node and setting/updating 
   //    fields such as feature, threshold and impurity).
   //  - Calls d3treeLayout to update the tree layout. ??? or did we define this with $derived...
   // SVG is reloaded automatically since the underlying data has changed (reactivity due to $state & $derived).
-  function updateSVG(splitNodeId) {
+  function split(splitNodeId) {
 
     // console.log("HELLO FROM updateSVG!");
-    key++;
+    //key++;
+
+    // Save splitNodeId in splitHistory to facilitate the undo-functionality
+    splitHistory.push(splitNodeId);
 
     // Do a CART splitting step: new nodes are added to the decision tree.
     decisionTree.CART(splitNodeId);
@@ -105,7 +108,7 @@
     console.log("root = ");
     console.log(decisionTree.root);
 
-    // Recompute the layout of the tree, with the updated hierarchy 
+    // Recompute the layout of the tree, on the updated decision tree 
     treeLayout = d3TreeLayout( 
                    decisionTree.root, // only contains the initialised root node at this moment
                    properties.trainSamples, 
@@ -114,8 +117,8 @@
                    nodeHeight
                  ); 
 
-    // selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
-    selectedSplitNode = null;
+    selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
+    // selectedSplitNode = null;
 
 
     /* console.log("root.descendants() = ");
@@ -132,6 +135,42 @@
     console.log("height (of drawing): " + treeLayout.height);
     console.log("linkWidthFactor: " + treeLayout.linkWidthFactor); 
     */  
+  }
+
+  // Undo the last Split
+  function undoLastSplit() {
+    console.log("Splits were made on the following nodes so far: " + splitHistory);
+    console.log("Currently, the decision tree contains the following nodes (ids):")
+    console.log(decisionTree.root);
+    console.log("List of node ids in the tree layout: " + treeLayout.root.descendants().map(node => node.data.id));
+
+    const i = splitHistory.pop();
+    console.log("Undoing last split made on node " + i);
+
+    const node = decisionTree.findNode(i);
+    const k = node.children.length;
+    node.children = null; 
+    node.feature = null; 
+    node.featureType = null; 
+    node.threshold = null;
+    decisionTree.nextFreeId = decisionTree.nextFreeId - k;
+
+    console.log("Split history after undoing the last split: " + splitHistory);
+    console.log("Decision tree after undoing the last split: ");
+    console.log(decisionTree.root);
+    console.log("Next free id after undoing the last split: " + decisionTree.nextFreeId);
+
+    // Recompute the layout of the tree, on the updated decision tree 
+    treeLayout = d3TreeLayout( 
+                   decisionTree.root, // only contains the initialised root node at this moment
+                   properties.trainSamples, 
+                   properties.targetValues, 
+                   nodeWidth,
+                   nodeHeight
+                 ); 
+
+    selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
+    // selectedSplitNode = null;
   }
 
   /* Decision Tree + Layout Initialisation */
@@ -155,8 +194,8 @@
   $inspect(decisionTree);
   /* console.log(decisionTree.root);
   console.log(decisionTree.nextFreeId);
-  console.log(decisionTree.getNode(0)); // should return the root
-  console.log(decisionTree.getNode(3)); // should return null */
+  console.log(decisionTree.findNode(0)); // should return the root
+  console.log(decisionTree.findNode(3)); // should return null */
 
 
   // Compute initial tree layout.
@@ -193,45 +232,59 @@
   $inspect(selectedSplitNode);
   /* End of declarations for dropdown menu. */
 
+  /* Track the splits that were done --> Undo button */
+  const splitHistory = $state([]);
+
 </script>
 
 
 <!-- HTML -->
 <div class="flex-column" style="width: 100%; height: 100%;">
 
-  <!-- Title, Dropdown and Nav Bar -->
-  <div class="flex-row">
+  <!-- Title -->
+  <h1 style="margin: 0;">{ title }</h1>
 
-    <h1 style="margin: 0;">{ title }</h1>
+  <div class="flex-row flex-item">
 
+    <!-- Dropdown -->
     <div class="flex-item">
-      <!-- Dropdown menu of splittable nodes -->
-      Select a node to split: 
-      <select bind:value={selectedSplitNode}>
-        <option value={null}>Select...</option>
-        {#each splitNodeOptions as splitNodeId}
-          <option value={splitNodeId}>
-            node {splitNodeId}
-          </option>
-        {/each}
-      </select>        
 
-      <button type="button" disabled={selectedSplitNode === null} 
-              onclick={() => updateSVG(selectedSplitNode)
-              //console.log("Node " + selectedSplitNode + " will be split.")
-              }>
-        Split
-      </button>
+      <p>Select a node to split:</p>
+      <!-- Dropdown menu w/ split-button -->
+      <div id="splitNodeSelector">
+        <!-- Dropdown menu of splittable nodes -->
+        
+        <select bind:value={selectedSplitNode} 
+          disabled={splitNodeOptions.length === 0}
+          style="width: 80px; text-align: center; text-align-last: center;">
+          <!-- {#if splitNodeOptions.length === 0}
+            <option value={null}>---</option>
+          {/if} -->
+          <!-- <option value={null}>Select...</option> -->
+          {#each splitNodeOptions as splitNodeId}
+            <option value={splitNodeId}>
+              node {splitNodeId}
+            </option>
+          {/each}
+        </select>        
+
+        <button type="button" disabled={selectedSplitNode === null} 
+                onclick={() => split(selectedSplitNode)
+                //console.log("Node " + selectedSplitNode + " will be split.")
+                }>
+          Split
+        </button>
+
+        <button type="button" disabled={splitHistory.length === 0}
+                onclick={() => undoLastSplit()}>
+          Undo
+        </button>
+
+      </div>
+
     </div>
 
-    <nav>
-      <a href="/">back</a>
-    </nav>    
-  </div>
-
-  <!-- Tree Vis -->
-  <div class="flex-row flex-item">
-    
+    <!-- Tree Vis -->  
     <svg {key} id="treeSVG" class="flex-item" viewBox={viewBoxDimensions} use:visTools.initPanzoom>
 
       <!-- links/edges  -->
@@ -294,8 +347,8 @@
             {#if !node.children && node.data.impurity > 0}
 
               <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-              <g transform={`translate(-25,${nodeHeight-40})`} onclick={()=> console.log(node.data.id)} >
-                 <!-- use:visTools.tooltip={`CLICK ME!`} -->
+              <g transform={`translate(-25,${nodeHeight-40})`} onclick={() => split(node.data.id)} >
+                <!-- use:visTools.tooltip={`CLICK ME!`} -->
           
                 <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
 
@@ -311,7 +364,8 @@
 
     </svg>
 
-  </div>  
+  </div>
+
 </div>
 
 <!--CSS-->
@@ -339,10 +393,10 @@
 
   .flex-item {
     flex: 1;
-    /* border: dotted 5px rgba(0, 131, 11, 0.692);
+    border: dotted 5px rgba(0, 131, 11, 0.692);
     padding: 2px;
-    margin: 2px; */
-    background-color: whitesmoke;
+    margin: 2px;
+    /* background-color: whitesmoke; */
   }
 
   p {
@@ -350,13 +404,10 @@
     margin: 10px 0px;
   }
 
-  nav {
-    /* align-self: flex-end; */
-    padding: 2px 0px;
-
-    & > a {
-      padding: 0px 8px 0px 2px;
-    }
+  #splitNodeSelector {
+    /* box-sizing: border-box; */
+    padding-right: 0;
+    width: auto;
   }
 
   rect {

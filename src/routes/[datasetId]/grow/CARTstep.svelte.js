@@ -58,6 +58,7 @@ export class DecisionTree {
     root.numSamples = samples.length;
     root.classDistribution = classDistribution;
     root.classLabel = getMax(classDistribution)[0];
+    root.children = null;
 
     // Set root of the decision tree + all other properties.
     this.root = root;
@@ -68,9 +69,9 @@ export class DecisionTree {
   }
  
   // Get node by id
-  getNode(id){
+  findNode(id){
 
-    console.log("FUNCTION getNode(id) -- Searching for node w/ id " + id + "...");
+    console.log("FUNCTION findNode(id) -- Searching for node w/ id " + id + "...");
 
     let checkNext = []; // Array of nodes to be checked next; functions as a Queue.
     let node = this.root; // Start search in root node
@@ -79,13 +80,20 @@ export class DecisionTree {
 
       console.log("... node has not been found yet.");
 
-      // Append children of the current node to checkNext
-      checkNext = checkNext.concat(node.children);
+      if (node.children) {
+        console.log("...children of current node: ");
+        console.log(node.children);
 
-      console.log("...children of current node: ");
-      console.log(node.children);
+        // Append children of the current node to checkNext
+        checkNext = checkNext.concat(node.children);
+      } else {
+        console.log("node.children is null");
+      }
 
-      console.log("... queue of nodes to be checked next: " + checkNext);
+      console.log("... queue of nodes to be checked next: ");
+      for (const c of checkNext) {
+        console.log(c);        
+      }
 
       if (checkNext.length) { // checkNext is not empty
         // Remove first element of checkNext and save it in variable node; continue while-loop
@@ -118,7 +126,7 @@ export class DecisionTree {
    */   
   CART(splitNodeId) { 
     
-    const currentNode = this.getNode(splitNodeId);
+    const currentNode = this.findNode(splitNodeId);
     const features = this.features;
     const target = this.target;
     const targetValues = this.targetValues;
@@ -130,11 +138,6 @@ export class DecisionTree {
     } else {
       error(404, {message: 'Invalid id: decision tree does not contain a node with id ' + splitNodeId + '.'});
     }
-
-    // Compute the class distribution for the set of samples (how many samples per target).
-    let classDistribution = computeValueCounts(samples, target, targetValues);
-    // Compute Gini impurity for the current node.
-    let impurity = gini(samples, target, targetValues);
 
     let optimalSplit;  
     let result;
@@ -211,6 +214,7 @@ export class DecisionTree {
     * - multiway split (categorical feature): each child gets the samples that have "feature === value"
     */
     const children = [];
+    let classDistribution;
 
     // set some properties for the child node objects: 
     // id; feature; featureType; threshold; impurity; samples; numSamples; classDistribution; classLabel; children;
@@ -225,11 +229,11 @@ export class DecisionTree {
           // id
           this.nextFreeId, 
           // feature
-          undefined,
+          null,
           // featureType
-          undefined,
+          null,
           // threshold
-          undefined,
+          null,
           // impurity 
           gini(examplesSubset, target, targetValues), 
           // samples
@@ -241,7 +245,7 @@ export class DecisionTree {
           // classLabel
           getMax(classDistribution)[0],
           // children
-          undefined
+          null
         )
       );
       this.nextFreeId++;
