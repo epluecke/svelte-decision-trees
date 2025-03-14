@@ -109,6 +109,91 @@ export class DecisionTree {
     return node;
   }
 
+
+  /* 
+    Function that does the first half of the CART algorithm: 
+    it evaluates all features (and, at least for numerical ones, 
+    all possible split points a.k.a. thresholds) w.r.t. 
+    the resulting weighted Gini impurity. 
+  */
+  CARTEvaluateFeatures(splitNodeId) { 
+    
+    const currentNode = this.findNode(splitNodeId);
+    const features = this.features;
+    const target = this.target;
+    const targetValues = this.targetValues;
+
+    let samples;
+
+    if (currentNode) {
+      samples = currentNode.samples;
+    } else {
+      error(404, {message: 'Invalid id: decision tree does not contain a node with id ' + splitNodeId + '.'});
+    }
+
+    let optimalSplit;  
+    let result;
+    // let remainingFeatures = features;
+    
+    // Compute best split (attribute and split point) and create children:
+    const thresholds = {};
+    const weightedGinis = {};
+    const splitResults = {};
+
+    /* DETERMINE BEST SPLIT ATTRIBUTE / SPLIT ATTRIBUTE OPTIONS IN weightedGinis */
+    // Iterate through candidates for best split attribute and compute respective optimal split point
+    // (the one that minimizes the weighted Gini impurity of the resulting children).
+    // Categorical and numerical features are handled differently.
+    for (const feature of features) {
+      /* 
+      console.log("CART here ... determining best split attribute ... current candidate:")
+      console.log(feature.name);
+      console.log("Type: ");
+      console.log(feature.type);
+      */
+      let split;
+      if (feature.type === "categorical") {
+        // n-ary splits, where n is the number of values the current categorical attribute can take
+        split = weightedGini(samples, feature.name, target, targetValues);
+        thresholds[feature.name] = getAttributeValues(samples, feature.name);
+        /* console.log(feature.type + " attribute --> using 'weightedGini' method."); */
+      }
+      else if (feature.type === "numerical") {
+        // binary splits only
+        split = determineOptimalSplit(samples, feature.name, target, targetValues);
+        thresholds[feature.name] = split.threshold;
+        /* console.log(feature.type + " attribute --> using 'determineOptimalSplit' method."); */
+      }
+      else {
+        error({message: 'Attribute type must be "categorical" or "numerical".'});
+      }
+      /* 
+      console.log("Resulting threshold: ");
+      console.log(thresholds[feature.name]);
+      
+      console.log("Best split determined for current attribute: ");
+      console.log(split); 
+      */
+      weightedGinis[feature.name] = split.weightedGini;
+      splitResults[feature.name] = split.splitResult;
+    }
+    // search for min value in impurities and return the corresponding attribute (argMin = result[0])
+    // and weighted Gini impurity (min = result[1]) of the split 
+    result = getMin(weightedGinis);  
+
+    const suggestedSplit = {
+      feature: result[0],
+      threshold: thresholds[result[0]],
+      subsets: splitResults[result[0]] // array containing the subset of samples for each (potential) child node
+    };
+
+    return {
+      weightedGinis,
+      thresholds,
+      suggestedSplit
+    };
+  }
+
   /* CART algorithm (as instance method): implementation following "The Elements of Statistical Learning"
   * -- handles both numerical (continuous) and categorical features
   * -- this version is non-recursive for interaction purposes, each call does a single splitting step
@@ -251,9 +336,6 @@ export class DecisionTree {
       this.nextFreeId++;
     }
     currentNode.children = children;
-
-  /* } */
-    //return decisionTree;
   }
 
 }

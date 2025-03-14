@@ -86,6 +86,30 @@
   console.log(parsedCSV.data);
   console.log(properties);
 
+  // Preview the CART Split on the selected node: triggered when the user clicks the button "Preview Split".
+  //  - Calls CART to update the tree hierarchy (adding new children to the split node and setting/updating 
+  //    fields such as feature, threshold and impurity).
+  //  - Calls d3treeLayout to update the tree layout. ??? or did we define this with $derived...
+  // SVG is reloaded automatically since the underlying data has changed (reactivity due to $state & $derived).
+  function previewSplit(splitNodeId) {
+
+    // "Pretend" to do a CART splitting step: only do the first part, i.e. determine the Objects thresholds,
+    // weightedGinis(, and splitResults), without making the updates to the tree.
+    ({ weightedGinis, thresholds, suggestedSplit } = decisionTree.CARTEvaluateFeatures(splitNodeId));
+    splitPreviewVisible = true;
+
+    console.log("Previewing split on node :" + splitNodeId);
+    console.log("Object.entries(weightedGinis): ");
+    console.log(Object.entries($state.snapshot(weightedGinis)));
+    console.log("thresholds:");
+    console.log($state.snapshot(thresholds));
+    console.log("suggested split:");
+    console.log($state.snapshot(suggestedSplit));
+
+
+
+  }
+
 
   // CART Split Function: triggered when the user clicks the button to split a node.
   //  - Calls CART to update the tree hierarchy (adding new children to the split node and setting/updating 
@@ -94,9 +118,9 @@
   // SVG is reloaded automatically since the underlying data has changed (reactivity due to $state & $derived).
   function split(splitNodeId) {
 
-    // console.log("HELLO FROM updateSVG!");
-    //key++;
-
+    // Hide split preview.
+    splitPreviewVisible = false;
+    
     // Save splitNodeId in splitHistory to facilitate the undo-functionality
     splitHistory.push(splitNodeId);
 
@@ -235,6 +259,12 @@
   /* Track the splits that were done --> Undo button */
   const splitHistory = $state([]);
 
+  /* Declare the variables needed for the Split Preview */
+  let weightedGinis = $state();
+  let thresholds = $state();
+  let suggestedSplit = $state();
+  let splitPreviewVisible = $state(false);
+
 </script>
 
 
@@ -244,44 +274,87 @@
   <!-- Title -->
   <h1 style="margin: 0;">{ title }</h1>
 
+  <!-- Everything below the title -->
   <div class="flex-row flex-item">
 
-    <!-- Dropdown -->
-    <div class="flex-item">
+    <!-- Column containing the Dropdown and the info about the current split -->
+    <div class="flex-column">
 
-      <p>Select a node to split:</p>
-      <!-- Dropdown menu w/ split-button -->
-      <div id="splitNodeSelector">
-        <!-- Dropdown menu of splittable nodes -->
+      <!-- Dropdown -->
+      <div class="flex-item">
+
+        <p>Select a node to split:</p>
+        <!-- Dropdown menu w/ split-button -->
+        <div id="splitNodeSelector">
+          <!-- Dropdown menu of splittable nodes -->
+          
+          <select bind:value={selectedSplitNode}
+            disabled={splitNodeOptions.length === 0}
+            style="width: 80px; text-align: center; text-align-last: center;">
+            <!-- {#if splitNodeOptions.length === 0}
+              <option value={null}>---</option>
+            {/if} -->
+            <!-- <option value={null}>Select...</option> -->
+            {#each splitNodeOptions as splitNodeId}
+              <!-- onclick={previewSplit(selectedSplitNode)} -->
+              <option value={splitNodeId}>
+                node {splitNodeId}
+              </option>
+            {/each}
+          </select>        
+
+          <button type="button" disabled={selectedSplitNode === null} 
+                  onclick={() => previewSplit(selectedSplitNode)
+                  }>
+            Preview Split
+          </button>
+
+          <button type="button" disabled={selectedSplitNode === null} 
+                  onclick={() => split(selectedSplitNode)
+                  //console.log("Node " + selectedSplitNode + " will be split.")
+                  }>
+            Split
+          </button>
+
+          <button type="button" disabled={splitHistory.length === 0}
+                  onclick={() => undoLastSplit()}>
+            Undo
+          </button>
+
+        </div>
+
+        <!-- Current split info -->
+        {#if splitPreviewVisible}
+          Selected node {selectedSplitNode} -- 
+          Candidates for split attribute:
+          <ul>
+            {#each Object.keys(weightedGinis) as feature}
+              <li>
+                {feature}
+                <ul>
+                  <li>suggested split point (threshold): {thresholds[feature]}</li>
+                  <li>weighted Gini impurity: {weightedGinis[feature]}</li>
+                </ul>
+              </li>
+            {/each}
+          </ul>
+          Suggested split:
+          <ul>
+            <li>Feature: {suggestedSplit.feature}</li>
+            <li>Split point: {suggestedSplit.threshold}</li>
+            <li>Resulting subset sizes for child nodes:
+              <ol>
+                {#each suggestedSplit.subsets as subset}
+                  <li>{subset.length}</li>
+                {/each}
+              </ol>
+            </li>
+          </ul>
+        {/if}
         
-        <select bind:value={selectedSplitNode} 
-          disabled={splitNodeOptions.length === 0}
-          style="width: 80px; text-align: center; text-align-last: center;">
-          <!-- {#if splitNodeOptions.length === 0}
-            <option value={null}>---</option>
-          {/if} -->
-          <!-- <option value={null}>Select...</option> -->
-          {#each splitNodeOptions as splitNodeId}
-            <option value={splitNodeId}>
-              node {splitNodeId}
-            </option>
-          {/each}
-        </select>        
-
-        <button type="button" disabled={selectedSplitNode === null} 
-                onclick={() => split(selectedSplitNode)
-                //console.log("Node " + selectedSplitNode + " will be split.")
-                }>
-          Split
-        </button>
-
-        <button type="button" disabled={splitHistory.length === 0}
-                onclick={() => undoLastSplit()}>
-          Undo
-        </button>
-
       </div>
 
+      
     </div>
 
     <!-- Tree Vis -->  
