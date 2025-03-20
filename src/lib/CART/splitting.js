@@ -46,7 +46,7 @@ export function gini(examples, target = "target", targetValues) {
 
 // helper function to compute weighted Gini coefficient of an attribute on a set of examples w.r.t. target
 // NOTE: THIS ONLY WORKS ON CATEGORICAL ATTRIBUTES (DISCRETE VALUED)
-export function weightedGini(examples, attribute, target = "target", targetValues) {
+export function weightedGiniCategorical(examples, attribute, target = "target", targetValues) {
   
   let impurity = 0;
   const attributeValues = getAttributeValues(examples, attribute);
@@ -65,6 +65,26 @@ export function weightedGini(examples, attribute, target = "target", targetValue
   }
 
   const result = {weightedGini: impurity, splitResult: splitResult};
+
+  return result;
+}
+/* 
+  Analogous function for numerical features: computes the weighted Gini impurity of the binary split 
+  at a given split point (= "threshold" parameter).
+*/
+export function weightedGiniNumerical(examples, attribute, threshold, target = "target", targetValues) {
+  
+  // Binary split: subsets of examples for left and right child, respectively.
+  const leftSubset = examples.filter((d) => d[attribute] <= threshold); 
+  const rightSubset = examples.filter((d) => d[attribute] > threshold);
+
+  // compute weighted Gini impurity of split at given threshold 
+  const weightedGini = (leftSubset.length / examples.length) 
+                            * gini(leftSubset, target, targetValues) 
+                     + (rightSubset.length / examples.length) 
+                            * gini(rightSubset, target, targetValues);
+
+  const result = {weightedGini: weightedGini, splitResult: [leftSubset, rightSubset]};
 
   return result;
 }
@@ -88,7 +108,6 @@ export function determineOptimalSplit(examples, attribute, target = "target", ta
    */
   // object bestSplit that saves properties of the best split among the ones considered so far
   let bestSplit = {threshold: null, weightedGini: Infinity, splitResult: null};
-  let leftSubset = [], rightSubset = [];
 
   // do binary splits only, check every val in attributeValues as potential split point
   // (actually, instead, check midpoint between val and next entry in attributeValues)
@@ -104,20 +123,10 @@ export function determineOptimalSplit(examples, attribute, target = "target", ta
 
     /* console.log("Split point: " + splitPoint); */
     
-    // subsets of examples for left and right child, respectively, defined as above
-    leftSubset = examples.filter((d) => d[attribute] <= splitPoint); 
-    rightSubset = examples.filter((d) => d[attribute] > splitPoint);
-    /* 
-    console.log("Left and right subset, respectively:");
-    console.log(leftSubset);
-    console.log(rightSubset);
-     */
     // compute weighted Gini impurity of split at current splitPoint 
-    const weightedGini = (leftSubset.length / examples.length) 
-                              * gini(leftSubset, target, targetValues) 
-                       + (rightSubset.length / examples.length) 
-                              * gini(rightSubset, target, targetValues);
-
+    const { weightedGini, splitResult } = weightedGiniNumerical(examples, attribute, splitPoint, target, targetValues);
+    //const leftSubset = splitResult.leftSubset, rightSubset = splitResult.rightSubset;
+    
     /* console.log("Weighted Gini coefficient: " + weightedGini); */
     
     // check if impurity is lower than the previous minimum: if yes, update bestSplit accordingly 
@@ -125,7 +134,7 @@ export function determineOptimalSplit(examples, attribute, target = "target", ta
       /* console.log("Weighted Gini updated! Found lower impurity.") */
       bestSplit.threshold = splitPoint;
       bestSplit.weightedGini = weightedGini;
-      bestSplit.splitResult = [leftSubset, rightSubset];
+      bestSplit.splitResult = splitResult;
       /*   
       console.log("New split point: ");
       console.log(splitPoint);

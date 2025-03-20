@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { getMin, getMax, getAttributeValues, computeValueCounts } from '$lib/CART/helpers';
-import { gini, weightedGini, determineOptimalSplit } from "$lib/CART/splitting";
+import { gini, weightedGiniCategorical, weightedGiniNumerical, determineOptimalSplit } from "$lib/CART/splitting";
 
 
 /* Decision Tree Algorithm - Final Version
@@ -15,16 +15,17 @@ import { gini, weightedGini, determineOptimalSplit } from "$lib/CART/splitting";
 // A class for the nodes within the Tree
 class Node {
   // Each node has properties ....... and an ordered list of Node objects that are the children, ordered from leftmost to rightmost child
-  constructor(id, feature, featureType, threshold, impurity, samples, numSamples, classDistribution, classLabel){
+  constructor(id, splitPredicate, impurity, samples, numSamples, classDistribution, classLabel, feature, featureType, threshold){
     this.id = id;
-    this.feature = feature;
-    this.featureType = featureType;
-    this.threshold = threshold;
+    this.splitPredicate = splitPredicate;
     this.impurity = impurity;
     this.samples = samples;
     this.numSamples = numSamples;
     this.classDistribution = classDistribution;
     this.classLabel = classLabel;
+    this.feature = feature;
+    this.featureType = featureType;
+    this.threshold = threshold;
     this.children = null;
   }
 }
@@ -50,14 +51,15 @@ export class DecisionTree {
     // Create root node and set properties that are already known.
     const root = new Node();
     root.id = 0; 
-    root.feature = null;
-    root.featureType = null;
-    root.threshold = null;
+    root.splitPredicate = null; // splitPredicate contains the decision made in the parent node, which is null for the root.
     root.impurity = gini(samples, target, targetValues);;
     root.samples = samples;
     root.numSamples = samples.length;
     root.classDistribution = classDistribution;
     root.classLabel = getMax(classDistribution)[0];
+    root.feature = null;
+    root.featureType = null;
+    root.threshold = null;
     root.children = null;
 
     // Set root of the decision tree + all other properties.
@@ -154,9 +156,9 @@ export class DecisionTree {
       let split;
       if (feature.type === "categorical") {
         // n-ary splits, where n is the number of values the current categorical attribute can take
-        split = weightedGini(samples, feature.name, target, targetValues);
+        split = weightedGiniCategorical(samples, feature.name, target, targetValues);
         thresholds[feature.name] = getAttributeValues(samples, feature.name);
-        /* console.log(feature.type + " attribute --> using 'weightedGini' method."); */
+        /* console.log(feature.type + " attribute --> using 'weightedGiniCategorical' method."); */
       }
       else if (feature.type === "numerical") {
         // binary splits only
@@ -190,9 +192,126 @@ export class DecisionTree {
     return {
       weightedGinis,
       thresholds,
+      splitResults,
       suggestedSplit
     };
   }
+
+  /* 
+    Function that does the second half of the CART algorithm: 
+    given the id of the split node and the desired splitting 
+    feature (= object with string properties "name" and "type") 
+    as well as the desired threshold (a.k.a. split point) as 
+    parameters, it performs the actual split by creating child
+    nodes, assigning the appropriate values to their properties, 
+    and pushing them to the children array of the split node.
+  */
+  CARTSplitNode(splitNodeId, feature, threshold) {
+
+    // Find node with id splitNodeId in the tree.
+    const currentNode = this.findNode(splitNodeId);
+    const target = this.target;
+    const targetValues = this.targetValues;
+
+    let samples;
+
+    if (!currentNode) {
+
+      error(404, {message: 'Invalid id: decision tree does not contain a node with id ' + splitNodeId + '.'});
+
+    } else {
+
+      samples = currentNode.samples;
+
+      // set remaining "primitive" properties of currentNode (only those that depend on the chosen split are left,
+      // i.e. feature, featureType, threshold, children -- children array is set later)
+      currentNode.feature = feature.name;
+      currentNode.featureType = feature.type;
+      // this.features.find(f => f.name === feature).type
+      currentNode.threshold = threshold;
+    
+      // Determine result of the split (array containing the subset of samples for each child node)
+      let splitResult;
+
+      if (feature.type === "categorical") {
+        // n-ary splits, where n is the number of values the current categorical attribute can take
+        splitResult = weightedGiniCategorical(samples, feature.name, target, targetValues).splitResult;
+        /* console.log(feature.type + " attribute --> using 'weightedGini' method."); */
+      }
+      else if (feature.type === "numerical") {
+        // binary splits only
+        splitResult = weightedGiniNumerical(samples, feature.name, threshold, target, targetValues).splitResult;
+        /* console.log(feature.type + " attribute --> using 'determineOptimalSplit' method."); */
+      }
+      else {
+        error({message: 'Attribute type must be "categorical" or "numerical".'});
+      }
+
+      // build children nodes from splitResult 
+      /* - binary split (continuous attribute): left (children[0]) gets result of "feature <= threshold", 
+      *                                        right (children[1]) gets "feature > threshold"
+      * - multiway split (categorical feature): each child gets the samples that have "feature === value"
+      */
+      const children = [];
+      let classDistribution;
+
+      const splitPredicate = (i) => {
+        if (currentNode.featureType === "numerical") {
+          if (i===0) { // left child of binary split
+            return `${currentNode.feature} ≤ ${currentNode.threshold}`; 
+          } else { // right child of binary split
+            return `${currentNode.feature} > ${currentNode.threshold}`;
+          }  
+        } else if (currentNode.featureType === "categorical") {
+          return `${currentNode.feature} = ${currentNode.threshold[i]}`;
+        } else { // currentNode.featureType is not defined correctly
+          return -1;
+        }
+      };
+
+      // set some properties for the child node objects: 
+      // id; feature; featureType; threshold; impurity; samples; numSamples; classDistribution; classLabel; children;
+
+      // each subset produced by the optimal split gets its associated child node
+      //for (const examplesSubset of splitResult) {
+      for (let i = 0; i < splitResult.length; i++) {
+
+        const examplesSubset = splitResult[i];
+        classDistribution = computeValueCounts(examplesSubset, target, targetValues);
+
+        /* console.log("Creating a new child node with id " + this.nextFreeId); */
+        children.push(
+          new Node(
+            // id
+            this.nextFreeId, 
+            // splitPredicate
+            splitPredicate(i),
+            // impurity 
+            gini(examplesSubset, target, targetValues), 
+            // samples
+            examplesSubset,
+            // numSamples
+            examplesSubset.length, 
+            // classDistribution
+            classDistribution,
+            // classLabel
+            getMax(classDistribution)[0],
+            // feature
+            null,
+            // featureType
+            null,
+            // threshold
+            null,
+            // children
+            null
+          )
+        );
+        this.nextFreeId++;
+      }
+      currentNode.children = children;
+    }
+  }
+
 
   /* CART algorithm (as instance method): implementation following "The Elements of Statistical Learning"
   * -- handles both numerical (continuous) and categorical features
@@ -339,31 +458,3 @@ export class DecisionTree {
   }
 
 }
-
-
- /* 
- * Creates a DecisionTree and initialises it with the "global" root node and the 
- * main properties of the classification problem.
- */
-/*
-export function createDecisionTree(samples, features, target, targetValues) {
-
-  // compute the class distribution for the set of samples (how many samples per target)
-  let classDistribution = computeValueCounts(samples, target, targetValues); 
-  
-  // Create root node and set properties that are already known.
-  // Node id 0 is reserved for the global root.
-  const root = new Node();
-  root.id = 0; 
-  root.feature = null;
-  root.featureType = null;
-  root.threshold = null;
-  root.impurity = gini(samples, target, targetValues);;
-  root.samples = samples;
-  root.numSamples = samples.length;
-  root.classDistribution = classDistribution;
-  root.classLabel = getMax(classDistribution)[0];
-
-  return new DecisionTree(root, 1, features, target, targetValues);
-}
- */

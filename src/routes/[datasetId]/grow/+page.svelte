@@ -49,19 +49,20 @@
         // `translate(${d.x-(nodeWidth/2)},${d.y-(nodeHeight/2)})`;
 
 
-  // Function that determines the label text for nodes
+  // Function that determines the label text for nodes that are _not_ the root node
   const labelText = (node) => (
-    node.data.feature ? 
-        // feature is defined => node is not a leaf
-        // check featureType: 
-        (node.data.featureType === "numerical" ?
-        // if "numerical", write feature name and threshold, 
-            `${node.data.feature} ≤ ${Math.round(node.data.threshold*1000)/1000}` :
-        // if "categorical", write feature name and all feature values
-            `${node.data.feature}?` //: [${node.data.threshold}]`
-        ) : // not a leaf
-        `class: ${node.data.classLabel}` // leaf
-  )
+    node.parent ? (
+      // check featureType of parent: 
+      node.parent.data.featureType === "numerical" ?
+        // if "numerical", write feature name and threshold: 
+        `${node.data.feature} ≤ ${Math.round(node.data.threshold*1000)/1000}` :
+        
+        
+        // If "categorical", write feature name and the feature value corresponding to the index of node in parent's children array:
+        `${node.parent.data.feature} = ` //: [${node.data.threshold}]`
+
+    ) : ""
+  );
 
 
   const shiftClassDistributionRects = ( node, targetValues ) => { 
@@ -98,16 +99,35 @@
     ({ weightedGinis, thresholds, suggestedSplit } = decisionTree.CARTEvaluateFeatures(splitNodeId));
     splitPreviewVisible = true;
 
-    console.log("Previewing split on node :" + splitNodeId);
-    console.log("Object.entries(weightedGinis): ");
-    console.log(Object.entries($state.snapshot(weightedGinis)));
+    console.log("Previewing split on node:" + splitNodeId);
+    console.log("Object.entries(weightedGinis).toSorted((a,b)=>a[1]-b[1]): ");
+    console.log(Object.entries($state.snapshot(weightedGinis)).toSorted((a, b) => a[1] - b[1]));
     console.log("thresholds:");
     console.log($state.snapshot(thresholds));
     console.log("suggested split:");
     console.log($state.snapshot(suggestedSplit));
 
+    selectedSplitNode = splitNodeId;
 
+  }
 
+  
+  /* 
+    TO DO: 
+    - add a way to select the feature for splitting: 
+        selectedFeature has to be defined as a variable somewhere and contain the user's selection
+    - add a way to select the threshold for splitting:
+        selectedThreshold has to be defined as a variable somewhere and contain the user's selection
+  
+    - 
+  
+  */
+
+  function confirmSplit(splitNodeId, selectedFeature, selectedThreshold) {
+
+    decisionTree.CARTSplitNode(splitNodeId, selectedFeature, selectedThreshold);
+
+    //....
   }
 
 
@@ -116,16 +136,17 @@
   //    fields such as feature, threshold and impurity).
   //  - Calls d3treeLayout to update the tree layout. ??? or did we define this with $derived...
   // SVG is reloaded automatically since the underlying data has changed (reactivity due to $state & $derived).
-  function split(splitNodeId) {
+  function split(nodeId, feature, threshold) {
 
     // Hide split preview.
     splitPreviewVisible = false;
     
     // Save splitNodeId in splitHistory to facilitate the undo-functionality
-    splitHistory.push(splitNodeId);
+    splitHistory.push(nodeId);
 
     // Do a CART splitting step: new nodes are added to the decision tree.
-    decisionTree.CART(splitNodeId);
+    // decisionTree.CART(splitNodeId);
+    decisionTree.CARTSplitNode(nodeId, feature, threshold);
 
     console.log("Updated decision tree -- result of CART step:");
     console.log("nextFreeId = " + decisionTree.nextFreeId);
@@ -141,24 +162,11 @@
                    nodeHeight
                  ); 
 
-    selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
-    // selectedSplitNode = null;
+    selectedSplitNode = null;
 
+    // Previous version with the dropdown menu for split node selection:
+    // selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
 
-    /* console.log("root.descendants() = ");
-    console.log(treeLayout.root.descendants()); */
-    /* 
-    console.log("root (after layouting):");
-    console.log(treeLayout.root);
-    console.log("linksShifted:");
-    console.log(treeLayout.linksShifted);
-    console.log("x0: " + treeLayout.x0);
-    console.log("dx: " + treeLayout.dx);
-    console.log("dy: " + treeLayout.dy);
-    console.log("width (of drawing): " + treeLayout.width);
-    console.log("height (of drawing): " + treeLayout.height);
-    console.log("linkWidthFactor: " + treeLayout.linkWidthFactor); 
-    */  
   }
 
   // Undo the last Split
@@ -193,7 +201,7 @@
                    nodeHeight
                  ); 
 
-    selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
+    // selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
     // selectedSplitNode = null;
   }
 
@@ -256,6 +264,16 @@
   $inspect(selectedSplitNode);
   /* End of declarations for dropdown menu. */
 
+  /* Declarations for dropdown menu (split node selection): */
+  let splitFeatureOptions = $state(
+    properties.features
+  );
+  $inspect(splitFeatureOptions);
+
+	let selectedSplitFeature = $state();
+  $inspect(selectedSplitFeature);
+  /* End of declarations for dropdown menu. */
+
   /* Track the splits that were done --> Undo button */
   const splitHistory = $state([]);
 
@@ -280,80 +298,81 @@
     <!-- Column containing the Dropdown and the info about the current split -->
     <div class="flex-column">
 
-      <!-- Dropdown -->
-      <div class="flex-item">
+      <button type="button" disabled={splitHistory.length === 0}
+                onclick={() => undoLastSplit()}>
+          Undo last action
+      </button>
 
-        <p>Select a node to split:</p>
+      <!-- Current split info -->
+      {#if splitPreviewVisible}
+
+        Selected node {selectedSplitNode} -- <br> 
+        Candidates for split attribute:
+        <ul>
+          {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [feature, weightedGini]}
+            <li>
+              {feature}
+              <ul>
+                <li>suggested split point (threshold): {thresholds[feature]}</li>
+                <li>weighted Gini impurity: {weightedGini}</li>
+              </ul>
+            </li>
+          {/each}
+        </ul>
+
+        Selected options:
+        <ul>
+          <li>Feature: {suggestedSplit.feature}</li>
+          <li>Split point: {suggestedSplit.threshold}</li>
+          <li>Resulting subset sizes for child nodes:
+            <ol>
+              {#each suggestedSplit.subsets as subset}
+                <li>{subset.length}</li>
+              {/each}
+            </ol>
+          </li>
+        </ul>
+
+          <!-- Dropdown -->
+      <!-- <div class="flex-item"> -->
+
         <!-- Dropdown menu w/ split-button -->
-        <div id="splitNodeSelector">
-          <!-- Dropdown menu of splittable nodes -->
-          
-          <select bind:value={selectedSplitNode}
-            disabled={splitNodeOptions.length === 0}
-            style="width: 80px; text-align: center; text-align-last: center;">
+        <div id="splitFeatureSelector">
+          <!-- Dropdown menu of possible split features -->
+          Select a feature to split on:
+          <select bind:value={selectedSplitFeature}
+            disabled={splitFeatureOptions.length === 0}
+            style="text-align: center; text-align-last: center;">
             <!-- {#if splitNodeOptions.length === 0}
               <option value={null}>---</option>
             {/if} -->
             <!-- <option value={null}>Select...</option> -->
-            {#each splitNodeOptions as splitNodeId}
+            {#each splitFeatureOptions as splitFeature}
               <!-- onclick={previewSplit(selectedSplitNode)} -->
-              <option value={splitNodeId}>
-                node {splitNodeId}
+              <option value={splitFeature}>
+                {splitFeature.name} - {splitFeature.type}
               </option>
             {/each}
           </select>        
 
-          <button type="button" disabled={selectedSplitNode === null} 
-                  onclick={() => previewSplit(selectedSplitNode)
-                  }>
-            Preview Split
-          </button>
+          <!-- <button type="button" disabled={selectedSplitNode === null}  -->
+                  <!-- onclick={() => previewSplit(selectedSplitNode) -->
+                  <!-- // }> -->
+            <!-- Preview Split -->
+          <!-- </button> -->
 
-          <button type="button" disabled={selectedSplitNode === null} 
-                  onclick={() => split(selectedSplitNode)
-                  //console.log("Node " + selectedSplitNode + " will be split.")
-                  }>
+          <button type="button" disabled={selectedSplitFeature === null} 
+                  onclick={() => split(selectedSplitNode, selectedSplitFeature, thresholds[selectedSplitFeature.name]) } >
+                  <!-- console.log(`split(${selectedSplitNode}, { name: ${selectedSplitFeature.name}, type: ${selectedSplitFeature.type} }, ${thresholds[selectedSplitFeature.name]})`) -->
             Split
           </button>
-
-          <button type="button" disabled={splitHistory.length === 0}
-                  onclick={() => undoLastSplit()}>
-            Undo
-          </button>
-
-        </div>
-
-        <!-- Current split info -->
-        {#if splitPreviewVisible}
-          Selected node {selectedSplitNode} -- 
-          Candidates for split attribute:
-          <ul>
-            {#each Object.keys(weightedGinis) as feature}
-              <li>
-                {feature}
-                <ul>
-                  <li>suggested split point (threshold): {thresholds[feature]}</li>
-                  <li>weighted Gini impurity: {weightedGinis[feature]}</li>
-                </ul>
-              </li>
-            {/each}
-          </ul>
-          Suggested split:
-          <ul>
-            <li>Feature: {suggestedSplit.feature}</li>
-            <li>Split point: {suggestedSplit.threshold}</li>
-            <li>Resulting subset sizes for child nodes:
-              <ol>
-                {#each suggestedSplit.subsets as subset}
-                  <li>{subset.length}</li>
-                {/each}
-              </ol>
-            </li>
-          </ul>
-        {/if}
         
-      </div>
+        </div>
+        
+      <!-- </div> -->
 
+
+      {/if}
       
     </div>
 
@@ -383,8 +402,16 @@
           <rect class="node" width={nodeWidth} height={nodeHeight} />
 
           <!-- g element which groups all information visualised inside the node: 
-            split attr., class distribution, "button" rect that triggers the next split.  -->
+            split predicate, class distribution, "button" rect that triggers the next split.  -->
           <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
+
+            <!-- Display split predicate (i.e. decision corresponding to this branch from the parent) for all nodes except the root -->
+            {#if node.parent}
+              <text text-anchor="middle" dominant-baseline="hanging" 
+                    dx=0 dy=6 style="font: 10px sans-serif; text-align: left; fill: black; ">
+                  {node.data.splitPredicate}
+              </text>
+            {/if}
 
             <g transform={`translate(${-nodeWidth/4},30)`} >
 
@@ -420,14 +447,15 @@
             {#if !node.children && node.data.impurity > 0}
 
               <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-              <g transform={`translate(-25,${nodeHeight-40})`} onclick={() => split(node.data.id)} >
+              <g transform={`translate(-25,${nodeHeight-40})`} onclick={() => previewSplit(node.data.id)}>
+              <!-- onclick={() => split(node.data.id)}  -->
                 <!-- use:visTools.tooltip={`CLICK ME!`} -->
           
-                <rect class="button" x=0 y=0 width=50 height=20 fill="grey" id="splitButton"/>
+                <rect class="button" x=-25 y=0 width=100 height=20 fill="grey" id="splitButton"/>
 
                 <text class="unselectable" unselectable="on" text-anchor="middle" dominant-baseline="hanging" 
                       dx=25 dy=6 style="font: 10px sans-serif; text-align: left; fill: black; ">
-                  Split
+                  Show split preview
                 </text>
               </g>
             {/if} 
