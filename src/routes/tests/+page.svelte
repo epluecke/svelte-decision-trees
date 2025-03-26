@@ -1,6 +1,5 @@
 <script>
-  import * as visTools from '$lib/visToolbox.svelte.js'; // zoom and tooltips
-
+  import * as visTools from '$lib/vis/visToolbox.svelte.js'; // zoom and tooltips
 
   let key = 0; // Start with a unique key value
 

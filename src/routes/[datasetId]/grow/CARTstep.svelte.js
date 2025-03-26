@@ -15,7 +15,7 @@ import { gini, weightedGiniCategorical, weightedGiniNumerical, determineOptimalS
 // A class for the nodes within the Tree
 class Node {
   // Each node has properties ....... and an ordered list of Node objects that are the children, ordered from leftmost to rightmost child
-  constructor(id, splitPredicate, impurity, samples, numSamples, classDistribution, classLabel, feature, featureType, threshold){
+  constructor(id, splitPredicate, impurity, samples, numSamples, classDistribution, classLabel, feature, featureType, threshold, isPreview){
     this.id = id;
     this.splitPredicate = splitPredicate;
     this.impurity = impurity;
@@ -26,6 +26,7 @@ class Node {
     this.feature = feature;
     this.featureType = featureType;
     this.threshold = threshold;
+    this.isPreview = isPreview;
     this.children = null;
   }
 }
@@ -39,8 +40,10 @@ class Node {
 
 export class DecisionTree {
 
-  root = $state(null);
-  nextFreeId = $state(0);
+  // root = $state(null);
+  root = null;
+  // nextFreeId = $state(0);
+  nextFreeId = 0;
 
   // Constructor: takes a Node object and makes it the root of the new DecisionTree object
   constructor(samples, features, target, targetValues){
@@ -60,6 +63,8 @@ export class DecisionTree {
     root.feature = null;
     root.featureType = null;
     root.threshold = null;
+    // Global root is the only node that is always "final", i.e. never just preliminary/preview
+    root.isPreview = false;
     root.children = null;
 
     // Set root of the decision tree + all other properties.
@@ -225,22 +230,22 @@ export class DecisionTree {
 
       // set remaining "primitive" properties of currentNode (only those that depend on the chosen split are left,
       // i.e. feature, featureType, threshold, children -- children array is set later)
-      currentNode.feature = feature.name;
-      currentNode.featureType = feature.type;
-      // this.features.find(f => f.name === feature).type
+      currentNode.feature = feature;
+      // currentNode.featureType = feature.type;
+      currentNode.featureType = this.features.find(f => f.name === feature).type;
       currentNode.threshold = threshold;
     
       // Determine result of the split (array containing the subset of samples for each child node)
       let splitResult;
 
-      if (feature.type === "categorical") {
+      if (currentNode.featureType === "categorical") {
         // n-ary splits, where n is the number of values the current categorical attribute can take
-        splitResult = weightedGiniCategorical(samples, feature.name, target, targetValues).splitResult;
+        splitResult = weightedGiniCategorical(samples, feature, target, targetValues).splitResult;
         /* console.log(feature.type + " attribute --> using 'weightedGini' method."); */
       }
-      else if (feature.type === "numerical") {
+      else if (currentNode.featureType === "numerical") {
         // binary splits only
-        splitResult = weightedGiniNumerical(samples, feature.name, threshold, target, targetValues).splitResult;
+        splitResult = weightedGiniNumerical(samples, feature, threshold, target, targetValues).splitResult;
         /* console.log(feature.type + " attribute --> using 'determineOptimalSplit' method."); */
       }
       else {
@@ -302,6 +307,8 @@ export class DecisionTree {
             null,
             // threshold
             null,
+            // isPreview
+            true,
             // children
             null
           )
@@ -313,6 +320,7 @@ export class DecisionTree {
   }
 
 
+  /* CART METHOD -- both parts -- OLD & BROKEN! */
   /* CART algorithm (as instance method): implementation following "The Elements of Statistical Learning"
   * -- handles both numerical (continuous) and categorical features
   * -- this version is non-recursive for interaction purposes, each call does a single splitting step

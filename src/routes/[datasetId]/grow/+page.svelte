@@ -8,6 +8,8 @@
   import { DecisionTree } from './CARTstep.svelte.js';
   import Papa from 'papaparse'; // library for parsing CSV data 
   import * as d3 from 'd3';
+  import pkg from 'lodash';
+  const {cloneDeep} = pkg;//const { cloneDeep } = pkg;
 
   
   let { data } = $props();
@@ -87,6 +89,7 @@
   console.log(parsedCSV.data);
   console.log(properties);
 
+
   // Preview the CART Split on the selected node: triggered when the user clicks the button "Preview Split".
   //  - Calls CART to update the tree hierarchy (adding new children to the split node and setting/updating 
   //    fields such as feature, threshold and impurity).
@@ -111,6 +114,66 @@
 
   }
 
+
+  // Fallunterscheidung nach splitPreviewVisible:
+  //   • Falls getriggert durch Klick in Knoten (<=> splitPreviewVisible === false):
+  //       ◦ öffne Split Preview links (splitPreviewVisible = true)
+  //   • Falls getriggert durch onchange in split feature selection (<=> splitPreviewVisible === true):
+  //       ◦ (split preview links ist schon offen)
+  //       ◦ rufe undoLastSplit() auf
+  //   • macht das, was jetzt split(…) macht (abgesehen von erster und letzter Zeile), inkl. push von selectedSplitNode auf splitHistory
+  //   • setzt zusätzlich Flag isPreview in den Kindern auf 1
+
+  function previewSplit2(splitNodeId, splitFeature, threshold) {
+
+    // Check from where the preview was triggered:
+    // - by clicking button inside node splitNodeId? <=> splitPreviewVisible === false, or
+    // - by change of selectedSplitFeature in the corresponding dropdown? <=> splitPreviewVisible === true.
+    if (splitPreviewVisible === false) { // function triggered by clicking button inside node
+      splitPreviewVisible = true;
+    } else { // function triggered by change of selectedSplitFeature
+      // "Clear the slate" - delete the previously previewed split
+      undoLastSplit(); 
+    }
+
+    // .... MERGE THIS FUNCTION WITH THE ONE ABOVE!
+
+    selectedSplitNode = splitNodeId;
+
+  }
+
+  // CART Split Function: triggered when the user clicks the button to split a node.
+  //  - Calls CART to update the tree hierarchy (adding new children to the split node and setting/updating 
+  //    fields such as feature, threshold and impurity).
+  //  - Calls d3treeLayout to update the tree layout. ??? or did we define this with $derived...
+  // SVG is reloaded automatically since the underlying data has changed (reactivity due to $state & $derived).
+  function previewTree(nodeId, feature, threshold) {
+
+    // Do a CART splitting step: new nodes are added to the decision tree.
+    // decisionTree.CART(splitNodeId);
+    decisionTree.CARTSplitNode(nodeId, feature, threshold);
+
+    console.log("Updated decision tree -- result of CART step:");
+    console.log("nextFreeId = " + decisionTree.nextFreeId);
+    console.log("root = ");
+    console.log(decisionTree.root);
+
+    // Recompute the layout of the tree, on the updated decision tree 
+    treeLayout = d3TreeLayout( 
+                  decisionTree.root, // only contains the initialised root node at this moment
+                  properties.trainSamples, 
+                  properties.targetValues, 
+                  nodeWidth,
+                  nodeHeight
+                ); 
+
+    selectedSplitNode = null;
+
+    // Previous version with the dropdown menu for split node selection:
+    // selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
+
+    }
+
   
   /* 
     TO DO: 
@@ -123,13 +186,6 @@
   
   */
 
-  function confirmSplit(splitNodeId, selectedFeature, selectedThreshold) {
-
-    decisionTree.CARTSplitNode(splitNodeId, selectedFeature, selectedThreshold);
-
-    //....
-  }
-
 
   // CART Split Function: triggered when the user clicks the button to split a node.
   //  - Calls CART to update the tree hierarchy (adding new children to the split node and setting/updating 
@@ -139,7 +195,7 @@
   function split(nodeId, feature, threshold) {
 
     // Hide split preview.
-    splitPreviewVisible = false;
+    // splitPreviewVisible = false;
     
     // Save splitNodeId in splitHistory to facilitate the undo-functionality
     splitHistory.push(nodeId);
@@ -162,14 +218,16 @@
                    nodeHeight
                  ); 
 
-    selectedSplitNode = null;
+    //selectedSplitNode = null;
 
     // Previous version with the dropdown menu for split node selection:
     // selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
 
   }
 
-  // Undo the last Split
+  // Undo the last Split 
+  // -- is called when user clicks the undo button
+  // -- can only be called when split preview is closed, i.e. no new split is currently under construction
   function undoLastSplit() {
     console.log("Splits were made on the following nodes so far: " + splitHistory);
     console.log("Currently, the decision tree contains the following nodes (ids):")
@@ -205,6 +263,80 @@
     // selectedSplitNode = null;
   }
 
+  // Cancel the split that is currently under construction 
+  // -- is called when user clicks the cancel button inside the split preview
+  // -- can only be called when split preview is open, i.e. a new split is currently under construction
+  function cancelSplit() {
+    // We're calling undoLastSplit() to undo the previewed split (the one under construction) -- the only
+    // difference is that the flags "isPreview" inside the children of the split node are true, while they
+    // are false in the children of a finalised/confirmed split.
+    undoLastSplit();
+    // Close split preview, since it is still open when cancelSplit() is called.
+    splitPreviewVisible = false;
+  }
+
+  // Confirm the split that is currently under construction 
+  // -- is called when user clicks the Confirm button inside the split preview
+  // -- can only be called when split preview is open, i.e. a new split is currently under construction
+  function confirmSplit(splitNodeId) {
+    // Split on splitNodeId has already been done, albeit only as a preview: structure of 
+    // decisionTree is already up to date, so is treeLayout.
+    // We only need to change the "isPreview" flags in the children of splitNodeId, both in 
+    // decisionTree _and_ in treeLayout.
+    
+    // change flags in children of splitNodeId in decisionTree:
+    const splitNode = decisionTree.findNode(splitNodeId);
+
+    console.log(`Changing 'isPreview' flags in children of node ${splitNodeId} to false:`);
+
+    splitNode.children.forEach(child => {
+      console.log(`- setting 'isPreview' = false for node ${child.id}`);
+      child.isPreview = false;
+    });
+
+    // change flags in children of selectedSplitNode in treeLayout:
+    console.log(`Changing 'isPreview' flags in children of node ${splitNodeId} in treeLayout to false:`);
+    
+    const children = treeLayout.root.descendants()
+                            .filter(node => node.parent.data.id === splitNodeId);
+    
+    console.log(`IDs of children of node ${splitNodeId}: ${children.map(node => node.data.id)}`);
+
+    /* 
+    children.forEach( child => {
+      console.log(`- setting 'isPreview' = false for node ${child.data.id}`);
+      child.data.isPreview = false;
+    }); */
+
+    // Another (probably easier?) way to access/find the children of splitNodeId in treeLayout could be to
+    // filter treeLayout.root.descendants() by comparing their ids to those of splitNode.children:
+    const childIds = splitNode.children.map(child => child.id);
+    const childrenAlternative = treeLayout.root.descendants().filter(node => childIds.includes(node.data.id));
+
+    console.log(`children is equal to childrenAlternative? children: ${children}, alternative: ${childrenAlternative}`);
+
+    console.log(`Changing 'isPreview' flags in children of node ${splitNodeId} in treeLayout to false:`);
+
+    // or, alternatively, just iterate over all treeLayout.root.descendants():
+    treeLayout.root.descendants().forEach( node => {
+      if (node.parent.data.id === splitNodeId) { // current node is a child of splitNode
+        console.log(`- setting 'isPreview' = false for node ${node.data.id}`);
+        node.data.isPreview = false;
+      }
+    });
+
+
+    // Reset selectedSplitNode and selectedSplitFeature.
+    selectedSplitNode = null;
+    selectedSplitFeature = null;
+
+    // Close split preview, manipulating split parameters is done.
+    splitPreviewVisible = false;
+  }
+
+
+
+
   /* Decision Tree + Layout Initialisation */
   // - Creates the decision tree for the first time (i.e. the DecisionTree object that is visualised 
   //   w/ d3TreeLayout -- after initialisation, it consists of only the root node).
@@ -222,8 +354,20 @@
     )
   );
 
-  console.log("decisionTree (before layouting):");
-  $inspect(decisionTree);
+  // let decisionTreePreview = cloneDeep(decisionTree);
+  
+  console.log("decisionTree:");
+  console.log($state.snapshot(decisionTree.nextFreeId));
+  
+  /* console.log("decisionTreePreview:");
+  console.log($state.snapshot(decisionTreePreview.nextFreeId));*/
+  
+  /* console.log("Changing nextFreeId to 5 in decisionTreePreview to see if decisionTree is also affected:");
+  decisionTreePreview.nextFreeId = 5;
+  console.log($state.snapshot(decisionTreePreview.nextFreeId));
+  console.log($state.snapshot(decisionTree.nextFreeId)); */
+  
+  // $inspect(decisionTree);
   /* console.log(decisionTree.root);
   console.log(decisionTree.nextFreeId);
   console.log(decisionTree.findNode(0)); // should return the root
@@ -264,24 +408,27 @@
   $inspect(selectedSplitNode);
   /* End of declarations for dropdown menu. */
 
-  /* Declarations for dropdown menu (split node selection): */
-  let splitFeatureOptions = $state(
-    properties.features
-  );
-  $inspect(splitFeatureOptions);
-
-	let selectedSplitFeature = $state();
-  $inspect(selectedSplitFeature);
-  /* End of declarations for dropdown menu. */
-
   /* Track the splits that were done --> Undo button */
   const splitHistory = $state([]);
 
   /* Declare the variables needed for the Split Preview */
-  let weightedGinis = $state();
+  let weightedGinis = $state({});
+  console.log($state.snapshot(weightedGinis));
   let thresholds = $state();
+  let splitResults = $state();
   let suggestedSplit = $state();
   let splitPreviewVisible = $state(false);
+
+  /* Declarations for dropdown menu (split node selection): */
+  // let splitFeatureOptions = properties.features;
+  // console.log(splitFeatureOptions);
+  let splitFeatureOptions = $derived(Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]));
+  $inspect(splitFeatureOptions);
+  console.log($state.snapshot(splitFeatureOptions));
+
+	let selectedSplitFeature = $state(splitFeatureOptions[0]);
+  $inspect(selectedSplitFeature);
+  /* End of declarations for dropdown menu. */
 
 </script>
 
@@ -300,7 +447,7 @@
 
       <button type="button" disabled={splitHistory.length === 0}
                 onclick={() => undoLastSplit()}>
-          Undo last action
+          Undo last split
       </button>
 
       <!-- Current split info -->
@@ -313,14 +460,27 @@
             <li>
               {feature}
               <ul>
-                <li>suggested split point (threshold): {thresholds[feature]}</li>
-                <li>weighted Gini impurity: {weightedGini}</li>
+                <li>suggested split point (threshold; rounded): {thresholds[feature].toFixed(2)}</li>
+                <li>weighted Gini impurity (rounded): {weightedGini.toFixed(2)}</li>
               </ul>
             </li>
           {/each}
         </ul>
 
         Selected options:
+        <ul>
+          <li>Feature: {selectedSplitFeature}</li>
+          <li>Split point: {thresholds[selectedSplitFeature]}</li>
+          <li>Resulting subset sizes for child nodes:
+            <ol>
+              {#each splitResults[selectedSplitFeature] as childSubset}
+                <li>{childSubset.length}</li>
+              {/each}
+            </ol>
+          </li>
+        </ul>
+
+        <!-- Suggested split:
         <ul>
           <li>Feature: {suggestedSplit.feature}</li>
           <li>Split point: {suggestedSplit.threshold}</li>
@@ -331,7 +491,7 @@
               {/each}
             </ol>
           </li>
-        </ul>
+        </ul> -->
 
           <!-- Dropdown -->
       <!-- <div class="flex-item"> -->
@@ -342,6 +502,7 @@
           Select a feature to split on:
           <select bind:value={selectedSplitFeature}
             disabled={splitFeatureOptions.length === 0}
+            onchange={() => console.log(selectedSplitFeature) }
             style="text-align: center; text-align-last: center;">
             <!-- {#if splitNodeOptions.length === 0}
               <option value={null}>---</option>
@@ -349,23 +510,28 @@
             <!-- <option value={null}>Select...</option> -->
             {#each splitFeatureOptions as splitFeature}
               <!-- onclick={previewSplit(selectedSplitNode)} -->
-              <option value={splitFeature}>
-                {splitFeature.name} - {splitFeature.type}
+              <option value={splitFeature[0]}>
+                {splitFeature[0]} - {splitFeature[1].toFixed(2)}
               </option>
             {/each}
           </select>        
 
-          <!-- <button type="button" disabled={selectedSplitNode === null}  -->
-                  <!-- onclick={() => previewSplit(selectedSplitNode) -->
-                  <!-- // }> -->
-            <!-- Preview Split -->
-          <!-- </button> -->
+          <button type="button" 
+                  onclick={() => confirmSplit(selectedSplitNode) } >
+                  <!-- disabled={selectedSplitFeature === null}  -->
+            Confirm
+          </button>
+
+          <button type="button" onclick={() => cancelSplit() } >
+            Cancel
+          </button>
 
           <button type="button" disabled={selectedSplitFeature === null} 
                   onclick={() => split(selectedSplitNode, selectedSplitFeature, thresholds[selectedSplitFeature.name]) } >
                   <!-- console.log(`split(${selectedSplitNode}, { name: ${selectedSplitFeature.name}, type: ${selectedSplitFeature.type} }, ${thresholds[selectedSplitFeature.name]})`) -->
             Split
           </button>
+
         
         </div>
         
@@ -381,7 +547,7 @@
 
       <!-- links/edges  -->
       {#each treeLayout.linksShifted as link}
-        <path {key}
+        <path
           style={`fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${link.value * treeLayout.linkWidthFactor};`}
           d={`M${link.x0},${link.y0} C${link.x0},${(link.y1+link.y0)/2} ${link.x1},${(link.y1+link.y0)/2} ${link.x1},${link.y1}`}
           use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
@@ -400,6 +566,13 @@
         <g  transform={`translate(${node.x-(nodeWidth/2)},${node.y})`} >
           <!-- outer rect representing the node -->
           <rect class="node" width={nodeWidth} height={nodeHeight} />
+
+          <!-- Node id -->
+          <text text-anchor="start" dominant-baseline="hanging" 
+                dx=4 dy=4 style="font: 12px sans-serif; text-align: left; fill: black; ">
+              {node.data.id}
+          </text>
+
 
           <!-- g element which groups all information visualised inside the node: 
             split predicate, class distribution, "button" rect that triggers the next split.  -->
@@ -447,7 +620,11 @@
             {#if !node.children && node.data.impurity > 0}
 
               <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-              <g transform={`translate(-25,${nodeHeight-40})`} onclick={() => previewSplit(node.data.id)}>
+              <g transform={`translate(-25,${nodeHeight-40})`} 
+                 onclick={() => previewSplit(node.data.id, selectedSplitFeature, thresholds[selectedSplitFeature.name])}
+              >
+
+
               <!-- onclick={() => split(node.data.id)}  -->
                 <!-- use:visTools.tooltip={`CLICK ME!`} -->
           

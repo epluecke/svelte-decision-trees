@@ -22,6 +22,7 @@
 	"dependencies": {
 		"d3": "^7.9.0",
 		"json-server": "^1.0.0-beta.3",
+		"lodash": "^4.17.21",
 		"panzoom": "^9.4.3",
 		"papaparse": "^5.5.2",
 		"tippy.js": "^6.3.7"
