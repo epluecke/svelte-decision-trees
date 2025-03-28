@@ -14,6 +14,9 @@ import { gini, weightedGiniCategorical, weightedGiniNumerical, determineOptimalS
  */
 // A class for the nodes within the Tree
 class Node {
+
+  isPreview = $state(false);
+
   // Each node has properties ....... and an ordered list of Node objects that are the children, ordered from leftmost to rightmost child
   constructor(id, splitPredicate, impurity, samples, numSamples, classDistribution, classLabel, feature, featureType, threshold, isPreview){
     this.id = id;
@@ -78,36 +81,37 @@ export class DecisionTree {
   // Get node by id
   findNode(id){
 
-    console.log("FUNCTION findNode(id) -- Searching for node w/ id " + id + "...");
+    console.log(`HELLO FROM findNode(${id}) - Searching node...`);
 
     let checkNext = []; // Array of nodes to be checked next; functions as a Queue.
     let node = this.root; // Start search in root node
 
     while (node.id !== id) {
 
-      console.log("... node has not been found yet.");
+      // console.log("... node has not been found yet.");
 
       if (node.children) {
-        console.log("...children of current node: ");
-        console.log(node.children);
+        // console.log("...children of current node: ");
+        // console.log(node.children);
 
         // Append children of the current node to checkNext
         checkNext = checkNext.concat(node.children);
-      } else {
-        console.log("node.children is null");
-      }
+      } 
+      // else {
+      //   console.log("node.children is null");
+      // }
 
-      console.log("... queue of nodes to be checked next: ");
-      for (const c of checkNext) {
-        console.log(c);        
-      }
+      // console.log("... queue of nodes to be checked next: ");
+      // for (const c of checkNext) {
+      //   console.log(c);        
+      // }
 
       if (checkNext.length) { // checkNext is not empty
         // Remove first element of checkNext and save it in variable node; continue while-loop
         node = checkNext.shift();
 
-        console.log("...checking this node: ");
-        console.log(node);
+        // console.log("...checking this node: ");
+        // console.log(node);
       }
       else {
         return null;
@@ -189,7 +193,7 @@ export class DecisionTree {
     result = getMin(weightedGinis);  
 
     const suggestedSplit = {
-      feature: result[0],
+      featureName: result[0],
       threshold: thresholds[result[0]],
       subsets: splitResults[result[0]] // array containing the subset of samples for each (potential) child node
     };
@@ -212,6 +216,8 @@ export class DecisionTree {
     and pushing them to the children array of the split node.
   */
   CARTSplitNode(splitNodeId, feature, threshold) {
+
+    console.log(`Calling CARTSplitNode(${splitNodeId}, ${feature}, ${threshold})`);
 
     // Find node with id splitNodeId in the tree.
     const currentNode = this.findNode(splitNodeId);

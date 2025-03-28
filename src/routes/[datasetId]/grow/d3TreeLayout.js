@@ -32,18 +32,19 @@ export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth =
   const width = x1 - x0 + dx ; // pos(leftmost-leaf) - post(rightmost-leaf) + the nodewidth as buffer
 
 
-  console.log("HELLO FROM d3TreeLayout! root =");
-  console.log(root);  
+  console.log("HELLO FROM d3TreeLayout!");
+  // console.log("root =");
+  // console.log(root);  
   
   // Compute the height of the tree.
   let height;
   if (!root.data.children) { 
-    console.log("root is a leaf (currently) => tree is a single node");
+    // console.log("root is a leaf (currently) => tree is a single node");
     // root is a leaf => tree is a single node
     height = dy * (root.height + 1);
   }
   else { 
-    console.log("root is not a leaf (anymore) => tree has several nodes");
+    // console.log("root is not a leaf (anymore) => tree has several nodes");
     // tree has more than one node
     height = dy * (root.height + 0.5);
   }
@@ -71,6 +72,8 @@ export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth =
   */
 
   let linksShifted = computeShiftedLinks_Grow(root,targetValues,nodeHeight,linkWidthFactor);
+
+  console.log(`treeLayout recomputed, node ids currently present: ${root.descendants().map(node => node.data.id)}`);
 
   return {
     root,
