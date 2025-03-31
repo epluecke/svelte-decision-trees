@@ -156,37 +156,46 @@ export class DecisionTree {
     // (the one that minimizes the weighted Gini impurity of the resulting children).
     // Categorical and numerical features are handled differently.
     for (const feature of features) {
-      /* 
-      console.log("CART here ... determining best split attribute ... current candidate:")
+      
+      console.log("CARTEvaluateFeatures ... determining best split attribute ... current candidate:")
       console.log(feature.name);
       console.log("Type: ");
       console.log(feature.type);
-      */
+     
       let split;
-      if (feature.type === "categorical") {
-        // n-ary splits, where n is the number of values the current categorical attribute can take
-        split = weightedGiniCategorical(samples, feature.name, target, targetValues);
-        thresholds[feature.name] = getAttributeValues(samples, feature.name);
-        /* console.log(feature.type + " attribute --> using 'weightedGiniCategorical' method."); */
-      }
-      else if (feature.type === "numerical") {
-        // binary splits only
-        split = determineOptimalSplit(samples, feature.name, target, targetValues);
-        thresholds[feature.name] = split.threshold;
-        /* console.log(feature.type + " attribute --> using 'determineOptimalSplit' method."); */
+
+      if (getAttributeValues(samples, feature.name).length > 1) { 
+        // If this condition is false, the node cannot be split on this attribute since all samples have the same value for this attribute
+        
+        if (feature.type === "categorical") {
+          // n-ary splits, where n is the number of values the current categorical attribute can take
+          split = weightedGiniCategorical(samples, feature.name, target, targetValues);
+          thresholds[feature.name] = getAttributeValues(samples, feature.name);
+          /* console.log(feature.type + " attribute --> using 'weightedGiniCategorical' method."); */
+        }
+        else if (feature.type === "numerical") {
+          // binary splits only
+          console.log(`Calling determineOptimalSplit(samples, ${feature.name}, ${target}, targetValues):`);
+          split = determineOptimalSplit(samples, feature.name, target, targetValues);
+          thresholds[feature.name] = split.threshold;
+          /* console.log(feature.type + " attribute --> using 'determineOptimalSplit' method."); */
+        } 
+        else {
+          error({message: 'Attribute type must be "categorical" or "numerical".'});
+        }
+        
+        console.log("Resulting threshold: ");
+        console.log(thresholds[feature.name]);
+        
+        console.log("Best split determined for current attribute: ");
+        console.log(split); 
+      
+        weightedGinis[feature.name] = split.weightedGini;
+        splitResults[feature.name] = split.splitResult;
       }
       else {
-        error({message: 'Attribute type must be "categorical" or "numerical".'});
+        console.log(`Cannot split on "${feature.name}" since it has the same value for all samples in this node.`)
       }
-      /* 
-      console.log("Resulting threshold: ");
-      console.log(thresholds[feature.name]);
-      
-      console.log("Best split determined for current attribute: ");
-      console.log(split); 
-      */
-      weightedGinis[feature.name] = split.weightedGini;
-      splitResults[feature.name] = split.splitResult;
     }
     // search for min value in impurities and return the corresponding attribute (argMin = result[0])
     // and weighted Gini impurity (min = result[1]) of the split 

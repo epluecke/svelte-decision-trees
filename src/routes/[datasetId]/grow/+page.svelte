@@ -23,6 +23,18 @@
     }
   );
 
+  // Construct a dictionary object keyed by feature names with the according feature type as value
+  // (to facilitate looking up the type of a specific feature).
+  const featureTypes = {};  
+  Object.values(properties.features).forEach(
+    (feature) => {
+      console.log(`(${feature.name}, ${feature.type})`);
+      featureTypes[feature.name] = feature.type;
+    }
+  );
+  /* console.log(featureTypes);
+  console.log(properties.features); */
+
   const [ nodeWidth, nodeHeight ] = [ 200, 150 ];
 
   // number of classes in the data set
@@ -102,6 +114,7 @@
 
     // Open Split Preview (left panel)
     splitPreviewVisible = true;
+    console.log("Split Preview opened: " + splitPreviewVisible);
     selectedSplitNode = splitNodeId;
     
     // Save splitNodeId in splitHistory to facilitate Cancel and Undo
@@ -151,11 +164,10 @@
 
   // splitFeatureName or whole feature object, i.e. name + type?
 
-  //   • Falls getriggert durch onchange in split feature selection (<=> splitPreviewVisible === true):
-  //       ◦ (split preview links ist schon offen)
-  //       ◦ rufe undoLastSplit() auf
-  //   • macht das, was jetzt split(…) macht (abgesehen von erster und letzter Zeile), inkl. push von selectedSplitNode auf splitHistory
-  //   • setzt zusätzlich Flag isPreview in den Kindern auf 1
+  // Preview CART Split on the selected node: triggered when the user chooses another split feature in the dropdown.
+  // ◦ Deletes the preliminary split done with the previous configuration of parameters by calling undoLastSplit(),
+  // ◦ Performs the new split with the updated configuration of split feature and threshold,
+  // ◦ Recomputes the treeLayout for the updated decisionTree.
 
   function previewSplitFromFeatureSelection(splitNodeId, splitFeatureName, threshold) {
 
@@ -233,89 +245,6 @@
     // .... MERGE THIS FUNCTION WITH THE ONE ABOVE!
 
     selectedSplitNode = splitNodeId;
-
-  }
-
-  // CART Split Function: triggered when the user clicks the button to split a node.
-  //  - Calls CART to update the tree hierarchy (adding new children to the split node and setting/updating 
-  //    fields such as feature, threshold and impurity).
-  //  - Calls d3treeLayout to update the tree layout. ??? or did we define this with $derived...
-  // SVG is reloaded automatically since the underlying data has changed (reactivity due to $state & $derived).
-  function previewTree(nodeId, feature, threshold) {
-
-    // Do a CART splitting step: new nodes are added to the decision tree.
-    // decisionTree.CART(splitNodeId);
-    decisionTree.CARTSplitNode(nodeId, feature, threshold);
-
-    console.log("Updated decision tree -- result of CART step:");
-    console.log("nextFreeId = " + decisionTree.nextFreeId);
-    console.log("root = ");
-    console.log(decisionTree.root);
-
-    // Recompute the layout of the tree, on the updated decision tree 
-    treeLayout = d3TreeLayout( 
-                  decisionTree.root, // only contains the initialised root node at this moment
-                  properties.trainSamples, 
-                  properties.targetValues, 
-                  nodeWidth,
-                  nodeHeight
-                ); 
-
-    selectedSplitNode = null;
-
-    // Previous version with the dropdown menu for split node selection:
-    // selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
-
-    }
-
-  
-  /* 
-    TO DO: 
-    - add a way to select the feature for splitting: 
-        selectedFeature has to be defined as a variable somewhere and contain the user's selection
-    - add a way to select the threshold for splitting:
-        selectedThreshold has to be defined as a variable somewhere and contain the user's selection
-  
-    - 
-  
-  */
-
-
-  // CART Split Function: triggered when the user clicks the button to split a node.
-  //  - Calls CART to update the tree hierarchy (adding new children to the split node and setting/updating 
-  //    fields such as feature, threshold and impurity).
-  //  - Calls d3treeLayout to update the tree layout. ??? or did we define this with $derived...
-  // SVG is reloaded automatically since the underlying data has changed (reactivity due to $state & $derived).
-  function split(nodeId, feature, threshold) {
-
-    // Hide split preview.
-    // splitPreviewVisible = false;
-    
-    // Save splitNodeId in splitHistory to facilitate the undo-functionality
-    splitHistory.push(nodeId);
-
-    // Do a CART splitting step: new nodes are added to the decision tree.
-    // decisionTree.CART(splitNodeId);
-    decisionTree.CARTSplitNode(nodeId, feature, threshold);
-
-    console.log("Updated decision tree -- result of CART step:");
-    console.log("nextFreeId = " + decisionTree.nextFreeId);
-    console.log("root = ");
-    console.log(decisionTree.root);
-
-    // Recompute the layout of the tree, on the updated decision tree 
-    treeLayout = d3TreeLayout( 
-                   decisionTree.root, // only contains the initialised root node at this moment
-                   properties.trainSamples, 
-                   properties.targetValues, 
-                   nodeWidth,
-                   nodeHeight
-                 ); 
-
-    //selectedSplitNode = null;
-
-    // Previous version with the dropdown menu for split node selection:
-    // selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
 
   }
 
@@ -426,7 +355,7 @@
   }
 
 
-
+/*************************** MAIN ********************************/
 
   /* Decision Tree + Layout Initialisation */
   // - Creates the decision tree for the first time (i.e. the DecisionTree object that is visualised 
@@ -538,208 +467,221 @@
     <!-- Column containing the Dropdown and the info about the current split -->
     <div class="flex-column">
 
-      <button type="button" disabled={splitHistory.length === 0 || splitPreviewVisible }
-                onclick={() => undoLastSplit()}>
+      <button 
+        style="align-self: center; margin: 2px;"
+        type="button" 
+        disabled={splitHistory.length === 0 || splitPreviewVisible }
+        onclick={() => undoLastSplit()}
+      >
           Undo last split
       </button>
 
-      <!-- Current split info -->
-      {#if splitPreviewVisible}
+      <div id="split-preview" class="flex-item">
 
-        Selected node {selectedSplitNode} -- <br> 
-        Candidates for split attribute:
-        <ul>
-          {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [feature, weightedGini]}
-            <li>
-              {feature}
-              <ul>
-                <li>suggested split point (threshold; rounded): {thresholds[feature].toFixed(2)}</li>
-                <li>weighted Gini impurity (rounded): {weightedGini.toFixed(2)}</li>
-              </ul>
-            </li>
-          {/each}
-        </ul>
+        <!-- Current split info -->
+        {#if splitPreviewVisible}
 
-        Selected options:
-        <ul>
-          <li>Feature name: {selectedSplitFeatureName}</li>
-          <li>Split point: {thresholds[selectedSplitFeatureName]}</li>
-          <li>Resulting subset sizes for child nodes:
-            <ol>
-              {#each splitResults[selectedSplitFeatureName] as childSubset}
-                <li>{childSubset.length}</li>
-              {/each}
-            </ol>
-          </li>
-        </ul>
-
-        <!-- Suggested split:
-        <ul>
-          <li>Feature: {suggestedSplit.feature}</li>
-          <li>Split point: {suggestedSplit.threshold}</li>
-          <li>Resulting subset sizes for child nodes:
-            <ol>
-              {#each suggestedSplit.subsets as subset}
-                <li>{subset.length}</li>
-              {/each}
-            </ol>
-          </li>
-        </ul> -->
-
-          <!-- Dropdown -->
-      <!-- <div class="flex-item"> -->
-
-        <!-- Dropdown menu w/ split-button -->
-        <div id="splitFeatureSelector">
-          <!-- Dropdown menu of possible split features -->
-          Select a feature to split on:
-          <select bind:value={selectedSplitFeatureName}
-            disabled={splitFeatureOptions.length === 0}
-            onchange={() => {
-              console.log(selectedSplitFeatureName);
-              previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, thresholds[selectedSplitFeatureName]);
-            }}
-            style="text-align: center; text-align-last: center;">
-            <!-- {#if splitNodeOptions.length === 0}
-              <option value={null}>---</option>
-            {/if} -->
-            <!-- <option value={null}>Select...</option> -->
-            {#each splitFeatureOptions as splitFeature}
-              <!-- onclick={previewSplit(selectedSplitNode)} -->
-              <option value={splitFeature[0]}>
-                {splitFeature[0]} - {splitFeature[1].toFixed(2)}
-              </option>
+          <b>Split Preview &mdash; Node {selectedSplitNode}</b>
+          <ul>
+            {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
+              <li>
+                {featureName} &ndash; {featureTypes[featureName]}
+                <ul>
+                  {#if featureTypes[featureName] === "numerical"}
+                    <!-- thresholds[featureName] contains a number -->
+                    <li>suggested threshold: {thresholds[featureName].toFixed(2)}</li>
+                  {:else}
+                    <!-- thresholds[featureName] contains a list of strings (categories) -->
+                    <li>values: {thresholds[featureName].join("/")}</li>
+                  {/if}
+                  <li>weighted Gini impurity: {weightedGini.toFixed(2)}</li>
+                </ul>
+              </li>
             {/each}
-          </select>        
+          </ul>
 
-          <button type="button" 
-                  onclick={() => confirmSplit(selectedSplitNode) } 
-                  disabled={selectedSplitFeatureName === null} >
-            Confirm
-          </button>
+          Selected options:
+          <ul>
+            <li>Feature name: {selectedSplitFeatureName}</li>
+            <li>Feature type: {featureTypes[selectedSplitFeatureName]}</li>
+            {#if featureTypes[selectedSplitFeatureName] === "numerical"}
+              <li>Split point: {thresholds[selectedSplitFeatureName]}</li>
+            {:else}
+              <li>Split categories: {thresholds[selectedSplitFeatureName].join("/")}</li>
+            {/if}
+            <!-- 
+            <li>Resulting subset sizes for child nodes:
+              <ol>
+                {#each splitResults[selectedSplitFeatureName] as childSubset}
+                  <li>{childSubset.length}</li>
+                {/each}
+              </ol>
+            </li> 
+            -->
+          </ul>
 
-          <button type="button" onclick={() => cancelSplit() } >
-            Cancel
-          </button>
-        
-        </div>
-        
-      <!-- </div> -->
+            <!-- Dropdown -->
+        <!-- <div class="flex-item"> -->
+
+          <!-- Dropdown menu w/ split-button -->
+          <div id="splitFeatureSelector">
+            <!-- Dropdown menu of possible split features -->
+            Select split feature:
+            <select bind:value={selectedSplitFeatureName}
+              disabled={splitFeatureOptions.length === 0}
+              onchange={() => {
+                console.log(selectedSplitFeatureName);
+                previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, thresholds[selectedSplitFeatureName]);
+              }}
+              style="text-align: center; text-align-last: center;">
+              <!-- {#if splitNodeOptions.length === 0}
+                <option value={null}>---</option>
+              {/if} -->
+              <!-- <option value={null}>Select...</option> -->
+              {#each splitFeatureOptions as splitFeature}
+                <!-- onclick={previewSplit(selectedSplitNode)} -->
+                <option value={splitFeature[0]}>
+                  {splitFeature[0]} - {splitFeature[1].toFixed(2)}
+                </option>
+              {/each}
+            </select>        
+
+            <div class="button-group">
+              <button type="button" 
+                      onclick={() => confirmSplit(selectedSplitNode) } 
+                      disabled={selectedSplitFeatureName === null} >
+                Confirm
+              </button>
+
+              <button type="button" onclick={() => cancelSplit() } >
+                Cancel
+              </button>
+            </div>
+          
+          </div>
+          
+        <!-- </div> -->
 
 
-      {/if}
+        {/if}
+
+      </div>
       
     </div>
 
-    <!-- Tree Vis -->  
-    <svg id="treeSVG" class="flex-item" viewBox={viewBoxDimensions} use:visTools.initPanzoom>
+    <div class="flex-item" style="overflow: hidden;">
 
-      <!-- links/edges  -->
-      {#each treeLayout.linksShifted as link}
-        <path
-          style={`fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${link.value * treeLayout.linkWidthFactor};`}
-          d={`M${link.x0},${link.y0} C${link.x0},${(link.y1+link.y0)/2} ${link.x1},${(link.y1+link.y0)/2} ${link.x1},${link.y1}`}
-          use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
-        />
-        {#if link.value > 0}
-          <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
-            {link.classLabel.slice(0,3)}
-          </text>
-        {/if}
-      {/each}
+      <!-- Tree Vis -->  
+      <svg id="treeSVG" viewBox={viewBoxDimensions} style="width:100%; height:100%;" use:visTools.initPanzoom>
 
-      <!-- nodes-->
-      {#each treeLayout.root.descendants() as node}
-          
-        <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
-        <g  transform={`translate(${node.x-(nodeWidth/2)},${node.y})`} >
-          <!-- outer rect representing the node -->
-          <rect class="node" width={nodeWidth} height={nodeHeight} />
+        <!-- links/edges  -->
+        {#each treeLayout.linksShifted as link}
+          <path
+            style={`fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${link.value * treeLayout.linkWidthFactor};`}
+            d={`M${link.x0},${link.y0} C${link.x0},${(link.y1+link.y0)/2} ${link.x1},${(link.y1+link.y0)/2} ${link.x1},${link.y1}`}
+            use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
+          />
+          {#if link.value > 0}
+            <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
+              {link.classLabel.slice(0,3)}
+            </text>
+          {/if}
+        {/each}
 
-          <!-- Node id -->
-          <text text-anchor="start" dominant-baseline="hanging" 
-                dx=4 dy=4 style="font: 12px sans-serif; text-align: left; fill: black; ">
-              {node.data.id}
-          </text>
-
-
-          <!-- g element which groups all information visualised inside the node: 
-            split predicate, class distribution, "button" rect that triggers the next split.  -->
-          <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
-
-            <!-- Display isPreview flag, for testing purposes. -->
-            <text text-anchor="middle" dominant-baseline="hanging" 
-                  dx=0 dy=2 style="font: 10px sans-serif; text-align: left; fill: black; ">
-                isPreview: {node.data.isPreview}
+        <!-- nodes-->
+        {#each treeLayout.root.descendants() as node}
+            
+          <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
+          <g class="node {node.data.isPreview ? 'preview' : ''}" transform={`translate(${node.x-(nodeWidth/2)},${node.y})`} >
+            <!-- outer rect representing the node -->
+            <!-- <rect class="node {node.isPreview ? 'preview' : ''}" width={nodeWidth} height={nodeHeight} /> -->
+            <rect width={nodeWidth} height={nodeHeight} />
+            
+            <!-- Node id -->
+            <text text-anchor="start" dominant-baseline="hanging" 
+                  dx=4 dy=4 style="font: 12px sans-serif; text-align: left; fill: black; ">
+                {node.data.id}
             </text>
 
-            <!-- Display split predicate (i.e. decision corresponding to this branch from the parent) for all nodes except the root -->
-            {#if node.parent}
+
+            <!-- g element which groups all information visualised inside the node: 
+              split predicate, class distribution, "button" rect that triggers the next split.  -->
+            <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
+
+              <!-- Display isPreview flag, for testing purposes. -->
               <text text-anchor="middle" dominant-baseline="hanging" 
-                    dx=0 dy=16 style="font: 10px sans-serif; text-align: left; fill: black; ">
-                  {node.data.splitPredicate}
+                    dx=0 dy=2 style="font: 10px sans-serif; text-align: left; fill: black; ">
+                  isPreview: {node.data.isPreview}
               </text>
-            {/if}
 
-            <g transform={`translate(${-nodeWidth/4},30)`} >
-
-              <!-- Translate following rect to simulate padding in y-direction -->
-              <rect width={nodeWidth/2} height={15} /> 
-
-              <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues -->
-              {#each targetValues as tv}
-                <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
-                      width={(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/2)} 
-                      height=15 
-                      style={`stroke-width: 0px; fill: ${color(tv)};`} />
-              {/each}
-              <!-- Add text inside and underneath the smaller rects: number of samples 
-                belonging to each class (inside), corresponding class name (underneath). -->
-              {#each targetValues as tv}
-                {#if node.data.classDistribution[tv] > 0}
-                  <text text-anchor="middle" dominant-baseline="auto" dy=12 
-                        dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
-                        style="font: 10px sans-serif; text-align: left; fill: white; ">
-                    {node.data.classDistribution[tv]}
-                  </text>
-                  <text text-anchor="middle" dominant-baseline="auto" dy=30
-                        dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
-                        style="font: 10px sans-serif; text-align: left; fill: black; ">
-                    {tv.slice(0,3)}
-                  </text>
-                {/if}
-              {/each}
-            </g>
-
-            <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further, 
-                  and only once the split that introduces them to the tree is final/confirmed (<=> !splitPreviewVisible). -->
-            {#if !node.children && node.data.impurity > 0 && !splitPreviewVisible}
-
-              <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-              <g transform={`translate(-25,${nodeHeight-40})`} 
-                 onclick={() => {
-                  console.log(`previewSplitFromNode(${node.data.id})`);
-                  previewSplitFromNode(node.data.id);
-                }
-              }>
-
-
-              <!-- onclick={() => split(node.data.id)}  -->
-                <!-- use:visTools.tooltip={`CLICK ME!`} -->
-          
-                <rect class="button" x=-25 y=0 width=100 height=20 fill="grey" id="splitButton"/>
-
-                <text class="unselectable" unselectable="on" text-anchor="middle" dominant-baseline="hanging" 
-                      dx=25 dy=6 style="font: 10px sans-serif; text-align: left; fill: black; ">
-                  Show split preview
+              <!-- Display split predicate (i.e. decision corresponding to this branch from the parent) for all nodes except the root -->
+              {#if node.parent}
+                <text text-anchor="middle" dominant-baseline="hanging" 
+                      dx=0 dy=16 style="font: 10px sans-serif; text-align: left; fill: black; ">
+                    {node.data.splitPredicate}
                 </text>
-              </g>
-            {/if} 
-          </g>
-        </g>
-      {/each}
+              {/if}
 
-    </svg>
+              <g transform={`translate(${-nodeWidth/4},30)`} >
+
+                <!-- Translate following rect to simulate padding in y-direction -->
+                <rect width={nodeWidth/2} height={15} /> 
+
+                <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues -->
+                {#each targetValues as tv}
+                  <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
+                        width={(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/2)} 
+                        height=15 
+                        style={`stroke-width: 0px; fill: ${color(tv)};`} />
+                {/each}
+                <!-- Add text inside and underneath the smaller rects: number of samples 
+                  belonging to each class (inside), corresponding class name (underneath). -->
+                {#each targetValues as tv}
+                  {#if node.data.classDistribution[tv] > 0}
+                    <text text-anchor="middle" dominant-baseline="auto" dy=12 
+                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+                          style="font: 10px sans-serif; text-align: left; fill: white; ">
+                      {node.data.classDistribution[tv]}
+                    </text>
+                    <text text-anchor="middle" dominant-baseline="auto" dy=30
+                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+                          style="font: 10px sans-serif; text-align: left; fill: black; ">
+                      {tv.slice(0,3)}
+                    </text>
+                  {/if}
+                {/each}
+              </g>
+
+              <!-- "Button" in the form of a rectangle -- only shown in leaf nodes that can be split further, 
+                    and only once the split that introduces them to the tree is final/confirmed (<=> !splitPreviewVisible). -->
+              {#if !node.children && node.data.impurity > 0 && !splitPreviewVisible}
+
+                <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+                <g transform={`translate(-25,${nodeHeight-40})`} 
+                  onclick={() => {
+                    console.log(`previewSplitFromNode(${node.data.id})`);
+                    previewSplitFromNode(node.data.id);
+                  }
+                }>
+
+
+                  <!-- use:visTools.tooltip={`CLICK ME!`} -->
+            
+                  <rect class="button" x=-25 y=0 width=100 height=20 fill="grey" id="splitButton"/>
+
+                  <text class="unselectable" unselectable="on" text-anchor="middle" dominant-baseline="hanging" 
+                        dx=25 dy=6 style="font: 10px sans-serif; text-align: left; fill: black; ">
+                    Show split preview
+                  </text>
+                </g>
+              {/if} 
+            </g>
+          </g>
+        {/each}
+
+      </svg>
+      
+    </div>
 
   </div>
 
@@ -776,8 +718,23 @@
     /* background-color: whitesmoke; */
   }
 
+  #split-preview {
+    align-content: space-around;
+  }
+
+  .button-group {
+    display: flex;
+    justify-content: center;
+    align-content: space-around;
+    margin: 12px;
+  }
+
+  button {
+    margin: 0px 8px;
+  }
+
   p {
-    text-align: center;
+    /* text-align: center; */
     margin: 10px 0px;
   }
 
@@ -795,7 +752,11 @@
 
   .node {
     stroke-width: 2; 
-    fill: transparent;
+    fill: lightgrey;
+  }
+
+  .node.preview {
+    fill-opacity: 0.2;
   }
 
   *.unselectable {

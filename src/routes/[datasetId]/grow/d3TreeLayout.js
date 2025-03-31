@@ -74,6 +74,7 @@ export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth =
   let linksShifted = computeShiftedLinks_Grow(root,targetValues,nodeHeight,linkWidthFactor);
 
   console.log(`treeLayout recomputed, node ids currently present: ${root.descendants().map(node => node.data.id)}`);
+  console.log(root);
 
   return {
     root,
