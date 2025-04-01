@@ -1,6 +1,7 @@
 <!--JavaScript-->
 <script>
 
+  import { roundToMax2DecimalPlaces, roundToMax3DecimalPlaces } from '$lib/CART/helpers.js';
   import * as visTools from '$lib/vis/visToolbox.svelte.js'; // zoom and tooltips
   // import { computeShiftedLinks } from '$lib/linkShifting.js';
   import { CART, createHierarchy } from './CARTstepOLD.js';
@@ -458,8 +459,20 @@
 <!-- HTML -->
 <div class="flex-column" style="width: 100%; height: 100%;">
 
-  <!-- Title -->
-  <h1 style="margin: 0;">{ title }</h1>
+  <div class="flex-row">
+
+    
+
+    <div class="flex-item" style="display: flex; justify-content: center;">
+      <!-- Title -->
+      <h1>{title}</h1>
+    </div>
+
+    
+    
+
+    
+  </div>
 
   <!-- Everything below the title -->
   <div class="flex-row flex-item">
@@ -467,41 +480,57 @@
     <!-- Column containing the Dropdown and the info about the current split -->
     <div class="flex-column">
 
-      <button 
-        style="align-self: center; margin: 2px;"
-        type="button" 
-        disabled={splitHistory.length === 0 || splitPreviewVisible }
-        onclick={() => undoLastSplit()}
-      >
+      <div style="display: flex; justify-content: left;">
+        <!-- Undo button -->
+        <button style="margin: 2px; align-self: flex-start;"
+                type="button" 
+                disabled={splitHistory.length === 0 || splitPreviewVisible }
+                onclick={() => undoLastSplit()} >
           Undo last split
-      </button>
+        </button>
+      </div>
+      
 
       <div id="split-preview" class="flex-item">
 
         <!-- Current split info -->
         {#if splitPreviewVisible}
+          
+          
+          <div class="flex-row">
+            <div>
+              <p class="split-preview" >
+                Split Preview &ndash; Node {selectedSplitNode}
+              </p>
 
-          <b>Split Preview &mdash; Node {selectedSplitNode}</b>
-          <ul>
-            {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
-              <li>
-                {featureName} &ndash; {featureTypes[featureName]}
-                <ul>
-                  {#if featureTypes[featureName] === "numerical"}
-                    <!-- thresholds[featureName] contains a number -->
-                    <li>suggested threshold: {thresholds[featureName].toFixed(2)}</li>
-                  {:else}
-                    <!-- thresholds[featureName] contains a list of strings (categories) -->
-                    <li>values: {thresholds[featureName].join("/")}</li>
-                  {/if}
-                  <li>weighted Gini impurity: {weightedGini.toFixed(2)}</li>
-                </ul>
-              </li>
-            {/each}
-          </ul>
+              Features:
+              <ul class="split-preview">
+                {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
+                  <li>
+                    {featureName} &ndash; {featureTypes[featureName]}
+                    <ul>
+                      {#if featureTypes[featureName] === "numerical"}
+                        <!-- thresholds[featureName] contains a number -->
+                        <li>suggested threshold: {roundToMax3DecimalPlaces(thresholds[featureName])}</li>
+                      {:else}
+                        <!-- thresholds[featureName] contains a list of strings (categories) -->
+                        <li>values: {thresholds[featureName].join("/")}</li>
+                      {/if}
+                      <li>weighted Gini impurity: {roundToMax3DecimalPlaces(weightedGini)}</li>
+                    </ul>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+
+            <button type="button" id="cancel-button" onclick={() => cancelSplit() } >
+              &times;
+            </button>
+  
+          </div>
 
           Selected options:
-          <ul>
+          <ul class="selected-options">
             <li>Feature name: {selectedSplitFeatureName}</li>
             <li>Feature type: {featureTypes[selectedSplitFeatureName]}</li>
             {#if featureTypes[selectedSplitFeatureName] === "numerical"}
@@ -533,7 +562,7 @@
                 console.log(selectedSplitFeatureName);
                 previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, thresholds[selectedSplitFeatureName]);
               }}
-              style="text-align: center; text-align-last: center;">
+              style="text-align: center; text-align-last: center; font-size: 12px;">
               <!-- {#if splitNodeOptions.length === 0}
                 <option value={null}>---</option>
               {/if} -->
@@ -541,7 +570,7 @@
               {#each splitFeatureOptions as splitFeature}
                 <!-- onclick={previewSplit(selectedSplitNode)} -->
                 <option value={splitFeature[0]}>
-                  {splitFeature[0]} - {splitFeature[1].toFixed(2)}
+                  {splitFeature[0]} - {roundToMax3DecimalPlaces(splitFeature[1])}
                 </option>
               {/each}
             </select>        
@@ -552,10 +581,12 @@
                       disabled={selectedSplitFeatureName === null} >
                 Confirm
               </button>
-
+              
+              <!-- 
               <button type="button" onclick={() => cancelSplit() } >
                 Cancel
               </button>
+              -->
             </div>
           
           </div>
@@ -579,10 +610,10 @@
           <path
             style={`fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${link.value * treeLayout.linkWidthFactor};`}
             d={`M${link.x0},${link.y0} C${link.x0},${(link.y1+link.y0)/2} ${link.x1},${(link.y1+link.y0)/2} ${link.x1},${link.y1}`}
-            use:visTools.tooltip={`${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`}
+            use:visTools.tooltip={() => link.value ? `${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`:''}
           />
           {#if link.value > 0}
-            <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 style="font: 14px sans-serif;">
+            <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 >
               {link.classLabel.slice(0,3)}
             </text>
           {/if}
@@ -592,14 +623,18 @@
         {#each treeLayout.root.descendants() as node}
             
           <!-- g element to group node rect and all that is drawn inside of it (helps w/ positioning) -->
-          <g class="node {node.data.isPreview ? 'preview' : ''}" transform={`translate(${node.x-(nodeWidth/2)},${node.y})`} >
+          <g transform={`translate(${node.x-((nodeWidth+15)/2)},${node.y})`} >
             <!-- outer rect representing the node -->
-            <!-- <rect class="node {node.isPreview ? 'preview' : ''}" width={nodeWidth} height={nodeHeight} /> -->
-            <rect width={nodeWidth} height={nodeHeight} />
+            <rect class="node {node.data.isPreview ? 'preview' : ''}" 
+                  width={nodeWidth+15} 
+                  height={nodeHeight} 
+                  rx="10"
+            />
             
             <!-- Node id -->
-            <text text-anchor="start" dominant-baseline="hanging" 
-                  dx=4 dy=4 style="font: 12px sans-serif; text-align: left; fill: black; ">
+            <text class="node-id {node.data.isPreview ? 'preview' : ''}" 
+                  text-anchor="start" dominant-baseline="hanging" 
+                  dx=4 dy=4 >
                 {node.data.id}
             </text>
 
@@ -657,23 +692,21 @@
               {#if !node.children && node.data.impurity > 0 && !splitPreviewVisible}
 
                 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
-                <g transform={`translate(-25,${nodeHeight-40})`} 
-                  onclick={() => {
-                    console.log(`previewSplitFromNode(${node.data.id})`);
-                    previewSplitFromNode(node.data.id);
-                  }
-                }>
-
-
-                  <!-- use:visTools.tooltip={`CLICK ME!`} -->
-            
-                  <rect class="button" x=-25 y=0 width=100 height=20 fill="grey" id="splitButton"/>
-
-                  <text class="unselectable" unselectable="on" text-anchor="middle" dominant-baseline="hanging" 
-                        dx=25 dy=6 style="font: 10px sans-serif; text-align: left; fill: black; ">
-                    Show split preview
+                <g class="button"
+                   transform={`translate(-25,${nodeHeight-40})`} 
+                   onclick={() => {
+                     console.log(`previewSplitFromNode(${node.data.id})`);
+                     previewSplitFromNode(node.data.id);
+                   }}
+                ><!-- use:visTools.tooltip={"Click to preview the split"} -->
+                  <rect rx=3 x=-25 y=0 width=100 height=20 fill="grey"/>
+                  <text class="unselectable" unselectable="on" 
+                        text-anchor="middle" dominant-baseline="hanging" 
+                        dx=25 dy=5 >
+                    Preview split
                   </text>
                 </g>
+
               {/if} 
             </g>
           </g>
@@ -690,7 +723,13 @@
 <!--CSS-->
 <style>
 
+  * {
+    font-family: Ubuntu, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+  }
+
   .flex-column {
+    margin: 0;
     display: flex;
     flex-direction: column;
     /*gap: 10px;*/
@@ -703,23 +742,69 @@
   }
 
   .flex-row {
+    margin: 0;
     display: flex;
     flex-direction: row;
     /*gap: 10px;*/
-    padding: 8px;
+    /* padding: 8px; */
     box-sizing: border-box;
   }
 
   .flex-item {
     flex: 1;
-    border: dotted 5px rgba(0, 131, 11, 0.692);
+    border: solid 1px black;
     padding: 2px;
-    margin: 2px;
+    margin: 0px;
     /* background-color: whitesmoke; */
   }
 
   #split-preview {
+    padding-left: 10px;
     align-content: space-around;
+  }
+
+  /* All elements of class "split-preview", affects <b> and <ul> in split preview column. */
+  .split-preview {
+
+    align-self: center;
+    /* font-size: 12px; */
+    text-align: left;
+    fill: black;
+    
+
+    
+  }
+
+  ul {
+    padding-left: 12px;
+    padding-bottom: 4px;
+    padding-top: 2px;
+    margin-left: 10px;   /* Adds indentation for the list */
+    margin-top: 10px;     /* Controls the top margin of the list */
+    margin-bottom: 10px;  /* Controls the bottom margin of the list */
+    font-weight: 600;
+    
+  }
+  .selected-options {
+    padding-bottom: 2px;
+    padding-top: 2px;
+    font-weight: 400; 
+  }
+
+  li {
+    list-style-type: circle;
+    font-size: 12px;                 /* Change font size */
+    color: black;                     /* Text color */
+    line-height: 1;                /* Line spacing */
+    margin-bottom: 10px;             /* Space between list items */
+    /* padding-left: 10px; */
+
+    & > ul {
+      margin-left: 4px;
+      padding-bottom: 0px;
+      padding-top: 0px;
+      font-weight: 400;
+    }
   }
 
   .button-group {
@@ -729,13 +814,70 @@
     margin: 12px;
   }
 
+  /* The pseudo-buttons (imitated by SVG <rect> elements with click-handler) */
+  .button {
+
+    & > rect {
+      stroke-linejoin: round;
+      stroke: black;
+      fill: lightgrey;
+      opacity: 0.5;
+    }
+    
+    & > text {
+      align-self: center;
+      /* font-size: 12px; */
+      text-align: left;
+      fill: black;
+      /* margin-bottom: 2px;
+      margin-left: 2px;
+      margin-right: 2px;
+      margin-top: 2px; */
+    }
+  }
+
+  .button:hover {
+    & > rect {
+      opacity: 1;
+    }
+  }
+    
+  /* The actual HTML <button> elements */
   button {
     margin: 0px 8px;
+    /* font-size: 12px;  */
+    text-align: left;
+  }
+
+  #cancel-button {
+    width: 20px; 
+    height: 20px; 
+    display: flex; 
+    justify-content: center; /* Centers text horizontally */
+    align-items: center;     /* Centers text vertically */ 
+    font-size: 20px;  
+    padding: 0;
+    margin: 4px;
+    justify-self: end;
+  }
+
+  .container {
+    display: grid;
+    grid-template-columns: auto auto; /* Creates two columns */
+    /* column-gap: 60px; Adds space between the elements */
+  }
+
+  h1 {
+    margin: 0; 
+    align-self: center;
+    font-size: 36px;   
   }
 
   p {
     /* text-align: center; */
-    margin: 10px 0px;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0px 0px 12px 0px;
   }
 
   #splitNodeSelector {
@@ -752,11 +894,23 @@
 
   .node {
     stroke-width: 2; 
-    fill: lightgrey;
+    stroke: dimgrey;
+    opacity: 0.5;
+    fill: whitesmoke;
   }
 
   .node.preview {
-    fill-opacity: 0.2;
+    opacity: 1;
+    stroke-width: 2;
+  }
+
+  .node-id {
+    font: 14px sans-serif; 
+    text-align: left; 
+    fill: black; 
+  }
+  .node-id.preview {
+    fill: firebrick;
   }
 
   *.unselectable {

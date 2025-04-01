@@ -1,4 +1,11 @@
 /* Some general helper functions used by CART itself and the functions called by CART */
+export function roundToMax2DecimalPlaces(number) {
+  return Math.round(number*100)/100;
+}
+
+export function roundToMax3DecimalPlaces(number) {
+  return Math.round(number*1000)/1000;
+}
 
 // Function that gets the minimum (key and value) from an object containing numerical values
 export function getMin(obj) {

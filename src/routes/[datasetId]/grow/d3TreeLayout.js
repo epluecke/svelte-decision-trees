@@ -8,9 +8,9 @@ export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth =
   // Compute the tree width; this approach will allow the width of the
   // SVG to scale according to the breadth (width) of the tree layout.
   const root = d3.hierarchy(hierarchy);
-  const dx = nodeWidth * 1; // "width" of the nodes, i.e. space between node and its neighbours
+  const dx = nodeWidth * 1.2; // distance in x-direction between left edge of a node and left edge of its right neighbour
   // flexible height drawing
-  const dy = 250;
+  const dy = 2*nodeHeight; // distance in y-direction between the top of the parent and the top of each child
 
   // Create a tree layout.
   const tree = d3.tree().nodeSize([dx, dy]);
