@@ -68,6 +68,30 @@ export function weightedGiniCategorical(examples, attribute, target = "target", 
 
   return result;
 }
+
+/* 
+  Analogous function for "special" binary splits on categorical features: 
+  computes the weighted Gini impurity of produced by splitting off one attribute value ("value" parameter).
+  (Handling this type of binary split on categorical attributes is actually very similar to handling
+  binary splits on numerical attributes...)
+*/
+export function weightedGiniBinaryCategorical(examples, attribute, value, target = "target", targetValues) {
+  
+  // Binary split: subsets of examples for left ("=== value") and right ("!== value") child, respectively.
+  const leftSubset = examples.filter((d) => d[attribute] === value); 
+  const rightSubset = examples.filter((d) => d[attribute] !== value);
+
+  // compute weighted Gini impurity of split at given threshold 
+  const weightedGini = (leftSubset.length / examples.length) 
+                            * gini(leftSubset, target, targetValues) 
+                     + (rightSubset.length / examples.length) 
+                            * gini(rightSubset, target, targetValues);
+
+  const result = {weightedGini: weightedGini, splitResult: [leftSubset, rightSubset]};
+
+  return result;
+}
+
 /* 
   Analogous function for numerical features: computes the weighted Gini impurity of the binary split 
   at a given split point (= "threshold" parameter).
@@ -89,7 +113,7 @@ export function weightedGiniNumerical(examples, attribute, threshold, target = "
   return result;
 }
 
-/* helper function that determines the best split point for a _given_ continuous-valued attribute
+/* helper function that determines the best split point for a given continuous-valued attribute
  * on a set of examples w.r.t. categorical target (classification tree)
  *
  * new version that does _not_ save impurity and split result for all possible split points but
@@ -152,6 +176,73 @@ export function determineOptimalSplit(examples, attribute, target = "target", ta
       console.log("New split result (left + right subset): ");
       console.log(bestSplit.splitResult);
       */
+    }
+  }
+
+  return bestSplit;
+}
+
+/* helper function that determines the best split point for a given categorical attribute
+ * on a set of examples w.r.t. categorical target (classification tree)
+ *
+ * very similar to the version for numerical attributes, 
+ */
+export function determineOptimalSplitBinaryCat(examples, attribute, target = "target", targetValues) {
+  
+  console.log("HELLO from determineOptimalSplitBinaryCat!");
+  /* 
+  console.log("examples: ");
+  console.log(examples);
+ */
+  // get all values of the categorical attribute over the set of examples, no need to sort in cat. case
+  const attributeValues = getAttributeValues(examples,attribute);
+  
+  console.log("Values of current attribute '" + attribute + "':");
+  console.log(attributeValues);
+  
+  // object bestSplit that saves properties of the best split among the ones considered so far
+  // Note: keeping the field "threshold", in the case of binary categorical splits it will contain
+  // the attribute value that is split off from the rest.
+  let bestSplit = {threshold: null, weightedGini: Infinity, splitResult: null};
+
+  console.log("attributeValues.length: " + attributeValues.length);
+
+  // do binary splits only, check each value in attributeValues
+  // define subsets as leftChild = { d | d[attribute] === value } 
+  //              and rightChild = { d | d[attribute] !== value }
+
+  for (let i = 0; i < attributeValues.length - 1; i++) {
+    
+    console.log("determineOptimalSplit, Iteration " + i);
+    console.log("Determining split point ... computing mean of entries " + i + " and " + Number(i+1) + " in 'attributeValues': ");
+    console.log("( " + attributeValues[i] + " + " + attributeValues[i+1] + ") / 2");
+      
+    const splitPoint = attributeValues[i];
+
+    console.log("Split point: " + splitPoint);
+    
+    // compute weighted Gini impurity result of spliting off the value splitPoint of the given attribute
+    const { weightedGini, splitResult } = weightedGiniBinaryCategorical(examples, attribute, splitPoint, target, targetValues);
+    //const leftSubset = splitResult.leftSubset, rightSubset = splitResult.rightSubset;
+    
+    console.log("Weighted Gini coefficient: " + weightedGini);
+
+    // check if impurity is lower than the previous minimum: if yes, update bestSplit accordingly 
+    if (weightedGini < bestSplit.weightedGini) {
+
+      console.log("Weighted Gini updated! Found lower impurity.")
+      
+      bestSplit.threshold = splitPoint;
+      bestSplit.weightedGini = weightedGini;
+      bestSplit.splitResult = splitResult;
+         
+      console.log("New split point: ");
+      console.log(bestSplit.threshold);
+      console.log("New (weighted Gini) impurity: ");   
+      console.log(bestSplit.weightedGini);
+      console.log("New split result (left + right subset): ");
+      console.log(bestSplit.splitResult);
+      
     }
   }
 

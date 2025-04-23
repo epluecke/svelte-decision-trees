@@ -123,8 +123,15 @@
 
     // "Pretend" to do a CART splitting step: only do the first part, i.e. determine the Objects thresholds,
     // weightedGinis(, and splitResults), without making the updates to the tree.
-    ({ weightedGinis, thresholds, splitResults, suggestedSplit } = 
-                                                            decisionTree.CARTEvaluateFeatures(splitNodeId));
+    // If/Else to choose method for handling categorical attributes ("special" binary vs. multiway splits)
+    if (binaryCatSplits) {
+      ({ weightedGinis, thresholds, splitResults, suggestedSplit } = 
+                                        decisionTree.CARTEvaluateFeaturesBinaryCat(splitNodeId));
+    } else { 
+      // do multiway splits on categorical features
+      ({ weightedGinis, thresholds, splitResults, suggestedSplit } = 
+                                        decisionTree.CARTEvaluateFeatures(splitNodeId));
+    }
 
     // Set selectedSplitFeatureName to be the current optimal feature (the one that yields the lowest Weighted Gini Impurity).                                                    
     selectedSplitFeatureName = suggestedSplit.featureName;
@@ -142,7 +149,14 @@
     // Actually do the CART splitting step (preliminary, i.e. just preview until confirmed by the user)
     // with the default parameters, i.e. split feature and threshold taken from suggestedSplit, i.e. 
     // the ones determined as optimal by CART
-    decisionTree.CARTSplitNode(splitNodeId, selectedSplitFeatureName, suggestedSplit.threshold);
+    // If/Else to choose method for handling categorical attributes ("special" binary vs. multiway splits)
+    if (binaryCatSplits) {
+      // "special" binary splits on categorical attributes
+      decisionTree.CARTSplitNodeBinaryCat(splitNodeId, selectedSplitFeatureName, suggestedSplit.threshold);
+    } else {
+      // original version w/ multiway splits on cat. features
+      decisionTree.CARTSplitNode(splitNodeId, selectedSplitFeatureName, suggestedSplit.threshold); 
+    }
 
     console.log(`CARTSplitNode(${splitNodeId}, ${selectedSplitFeatureName}, ${suggestedSplit.threshold}) finished - Updated decisionTree:`);
     console.log("- nextFreeId : " + decisionTree.nextFreeId);
@@ -440,6 +454,10 @@
   let suggestedSplit = $state();
   let splitPreviewVisible = $state(false);
 
+  // Variable bound to checkbox that lets the user choose whether to do 
+  // multiway or "special" binary splits on categorical attributes.
+  let binaryCatSplits = $state(false);
+
   /* Declarations for dropdown menu (split node selection): */
   // let splitFeatureOptions = properties.features;
   // console.log(splitFeatureOptions);
@@ -488,6 +506,11 @@
                 onclick={() => undoLastSplit()} >
           Undo last split
         </button>
+        <!--  -->
+        <div>
+          <input id="catsplit-checkbox" type="checkbox" bind:checked={binaryCatSplits} />
+          <label for="catsplit-checkbox">Do binary splits on cat. attr.</label>
+        </div>
       </div>
       
 
@@ -512,6 +535,9 @@
                       {#if featureTypes[featureName] === "numerical"}
                         <!-- thresholds[featureName] contains a number -->
                         <li>suggested threshold: {roundToMax3DecimalPlaces(thresholds[featureName])}</li>
+                      {:else if featureTypes[featureName] === "categorical" && binaryCatSplits}
+                        <!-- thresholds[featureName] contains a string (1 category) -->
+                        <li>suggested threshold: {thresholds[featureName]}</li>
                       {:else}
                         <!-- thresholds[featureName] contains a list of strings (categories) -->
                         <li>values: {thresholds[featureName].join("/")}</li>
@@ -533,8 +559,10 @@
           <ul class="selected-options">
             <li>Feature name: {selectedSplitFeatureName}</li>
             <li>Feature type: {featureTypes[selectedSplitFeatureName]}</li>
-            {#if featureTypes[selectedSplitFeatureName] === "numerical"}
+            {#if featureTypes[selectedSplitFeatureName] === "numerical" || binaryCatSplits}
               <li>Split point: {thresholds[selectedSplitFeatureName]}</li>
+            <!-- {:else if featureTypes[selectedSplitFeatureName] === "categorical" && binaryCatSplits} -->
+              <!-- <li>Split point: {thresholds[selectedSplitFeatureName]}</li> -->
             {:else}
               <li>Split categories: {thresholds[selectedSplitFeatureName].join("/")}</li>
             {/if}
