@@ -218,7 +218,12 @@
     // Actually do the CART splitting step (preliminary, i.e. just preview until confirmed by the user)
     // with the _chosen_ parameters, i.e. selectedSplitFeatureName and the corresponding threshold
     // decisionTree.CARTSplitNode(splitNodeId, selectedplitFeatureName, thresholds[selectedSplitFeatureName]);
-    decisionTree.CARTSplitNode(splitNodeId, splitFeatureName, threshold);
+    // Use appropriate CART Split function, depending on whether binaryCatSplits is true or not
+    if (binaryCatSplits) {
+      decisionTree.CARTSplitNodeBinaryCat(splitNodeId, splitFeatureName, threshold);
+    } else {
+      decisionTree.CARTSplitNode(splitNodeId, splitFeatureName, threshold);
+    }
 
     console.log("Updated decision tree -- result of CART step:");
     console.log("nextFreeId = " + decisionTree.nextFreeId);
@@ -508,7 +513,10 @@
         </button>
         <!--  -->
         <div>
-          <input id="catsplit-checkbox" type="checkbox" bind:checked={binaryCatSplits} />
+          <input id="catsplit-checkbox" 
+                 type="checkbox" 
+                 bind:checked={binaryCatSplits} 
+                 disabled={splitHistory.length !== 0} />
           <label for="catsplit-checkbox">Do binary splits on cat. attr.</label>
         </div>
       </div>
@@ -552,7 +560,6 @@
             <button type="button" id="cancel-button" onclick={() => cancelSplit() } >
               &times;
             </button>
-  
           </div>
 
           Selected options:
