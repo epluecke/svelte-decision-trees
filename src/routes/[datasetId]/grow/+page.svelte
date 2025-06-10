@@ -86,7 +86,7 @@
     for (let k = 1; k < targetValues.length; k++) {
       shifts[targetValues[k]] = shifts[targetValues[k-1]] 
                                 + (node.data.classDistribution[targetValues[k-1]]/node.data.numSamples)
-                                  * (nodeWidth/2);
+                                  * ((nodeWidth+15)*0.8);
     }
     return shifts;
   };
@@ -780,7 +780,7 @@
 
             <!-- g element which groups all information visualised inside the node: 
               split predicate, class distribution, "button" rect that triggers the next split.  -->
-            <g class="node-label" transform={`translate(${nodeWidth/2},10)`}>
+            <g class="node-label" transform={`translate(${(nodeWidth+15)/2},10)`}>
 
               <!-- Display isPreview flag, for testing purposes. -->
               <text text-anchor="middle" dominant-baseline="hanging" 
@@ -797,15 +797,15 @@
               {/if}
               
               <!-- Class distribution bar + corresponding class labels underneath -->
-              <g transform={`translate(${-nodeWidth/4},30)`} >
+              <g transform={`translate(${-(nodeWidth+15)*0.4},30)`} >
 
                 <!-- Translate following rect to simulate padding in y-direction -->
-                <rect width={nodeWidth/2} height={15} /> 
+                <rect width={(nodeWidth+15)*0.8} height={15} /> 
 
                 <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues -->
                 {#each targetValues as tv}
                   <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
-                        width={(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/2)} 
+                        width={(node.data.classDistribution[tv]/node.data.numSamples)*((nodeWidth+15)*0.8)} 
                         height=15 
                         style={`stroke-width: 0px; fill: ${color(tv)};`} />
                 {/each}
@@ -814,12 +814,12 @@
                 {#each targetValues as tv}
                   {#if node.data.classDistribution[tv] > 0}
                     <text text-anchor="middle" dominant-baseline="auto" dy=12 
-                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*((nodeWidth+15)*0.4)} 
                           style="font: 10px sans-serif; text-align: left; fill: white; ">
                       {node.data.classDistribution[tv]}
                     </text>
                     <text text-anchor="middle" dominant-baseline="auto" dy=30
-                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*(nodeWidth/4)} 
+                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*((nodeWidth+15)*0.4)} 
                           style="font: 10px sans-serif; text-align: left; fill: black; ">
                       {tv.slice(0,3)}
                     </text>
