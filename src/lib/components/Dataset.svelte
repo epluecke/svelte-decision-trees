@@ -9,7 +9,7 @@
 <h2>{title}</h2>
 <a href="/{id}/tree">show full tree</a> &nbsp;&nbsp;
 <a href="/{id}/grow">grow tree</a> &nbsp;&nbsp;
-<a href="/{id}/csv">show raw data</a>
+<a href="/{id}/trainingSet">show training data</a>
 <p>
   Total no. of samples: {totalSamples}
 </p>

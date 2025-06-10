@@ -11,9 +11,9 @@
 
   
   let { data } = $props();
-  const { title, properties, csv } = data;
+  const { title, properties, trainingSet } = data;
   // parsedCSV.data: an array of objects, each of which corresponds to one row in the CSV file
-  const parsedCSV = Papa.parse(csv, {
+  const parsedCSV = Papa.parse(trainingSet, {
 	    delimiter: ",",
       newline: "\n",
       header: true,

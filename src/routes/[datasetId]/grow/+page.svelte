@@ -14,9 +14,9 @@
 
   
   let { data } = $props();
-  const { title, properties, csv } = data;
+  const { title, properties, trainingSet } = data;
   // parsedCSV.data: an array of objects, each of which corresponds to one row in the CSV file
-  const parsedCSV = Papa.parse(csv, {
+  const parsedCSV = Papa.parse(trainingSet, {
 	    delimiter: ",",
       newline: "\n",
       header: true,
@@ -374,6 +374,37 @@
     splitPreviewVisible = false;
   }
 
+/********** EVALUATION (Confusion Matrix - Training Set) **********/
+
+  // Function that computes the entries for the training set confusion matrix.
+  // Needs to be run every time the tree changes, that is:
+  //  - at the start, i.e. when the page is set up
+  //  - when user presses the "Preview split" button inside a node (= when Split Preview is opened)
+  //  - when the selected split feature changes (dropdown inside Split Preview)
+  //  - when the split is confirmed ???? -- this shouldn't actually change anything
+  //  - when the "Undo" button is used to undo the last split
+  function populateConfMatTrainSet() {
+    const keys = targetValues;
+
+    const confMatTrainSet = {};
+
+    for (const key1 of keys) {
+      confMatTrainSet[key1] = {};
+      for (const key2 of keys) {
+        confMatTrainSet[key1][key2] = 0; // initialise with zeroes
+      }
+    }
+
+    
+
+
+
+    console.log(confMatTrainSet);
+    return confMatTrainSet;
+  }
+
+
+
 
 /*************************** MAIN ********************************/
 
@@ -475,6 +506,9 @@
   console.log("selectedSplitFeatureName: " + $state.snapshot(selectedSplitFeatureName));
   //$inspect(selectedSplitFeatureName);
   /* End of declarations for dropdown menu. */
+
+  // Initialise contents of confusion matrix (training set):
+  let confMatTrainSet = populateConfMatTrainSet();
 
 </script>
 
@@ -635,6 +669,7 @@
       
     </div>
 
+    <!-- Main View (Tree Visualisation) -->
     <div class="flex-item" style="overflow: hidden;">
 
       <!-- Tree Vis -->  
@@ -691,7 +726,8 @@
                     {node.data.splitPredicate}
                 </text>
               {/if}
-
+              
+              <!-- Class distribution bar + corresponding class labels underneath -->
               <g transform={`translate(${-nodeWidth/4},30)`} >
 
                 <!-- Translate following rect to simulate padding in y-direction -->
@@ -748,6 +784,106 @@
         {/each}
 
       </svg>
+      
+    </div>
+
+    <!-- Evaluation View (performance measures computed on test set: accuracy, confusion matrix, ...) -->
+    <div class="flex-column">
+
+      <div class="flex-item">
+        <!-- Confusion Matrix: Training Set -->
+        <table>
+          <caption>Training Set Performance</caption>
+          <thead>
+            <tr>
+              <th scope="col" colspan={targetValues.length + 2}>← True Class →</th>
+            </tr>
+            <tr>
+              <th scope="col">↓Predicted</th>
+              {#each targetValues as trueClass}
+                <th scope="col">{trueClass}</th>
+              {/each}
+              <th>Precision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each targetValues as predictedClass }
+              <tr>
+                <th scope="row">{predictedClass}</th>
+                {#each targetValues as trueClass}
+                  <!-- this cell contains the number of (mis)classifications for the combination 
+                    {trueClass} and {predictedClass}, and, if the cell is on the diagonal, also
+                    the corresponding F1-score (harmonic mean of Precision and Recall of the class) -->
+                  {#if predictedClass === trueClass}
+                    <!-- <td>#{trueClass} pred. as {predictedClass}<br><br>F: --</td> -->
+                    <td>{confMatTrainSet[predictedClass][trueClass]}<br>{trueClass} pred. as {predictedClass}<br>F: --</td>
+                  {:else}
+                    <td>{confMatTrainSet[predictedClass][trueClass]}<br>{trueClass} pred. as {predictedClass}</td>
+                  {/if}  
+                    
+                {/each}
+                <td>P - <br>{predictedClass}</td>
+              </tr>
+            {/each}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="col">Recall</th>
+              {#each targetValues as trueClass}
+                <td>R - {trueClass}</td>
+              {/each}
+              <td style="font-weight: bold;">Accuracy<br>0.XX</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+        
+      <div class="flex-item">
+        <!-- Confusion Matrix: Test Set -->
+        <table>
+          <caption>Test Set Performance</caption>
+          <thead>
+            <tr>
+              <th scope="col" colspan={targetValues.length + 2}>← True Class →</th>
+            </tr>
+            <tr>
+              <th scope="col">↓Predicted</th>
+              {#each targetValues as trueClass}
+                <th scope="col">{trueClass}</th>
+              {/each}
+              <th>Precision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each targetValues as predictedClass }
+              <tr>
+                <th scope="row">{predictedClass}</th>
+                {#each targetValues as trueClass}
+                  <!-- this cell contains the number of (mis)classifications for the combination 
+                    {trueClass} and {predictedClass}, and, if the cell is on the diagonal, also
+                    the corresponding F1-score (harmonic mean of Precision and Recall of the class) -->
+                  {#if predictedClass === trueClass}
+                    <td>#{trueClass} pred. as {predictedClass}<br><br>F: --</td>
+                  {:else}
+                    <td>#{trueClass} pred. as {predictedClass}</td>
+                  {/if}  
+                    
+                {/each}
+                <td>P - <br>{predictedClass}</td>
+              </tr>
+            {/each}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="col">Recall</th>
+              {#each targetValues as trueClass}
+                <td>R - {trueClass}</td>
+              {/each}
+              <td style="font-weight: bold;">Accuracy<br>0.XX</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
       
     </div>
 
@@ -958,6 +1094,22 @@
     */
     -ms-user-select: none;
     user-select: none;
+  }
+
+  /* Table (Confusion Matrix) */
+  caption {
+    font-size: larger;
+    font-weight: bold;
+    padding: 8px 0px;
+  }
+
+  th,
+  td {
+    border: 1px solid rgb(160 160 160);
+    padding: 8px 10px;
+    text-align: center;
+    width: min-content;
+    height: fit-content;
   }
 
 </style>

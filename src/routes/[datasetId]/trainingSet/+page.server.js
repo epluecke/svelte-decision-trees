@@ -12,6 +12,6 @@ export const load = async ({ fetch, params, parent, url, route }) => {
   const response = await fetch(`http://localhost:4000/datasets/${datasetId}`);
   const dataset = await response.json();
   return {
-    csv: dataset.csv
+    trainingSet: dataset.trainingSet
   };
 }

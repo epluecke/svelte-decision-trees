@@ -8,7 +8,7 @@
   <a href="/">back</a>
 </nav>
   
-<p> { data.csv } </p>
+<p> { data.trainingSet } </p>
 
 <!-- CSS -->
 <style>
