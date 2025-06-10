@@ -383,24 +383,84 @@
   //  - when the selected split feature changes (dropdown inside Split Preview)
   //  - when the split is confirmed ???? -- this shouldn't actually change anything
   //  - when the "Undo" button is used to undo the last split
-  function populateConfMatTrainSet() {
+  function updateConfMatTrainSet() {
     const keys = targetValues;
 
     const confMatTrainSet = {};
 
+    // Initialise all entries with zero
     for (const key1 of keys) {
       confMatTrainSet[key1] = {};
       for (const key2 of keys) {
-        confMatTrainSet[key1][key2] = 0; // initialise with zeroes
+        confMatTrainSet[key1][key2] = 0; 
       }
     }
 
-    
-
+    // Populate "inner" cells (# of (mis)classifications) with actual values by iterating over 
+    // all leaves of the current tree and over all targetValues (classes)
+    for (const node of treeLayout.root.leaves()) {
+      const predClass = node.data.classLabel;
+      for (const tv of targetValues) {
+        confMatTrainSet[predClass][tv] += node.data.classDistribution[tv];
+      }
+    }
 
 
     console.log(confMatTrainSet);
-    return confMatTrainSet;
+    
+    // Accuracy: compute sum of all diagonal entries and divide that by properties.trainSamples
+    let accuracy = 0;
+    for (const tv of targetValues) {
+      accuracy += confMatTrainSet[tv][tv];
+    }
+    accuracy /= properties.trainSamples;
+
+    // Precision: make array of same length as targetValues, populate with precision value per class
+    const precisions = new Object();
+    let sumAlongRow = new Object();
+    console.log("sum along row");
+    console.log(sumAlongRow); 
+    for (const k of targetValues) {
+      sumAlongRow[k] = 0;
+      for (const j of targetValues) {
+        sumAlongRow[k] += confMatTrainSet[k][j]; 
+      }
+      console.log("Computing precision for class " + k);
+      console.log("- sum along row: " + sumAlongRow[k]);
+      console.log("- diagonal entry " + confMatTrainSet[k][k]);
+      console.log("-> resulting precision: " + confMatTrainSet[k][k] + " divided by " + sumAlongRow[k])
+      precisions[k] = confMatTrainSet[k][k] / sumAlongRow[k];
+    }
+
+    // Recall: make array of same length as targetValues, populate with recall value per class
+    const recalls = new Object();
+    let sumAlongCol = new Object(); 
+    for (const k of targetValues) {
+      sumAlongCol[k] = 0;
+      for (const i of targetValues) {
+        sumAlongCol[k] += confMatTrainSet[i][k]; 
+      }
+      console.log("Computing recall for class " + k);
+      console.log("- sum along column: " + sumAlongCol[k]);
+      console.log("- diagonal entry " + confMatTrainSet[k][k]);
+      console.log("-> resulting precision: " + confMatTrainSet[k][k] + " divided by " + sumAlongCol[k])
+      recalls[k] = confMatTrainSet[k][k] / sumAlongCol[k];
+    }
+
+    // F-scores: make array of same length as targetValues, populate with F-score value per class
+    const fscores = new Object();
+    for (const k of targetValues) {
+      fscores[k] = 2 * ( (precisions[k]*recalls[k]) / (precisions[k]+recalls[k]) );      
+    }
+
+    console.log("Precisions:");
+    console.log(precisions);
+    console.log("Recalls:");
+    console.log(recalls);
+    // Return object that contains the confusion matrix (inner entries) and all derived measures:
+    // accuracy (float number), precisions, recalls, and fscores (all arrays of same length as 
+    // target values)
+    return {confMatTrainSet, accuracy, precisions, recalls, fscores};
   }
 
 
@@ -508,7 +568,7 @@
   /* End of declarations for dropdown menu. */
 
   // Initialise contents of confusion matrix (training set):
-  let confMatTrainSet = populateConfMatTrainSet();
+  let trainSetEval = $state(updateConfMatTrainSet());
 
 </script>
 
@@ -542,7 +602,10 @@
         <button style="margin: 2px; align-self: flex-start;"
                 type="button" 
                 disabled={splitHistory.length === 0 || splitPreviewVisible }
-                onclick={() => undoLastSplit()} >
+                onclick={() => {
+                  undoLastSplit();
+                  trainSetEval = updateConfMatTrainSet();
+                }}>
           Undo last split
         </button>
         <!--  -->
@@ -591,7 +654,12 @@
               </ul>
             </div>
 
-            <button type="button" id="cancel-button" onclick={() => cancelSplit() } >
+            <button type="button" id="cancel-button" 
+                    onclick={() => {
+                        cancelSplit(); 
+                        trainSetEval = updateConfMatTrainSet();
+                      } 
+                    } >
               &times;
             </button>
           </div>
@@ -630,6 +698,7 @@
               onchange={() => {
                 console.log(selectedSplitFeatureName);
                 previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, thresholds[selectedSplitFeatureName]);
+                trainSetEval = updateConfMatTrainSet();
               }}
               style="text-align: center; text-align-last: center; font-size: 12px;">
               <!-- {#if splitNodeOptions.length === 0}
@@ -768,6 +837,7 @@
                    onclick={() => {
                      console.log(`previewSplitFromNode(${node.data.id})`);
                      previewSplitFromNode(node.data.id);
+                     trainSetEval = updateConfMatTrainSet();
                    }}
                 ><!-- use:visTools.tooltip={"Click to preview the split"} -->
                   <rect rx=3 x=-25 y=0 width=100 height=20 fill="grey"/>
@@ -815,14 +885,21 @@
                     {trueClass} and {predictedClass}, and, if the cell is on the diagonal, also
                     the corresponding F1-score (harmonic mean of Precision and Recall of the class) -->
                   {#if predictedClass === trueClass}
-                    <!-- <td>#{trueClass} pred. as {predictedClass}<br><br>F: --</td> -->
-                    <td>{confMatTrainSet[predictedClass][trueClass]}<br>{trueClass} pred. as {predictedClass}<br>F: --</td>
+                    <td>
+                      {trainSetEval["confMatTrainSet"][predictedClass][trueClass]}
+                      <br>
+                      F: {roundToMax2DecimalPlaces(trainSetEval["fscores"][trueClass])}
+                    </td>
                   {:else}
-                    <td>{confMatTrainSet[predictedClass][trueClass]}<br>{trueClass} pred. as {predictedClass}</td>
+                    <td>
+                      {trainSetEval["confMatTrainSet"][predictedClass][trueClass]}
+                    </td>
                   {/if}  
                     
                 {/each}
-                <td>P - <br>{predictedClass}</td>
+                <td>
+                  P: {roundToMax2DecimalPlaces(trainSetEval["precisions"][predictedClass])}
+                </td>
               </tr>
             {/each}
           </tbody>
@@ -830,9 +907,13 @@
             <tr>
               <th scope="col">Recall</th>
               {#each targetValues as trueClass}
-                <td>R - {trueClass}</td>
+                <td>
+                  R: {roundToMax2DecimalPlaces(trainSetEval["recalls"][trueClass])}
+                </td>
               {/each}
-              <td style="font-weight: bold;">Accuracy<br>0.XX</td>
+              <td style="font-weight: bold;">
+                Accuracy<br>{roundToMax2DecimalPlaces(trainSetEval["accuracy"])}
+              </td>
             </tr>
           </tfoot>
         </table>
@@ -1108,7 +1189,7 @@
     border: 1px solid rgb(160 160 160);
     padding: 8px 10px;
     text-align: center;
-    width: min-content;
+    width: fit-content;
     height: fit-content;
   }
 
