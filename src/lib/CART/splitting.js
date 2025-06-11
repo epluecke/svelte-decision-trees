@@ -53,13 +53,13 @@ export function gini(trainExamples, target = "target", targetValues) {
 
 // helper function to compute weighted Gini coefficient of an attribute on a set of training examples w.r.t. target
 // NOTE: THIS ONLY WORKS ON CATEGORICAL ATTRIBUTES (DISCRETE VALUED)
-export function weightedGiniCategorical(trainExamples, testExamples, attribute, target = "target", targetValues) {
+export function weightedGiniCategorical(trainExamples, testExamples, attribute, attributeValues, target = "target", targetValues) {
   
   let impurity = 0;
   // Get all values that the attribute takes over _all original samples_ (not just the current trainExamples)!
   // Reason: we need to create an empty node if there is an attribute value not present in the current trainExamples,
   // since it might still be present in the testExamples at this node.
-  const attributeValues = getAttributeValues(trainExamples, attribute);
+  // const attributeValues = getAttributeValues(trainExamples, attribute);
   const trainSplitResult = []; // subsets resulting from splitting trainExamples set on given attribute
   let currTrainSubset = [];
   const testSplitResult = []; // subsets resulting from splitting testExamples set on given attribute
@@ -242,7 +242,7 @@ export function determineOptimalSplit(examples, attribute, target = "target", ta
  *
  * very similar to the version for numerical attributes, 
  */
-export function determineOptimalSplitBinaryCat(examples, attribute, target = "target", targetValues) {
+export function determineOptimalSplitBinaryCat(examples, attribute, attributeValues, target = "target", targetValues) {
   
   console.log("HELLO from determineOptimalSplitBinaryCat!");
   /* 
@@ -250,7 +250,7 @@ export function determineOptimalSplitBinaryCat(examples, attribute, target = "ta
   console.log(examples);
  */
   // get all values of the categorical attribute over the set of examples, no need to sort in cat. case
-  const attributeValues = getAttributeValues(examples,attribute);
+  // const attributeValues = getAttributeValues(examples,attribute);
   
   console.log("Values of current attribute '" + attribute + "':");
   console.log(attributeValues);

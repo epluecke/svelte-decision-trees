@@ -485,11 +485,12 @@
 
   let decisionTree = (
     new DecisionTree(
-      parsedCSVtrain.data,      // param: trainSamples - data associated w/ the node, here: all data
-      parsedCSVtest.data,       // param: testSamples - data associated w/ the node, here: all data
-      properties.features,      // param: features - list of features (each w/ type) of the classification problem
-      properties.target,        // param: target; name of the target variable 
-      properties.targetValues,  // param: targetValues; list of possible values of the target variable (= classes)
+      parsedCSVtrain.data,          // param: trainSamples - data associated w/ the node, here: all data
+      parsedCSVtest.data,           // param: testSamples - data associated w/ the node, here: all data
+      properties.features,          // param: features - list of features (each w/ type) of the classification problem
+      properties.catFeatureValues,  // param: catFeatureValues - dict that contains the list of values for each categorical feature
+      properties.target,            // param: target; name of the target variable 
+      properties.targetValues,      // param: targetValues; list of possible values of the target variable (= classes)
     )
   );
 
