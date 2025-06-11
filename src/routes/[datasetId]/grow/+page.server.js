@@ -18,6 +18,7 @@ export const load = async ({ fetch, params, parent, url, route }) => {
     title: dataset.title,
     properties: dataset.properties,
     hierarchy: dataset.hierarchy,
-    trainingSet: dataset.trainingSet
+    trainingSet: dataset.trainingSet,
+    testSet: dataset.testSet
   };
 }

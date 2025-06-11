@@ -14,9 +14,17 @@
 
   
   let { data } = $props();
-  const { title, properties, trainingSet } = data;
-  // parsedCSV.data: an array of objects, each of which corresponds to one row in the CSV file
-  const parsedCSV = Papa.parse(trainingSet, {
+  const { title, properties, trainingSet, testSet } = data;
+  // parsedCSVtrain.data: an array of objects, each of which corresponds to one row in the CSV file of training data
+  const parsedCSVtrain = Papa.parse(trainingSet, {
+	    delimiter: ",",
+      newline: "\n",
+      header: true,
+      dynamicTyping: true
+    }
+  );
+  // parsedCSVtest.data: same as above, but for test data
+  const parsedCSVtest = Papa.parse(testSet, {
 	    delimiter: ",",
       newline: "\n",
       header: true,
@@ -85,7 +93,7 @@
     // of the widths of their left neighbours.
     for (let k = 1; k < targetValues.length; k++) {
       shifts[targetValues[k]] = shifts[targetValues[k-1]] 
-                                + (node.data.classDistribution[targetValues[k-1]]/node.data.numSamples)
+                                + (node.data.trainClassDistribution[targetValues[k-1]]/node.data.numTrainSamples)
                                   * ((nodeWidth+15)*0.8);
     }
     return shifts;
@@ -95,8 +103,10 @@
 
 
   /* JUST SOME INSPECTION STUFF */
-  console.log("Loaded data:");
-  console.log(parsedCSV.data);
+  console.log("Loaded training data:");
+  console.log(parsedCSVtrain.data);
+  console.log("Loaded test data:");
+  console.log(parsedCSVtest.data);
   console.log("Properties:");
   console.log(properties);
 
@@ -401,7 +411,7 @@
     for (const node of treeLayout.root.leaves()) {
       const predClass = node.data.classLabel;
       for (const tv of targetValues) {
-        confMatTrainSet[predClass][tv] += node.data.classDistribution[tv];
+        confMatTrainSet[predClass][tv] += node.data.trainClassDistribution[tv];
       }
     }
 
@@ -475,7 +485,8 @@
 
   let decisionTree = (
     new DecisionTree(
-      parsedCSV.data,           // param: samples - data associated w/ the node, here: all data
+      parsedCSVtrain.data,      // param: trainSamples - data associated w/ the node, here: all data
+      parsedCSVtest.data,       // param: testSamples - data associated w/ the node, here: all data
       properties.features,      // param: features - list of features (each w/ type) of the classification problem
       properties.target,        // param: target; name of the target variable 
       properties.targetValues,  // param: targetValues; list of possible values of the target variable (= classes)
@@ -768,6 +779,7 @@
                   width={nodeWidth+15} 
                   height={nodeHeight} 
                   rx="10"
+                  style={`fill: ${color(node.data.classLabel)}; opacity: ${0.5*node.data.trainClassDistribution[node.data.classLabel]/node.data.numTrainSamples};`}
             />
             
             <!-- Node id -->
@@ -785,7 +797,7 @@
               <!-- Display isPreview flag, for testing purposes. -->
               <text text-anchor="middle" dominant-baseline="hanging" 
                     dx=0 dy=2 style="font: 10px sans-serif; text-align: left; fill: black; ">
-                  isPreview: {node.data.isPreview}
+                  isPreview: {node.data.isPreview} – {node.data.classLabel}
               </text>
 
               <!-- Display split predicate (i.e. decision corresponding to this branch from the parent) for all nodes except the root -->
@@ -805,21 +817,21 @@
                 <!-- ADD SMALLER RECTS, ONE FOR EACH ENTRY tv OF targetValues -->
                 {#each targetValues as tv}
                   <rect x={shiftClassDistributionRects(node,targetValues)[tv]}
-                        width={(node.data.classDistribution[tv]/node.data.numSamples)*((nodeWidth+15)*0.8)} 
+                        width={(node.data.trainClassDistribution[tv]/node.data.numTrainSamples)*((nodeWidth+15)*0.8)} 
                         height=15 
                         style={`stroke-width: 0px; fill: ${color(tv)};`} />
                 {/each}
-                <!-- Add text inside and underneath the smaller rects: number of samples 
+                <!-- Add text inside and underneath the smaller rects: number of trainSamples 
                   belonging to each class (inside), corresponding class name (underneath). -->
                 {#each targetValues as tv}
-                  {#if node.data.classDistribution[tv] > 0}
+                  {#if node.data.trainClassDistribution[tv] > 0}
                     <text text-anchor="middle" dominant-baseline="auto" dy=12 
-                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*((nodeWidth+15)*0.4)} 
+                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.trainClassDistribution[tv]/node.data.numTrainSamples)*((nodeWidth+15)*0.4)} 
                           style="font: 10px sans-serif; text-align: left; fill: white; ">
-                      {node.data.classDistribution[tv]}
+                      {node.data.trainClassDistribution[tv]}
                     </text>
                     <text text-anchor="middle" dominant-baseline="auto" dy=30
-                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.classDistribution[tv]/node.data.numSamples)*((nodeWidth+15)*0.4)} 
+                          dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.trainClassDistribution[tv]/node.data.numTrainSamples)*((nodeWidth+15)*0.4)} 
                           style="font: 10px sans-serif; text-align: left; fill: black; ">
                       {tv.slice(0,3)}
                     </text>
@@ -919,52 +931,7 @@
         </table>
       </div>
         
-      <div class="flex-item">
-        <!-- Confusion Matrix: Test Set -->
-        <table>
-          <caption>Test Set Performance</caption>
-          <thead>
-            <tr>
-              <th scope="col" colspan={targetValues.length + 2}>← True Class →</th>
-            </tr>
-            <tr>
-              <th scope="col">↓Predicted</th>
-              {#each targetValues as trueClass}
-                <th scope="col">{trueClass}</th>
-              {/each}
-              <th>Precision</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each targetValues as predictedClass }
-              <tr>
-                <th scope="row">{predictedClass}</th>
-                {#each targetValues as trueClass}
-                  <!-- this cell contains the number of (mis)classifications for the combination 
-                    {trueClass} and {predictedClass}, and, if the cell is on the diagonal, also
-                    the corresponding F1-score (harmonic mean of Precision and Recall of the class) -->
-                  {#if predictedClass === trueClass}
-                    <td>#{trueClass} pred. as {predictedClass}<br><br>F: --</td>
-                  {:else}
-                    <td>#{trueClass} pred. as {predictedClass}</td>
-                  {/if}  
-                    
-                {/each}
-                <td>P - <br>{predictedClass}</td>
-              </tr>
-            {/each}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="col">Recall</th>
-              {#each targetValues as trueClass}
-                <td>R - {trueClass}</td>
-              {/each}
-              <td style="font-weight: bold;">Accuracy<br>0.XX</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+      
       
     </div>
 
@@ -1147,7 +1114,7 @@
   .node {
     stroke-width: 2; 
     stroke: dimgrey;
-    opacity: 0.5;
+    opacity: 0.5; 
     fill: whitesmoke;
   }
 

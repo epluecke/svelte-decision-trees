@@ -2,69 +2,92 @@ import { getAttributeValues, computeTargetSharesArray } from "$lib/CART/helpers"
 
 /* Helper functions for calculating Gini Index, Entropy, etc. */
 
-// helper function to compute entropy of a set of examples w.r.t. the given target
-function entropy(examples, target = "target", targetValues) {
+// helper function to compute entropy of a set of trainExamples w.r.t. the given target
+// function entropy(trainExamples, target = "target", targetValues) {
   
-  let tsa = computeTargetSharesArray(examples, target, targetValues);
+//   let tsa = computeTargetSharesArray(trainExamples, target, targetValues);
   
-  let entropy = tsa.reduce((acc, d) => acc - (d * Math.log2(d)), 0);
+//   let entropy = tsa.reduce((acc, d) => acc - (d * Math.log2(d)), 0);
   
-  return entropy;
-}
+//   return entropy;
+// }
 
 // helper function to compute information gain of an attribute on a set of examples w.r.t. target
 // NOTE: THIS ONLY WORKS ON CATEGORICAL ATTRIBUTES (DISCRETE VALUED)
-function informationGain(examples, attribute, target = "target", targetValues) {
+// function informationGain(trainExamples, attribute, target = "target", targetValues) {
   
-  let gain = entropy(examples, target, targetValues);
-  const attributeValues = getAttributeValues(examples, attribute);
-  const splitSubsets = {}; // subsets resulting from splitting examples set on given attribute
-  let currSubset = [];
+//   let gain = entropy(trainExamples, target, targetValues);
+//   // Get all values that the attribute takes over _all original samples_ (not just the current trainExamples)!
+//   // Reason: we need to create an empty node if there is an attribute value not present in the current trainExamples,
+//   // since it might still be present in the testExamples at this node.
+//   const attributeValues = getAttributeValues(trainExamples, attribute);
+//   const trainSplitSubsets = {}; // subsets resulting from splitting trainExamples set on given attribute
+//   let currTrainSubset = [];
   
-  for (const val of attributeValues) {
-    // subset of examples that have specific attribute value val
-    currSubset = examples.filter((d) => d[attribute] === val); 
-    gain -= (currSubset.length / examples.length) * entropy(currSubset, target);
-    // add currSubset to map of all subsets (splitSubsets)
-    if (splitSubsets[val] == undefined) {
-      splitSubsets[val] = currSubset;
-    }
-  }
-  const result = {"gain": gain, "split": splitSubsets};
-  return result;
-}
+//   for (const val of attributeValues) {
+//     // subset of trainExamples that have specific attribute value val
+//     currTrainSubset = trainExamples.filter((d) => d[attribute] === val); 
+//     // if currTrainSubset is non-empty, add its contribution to the information gain (if it's empty, the weight is 0 anyway)
+//     if (currTrainSubset.length) {
+//       gain -= (currTrainSubset.length / trainExamples.length) 
+//                       * entropy(currTrainSubset, target);
+//     }
+//     // add currTrainSubset to map of all subsets (trainSplitSubsets)
+//     if (trainSplitSubsets[val] == undefined) {
+//       trainSplitSubsets[val] = currTrainSubset;
+//     }
+//   }
+//   const result = {"gain": gain, "split": trainSplitSubsets};
+//   return result;
+// }
 
-// helper function to compute the Gini impurity of a set of examples w.r.t. the given target
-export function gini(examples, target = "target", targetValues) {
+// helper function to compute the Gini impurity of a set of trainExamples w.r.t. the given target
+export function gini(trainExamples, target = "target", targetValues) {
   
-  let tsa = computeTargetSharesArray(examples, target, targetValues);
+  let tsa = computeTargetSharesArray(trainExamples, target, targetValues);
   
   let gini = tsa.reduce((acc, d) => acc - (d * d), 1);
 
   return gini;
 }
 
-// helper function to compute weighted Gini coefficient of an attribute on a set of examples w.r.t. target
+// helper function to compute weighted Gini coefficient of an attribute on a set of training examples w.r.t. target
 // NOTE: THIS ONLY WORKS ON CATEGORICAL ATTRIBUTES (DISCRETE VALUED)
-export function weightedGiniCategorical(examples, attribute, target = "target", targetValues) {
+export function weightedGiniCategorical(trainExamples, testExamples, attribute, target = "target", targetValues) {
   
   let impurity = 0;
-  const attributeValues = getAttributeValues(examples, attribute);
-  const splitResult = []; // subsets resulting from splitting examples set on given attribute
-  let currSubset = [];
+  // Get all values that the attribute takes over _all original samples_ (not just the current trainExamples)!
+  // Reason: we need to create an empty node if there is an attribute value not present in the current trainExamples,
+  // since it might still be present in the testExamples at this node.
+  const attributeValues = getAttributeValues(trainExamples, attribute);
+  const trainSplitResult = []; // subsets resulting from splitting trainExamples set on given attribute
+  let currTrainSubset = [];
+  const testSplitResult = []; // subsets resulting from splitting testExamples set on given attribute
+  let currTestSubset = [];
   
   // we're doing an n-ary split here, thus, simply computing the weighted Gini coefficient
   // (no need for determining the optimal split point)
   for (const val of attributeValues) {
-    // subset of examples that have specific attribute value val
-    currSubset = examples.filter((d) => d[attribute] === val); 
-    impurity += (currSubset.length / examples.length) 
-                    * gini(currSubset, target, targetValues);
-    // add currSubset to "map" of all subsets (splitResult)
-    splitResult.push(currSubset);
+    // subset of trainExamples that have specific attribute value val
+    currTrainSubset = trainExamples.filter((d) => d[attribute] === val); 
+    // if currTrainSubset is non-empty, add its contribution to the weighted Gini impurity (if it's empty, the weight is 0 anyway)
+    if (currTrainSubset.length) {
+      impurity += (currTrainSubset.length / trainExamples.length) 
+                      * gini(currTrainSubset, target, targetValues);
+    }
+    // add currTrainSubset to "map" of all subsets (trainSplitResult) (in either case - empty or non-empty)
+    trainSplitResult.push(currTrainSubset);
+
+    // Filter testExamples in the same way and add to testSplitResult:
+    currTestSubset = testExamples.filter((d) => d[attribute] === val); 
+    testSplitResult.push(currTestSubset);
   }
 
-  const result = {weightedGini: impurity, splitResult: splitResult};
+  const result = {
+    weightedGini: impurity, 
+    trainSplitResult: trainSplitResult, 
+    testSplitResult: testSplitResult
+  };
 
   return result;
 }
@@ -75,19 +98,43 @@ export function weightedGiniCategorical(examples, attribute, target = "target", 
   (Handling this type of binary split on categorical attributes is actually very similar to handling
   binary splits on numerical attributes...)
 */
-export function weightedGiniBinaryCategorical(examples, attribute, value, target = "target", targetValues) {
+export function weightedGiniBinaryCategorical(trainExamples, testExamples, attribute, value, target = "target", targetValues) {
   
-  // Binary split: subsets of examples for left ("=== value") and right ("!== value") child, respectively.
-  const leftSubset = examples.filter((d) => d[attribute] === value); 
-  const rightSubset = examples.filter((d) => d[attribute] !== value);
+  // Binary split: subsets of training examples for left ("=== value") and right ("!== value") child, respectively.
+  const trainLeftSubset = trainExamples.filter((d) => d[attribute] === value); 
+  const trainRightSubset = trainExamples.filter((d) => d[attribute] !== value);
 
-  // compute weighted Gini impurity of split at given threshold 
-  const weightedGini = (leftSubset.length / examples.length) 
-                            * gini(leftSubset, target, targetValues) 
-                     + (rightSubset.length / examples.length) 
-                            * gini(rightSubset, target, targetValues);
+  // compute weighted Gini impurity of split at given threshold:
+  // - if both subsets are non-empty, use normal formula
+  // - if left subset empty, weighted Gini impurity is equal to gini of right subset
+  // - if right subset empty, weighted Gini impurity is equal to gini of left subset
+  // - (one subset must be non-empty, since otherwise the whole set would also be empty)
+  let weightedGini;
+  if (trainLeftSubset.length && trainRightSubset.length) {
+    weightedGini = (trainLeftSubset.length / trainExamples.length) 
+                            * gini(trainLeftSubset, target, targetValues) 
+                     + (trainRightSubset.length / trainExamples.length) 
+                            * gini(trainRightSubset, target, targetValues);
+  } else if (trainRightSubset.length) { 
+    weightedGini = (trainRightSubset.length / trainExamples.length) 
+                            * gini(trainRightSubset, target, targetValues);
+  } else if (trainLeftSubset.length) { 
+    weightedGini = (trainLeftSubset.length / trainExamples.length) 
+                            * gini(trainLeftSubset, target, targetValues);
+  } else {
+    weightedGini = Infinity;
+    console.log("Something went wrong in weightedGiniBinaryCategorical: both subsets of trainExamples are empty!");
+  }
+ 
+  // Do same split on test data.
+  const testLeftSubset = testExamples.filter((d) => d[attribute] <= threshold); 
+  const testRightSubset = testExamples.filter((d) => d[attribute] > threshold);
 
-  const result = {weightedGini: weightedGini, splitResult: [leftSubset, rightSubset]};
+  const result = {
+    weightedGini: weightedGini, 
+    trainSplitResult: [trainLeftSubset, trainRightSubset], 
+    testSplitResult: [testLeftSubset, testRightSubset]
+  };
 
   return result;
 }
@@ -96,19 +143,27 @@ export function weightedGiniBinaryCategorical(examples, attribute, value, target
   Analogous function for numerical features: computes the weighted Gini impurity of the binary split 
   at a given split point (= "threshold" parameter).
 */
-export function weightedGiniNumerical(examples, attribute, threshold, target = "target", targetValues) {
+export function weightedGiniNumerical(trainExamples, testExamples, attribute, threshold, target = "target", targetValues) {
   
-  // Binary split: subsets of examples for left and right child, respectively.
-  const leftSubset = examples.filter((d) => d[attribute] <= threshold); 
-  const rightSubset = examples.filter((d) => d[attribute] > threshold);
+  // Binary split: subsets of training examples for left and right child, respectively.
+  const trainLeftSubset = trainExamples.filter((d) => d[attribute] <= threshold); 
+  const trainRightSubset = trainExamples.filter((d) => d[attribute] > threshold);
 
-  // compute weighted Gini impurity of split at given threshold 
-  const weightedGini = (leftSubset.length / examples.length) 
+  // compute weighted Gini impurity of split of training data at given threshold 
+  const weightedGini = (leftSubset.length / trainExamples.length) 
                             * gini(leftSubset, target, targetValues) 
-                     + (rightSubset.length / examples.length) 
+                     + (rightSubset.length / trainExamples.length) 
                             * gini(rightSubset, target, targetValues);
 
-  const result = {weightedGini: weightedGini, splitResult: [leftSubset, rightSubset]};
+  // Do same split on test data.
+  const testLeftSubset = testExamples.filter((d) => d[attribute] <= threshold); 
+  const testRightSubset = testExamples.filter((d) => d[attribute] > threshold);
+
+  const result = {
+    weightedGini: weightedGini, 
+    trainSplitResult: [trainLeftSubset, trainRightSubset], 
+    testSplitResult: [testLeftSubset, testRightSubset]
+  };
 
   return result;
 }
@@ -133,7 +188,7 @@ export function determineOptimalSplit(examples, attribute, target = "target", ta
   console.log(attributeValues);
   
   // object bestSplit that saves properties of the best split among the ones considered so far
-  let bestSplit = {threshold: null, weightedGini: Infinity, splitResult: null};
+  let bestSplit = {threshold: null, weightedGini: Infinity, trainSplitResult: null};
 
   console.log("attributeValues.length: " + attributeValues.length);
 
@@ -153,8 +208,8 @@ export function determineOptimalSplit(examples, attribute, target = "target", ta
     }    
     
     // compute weighted Gini impurity of split at current splitPoint 
-    const { weightedGini, splitResult } = weightedGiniNumerical(examples, attribute, splitPoint, target, targetValues);
-    //const leftSubset = splitResult.leftSubset, rightSubset = splitResult.rightSubset;
+    const { weightedGini, trainSplitResult } = weightedGiniNumerical(examples, attribute, splitPoint, target, targetValues);
+    //const leftSubset = trainSplitResult.leftSubset, rightSubset = trainSplitResult.rightSubset;
     
     if (attribute === "petal-length" || attribute === "petal-width") {
       console.log("Weighted Gini coefficient: " + weightedGini);
@@ -167,14 +222,14 @@ export function determineOptimalSplit(examples, attribute, target = "target", ta
       
       bestSplit.threshold = splitPoint;
       bestSplit.weightedGini = weightedGini;
-      bestSplit.splitResult = splitResult;
+      bestSplit.trainSplitResult = trainSplitResult;
       /*   
       console.log("New split point: ");
       console.log(splitPoint);
       console.log("New (weighted Gini) impurity: ");   
       console.log(weightedGini);
       console.log("New split result (left + right subset): ");
-      console.log(bestSplit.splitResult);
+      console.log(bestSplit.trainSplitResult);
       */
     }
   }
@@ -203,7 +258,7 @@ export function determineOptimalSplitBinaryCat(examples, attribute, target = "ta
   // object bestSplit that saves properties of the best split among the ones considered so far
   // Note: keeping the field "threshold", in the case of binary categorical splits it will contain
   // the attribute value that is split off from the rest.
-  let bestSplit = {threshold: null, weightedGini: Infinity, splitResult: null};
+  let bestSplit = {threshold: null, weightedGini: Infinity, trainSplitResult: null};
 
   console.log("attributeValues.length: " + attributeValues.length);
 
@@ -214,16 +269,14 @@ export function determineOptimalSplitBinaryCat(examples, attribute, target = "ta
   for (let i = 0; i < attributeValues.length - 1; i++) {
     
     console.log("determineOptimalSplit, Iteration " + i);
-    console.log("Determining split point ... computing mean of entries " + i + " and " + Number(i+1) + " in 'attributeValues': ");
-    console.log("( " + attributeValues[i] + " + " + attributeValues[i+1] + ") / 2");
       
     const splitPoint = attributeValues[i];
 
     console.log("Split point: " + splitPoint);
     
-    // compute weighted Gini impurity result of spliting off the value splitPoint of the given attribute
-    const { weightedGini, splitResult } = weightedGiniBinaryCategorical(examples, attribute, splitPoint, target, targetValues);
-    //const leftSubset = splitResult.leftSubset, rightSubset = splitResult.rightSubset;
+    // compute weighted Gini impurity result of splitting off the value splitPoint of the given attribute
+    const { weightedGini, trainSplitResult } = weightedGiniBinaryCategorical(examples, attribute, splitPoint, target, targetValues);
+    //const leftSubset = trainSplitResult.leftSubset, rightSubset = trainSplitResult.rightSubset;
     
     console.log("Weighted Gini coefficient: " + weightedGini);
 
@@ -234,14 +287,14 @@ export function determineOptimalSplitBinaryCat(examples, attribute, target = "ta
       
       bestSplit.threshold = splitPoint;
       bestSplit.weightedGini = weightedGini;
-      bestSplit.splitResult = splitResult;
+      bestSplit.trainSplitResult = trainSplitResult;
          
       console.log("New split point: ");
       console.log(bestSplit.threshold);
       console.log("New (weighted Gini) impurity: ");   
       console.log(bestSplit.weightedGini);
       console.log("New split result (left + right subset): ");
-      console.log(bestSplit.splitResult);
+      console.log(bestSplit.trainSplitResult);
       
     }
   }
