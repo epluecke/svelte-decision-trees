@@ -29,12 +29,12 @@
         ],
         "catFeatureValues": {
           "outlook": ["sunny", "overcast", "rain"],
-          "wind": ["true", "false"]
+          "wind": ["yes", "no"]
         },
         "target": "playTennis",
         "targetValues": [
-          "true",
-          "false"
+          "yes",
+          "no"
         ]
       },
       "hierarchy": [
@@ -50,10 +50,10 @@
           "impurity": 0.4591836734693877,
           "numTrainSamples": 14,
           "trainClassDistribution": {
-            "true": 9,
-            "false": 5
+            "yes": 9,
+            "no": 5
           },
-          "classLabel": "true",
+          "classLabel": "yes",
           "children": [
             {
               "id": 1,
@@ -63,20 +63,20 @@
               "impurity": 0.48,
               "numTrainSamples": 5,
               "trainClassDistribution": {
-                "true": 2,
-                "false": 3
+                "yes": 2,
+                "no": 3
               },
-              "classLabel": "false",
+              "classLabel": "no",
               "children": [
                 {
                   "id": 2,
                   "impurity": 0,
                   "numTrainSamples": 2,
                   "trainClassDistribution": {
-                    "true": 2,
-                    "false": 0
+                    "yes": 2,
+                    "no": 0
                   },
-                  "classLabel": "true",
+                  "classLabel": "yes",
                   "children": null
                 },
                 {
@@ -84,10 +84,10 @@
                   "impurity": 0,
                   "numTrainSamples": 3,
                   "trainClassDistribution": {
-                    "true": 0,
-                    "false": 3
+                    "yes": 0,
+                    "no": 3
                   },
-                  "classLabel": "false",
+                  "classLabel": "no",
                   "children": null
                 }
               ]
@@ -97,10 +97,10 @@
               "impurity": 0,
               "numTrainSamples": 4,
               "trainClassDistribution": {
-                "true": 4,
-                "false": 0
+                "yes": 4,
+                "no": 0
               },
-              "classLabel": "true",
+              "classLabel": "yes",
               "children": null
             },
             {
@@ -108,26 +108,26 @@
               "feature": "wind",
               "featureType": "categorical",
               "threshold": [
-                "true",
-                "false"
+                "yes",
+                "no"
               ],
               "impurity": 0.48,
               "numTrainSamples": 5,
               "trainClassDistribution": {
-                "true": 3,
-                "false": 2
+                "yes": 3,
+                "no": 2
               },
-              "classLabel": "true",
+              "classLabel": "yes",
               "children": [
                 {
                   "id": 6,
                   "impurity": 0,
                   "numTrainSamples": 2,
                   "trainClassDistribution": {
-                    "true": 0,
-                    "false": 2
+                    "yes": 0,
+                    "no": 2
                   },
-                  "classLabel": "false",
+                  "classLabel": "no",
                   "children": null
                 },
                 {
@@ -135,10 +135,10 @@
                   "impurity": 0,
                   "numTrainSamples": 3,
                   "trainClassDistribution": {
-                    "true": 3,
-                    "false": 0
+                    "yes": 3,
+                    "no": 0
                   },
-                  "classLabel": "true",
+                  "classLabel": "yes",
                   "children": null
                 }
               ]
@@ -146,8 +146,8 @@
           ]
         }
       ],
-      "trainingSet": "outlook,temperature,humidity,wind,playTennis\nsunny,75,70,true,true\nsunny,80,90,true,false\nsunny,85,85,false,false\nsunny,72,95,false,false\nsunny,69,70,false,true\novercast,72,90,true,true\novercast,83,78,false,true\novercast,64,65,true,true\novercast,81,75,false,true\nrain,71,80,true,false\nrain,65,70,true,false\nrain,75,80,false,true\nrain,68,80,false,true\nrain,70,96,false,true",
-      "testSet": "outlook,temperature,humidity,wind,playTennis\nsunny,75,70,true,true\nsunny,80,90,true,false\nsunny,85,85,false,false\nsunny,72,95,false,false\nsunny,69,70,false,true\novercast,72,90,true,true\novercast,83,78,false,true\novercast,64,65,true,true\novercast,81,75,false,true\nrain,71,80,true,false\nrain,65,70,true,false\nrain,75,80,false,true\nrain,68,80,false,true\nrain,70,96,false,true"
+      "trainingSet": "outlook,temperature,humidity,wind,playTennis\nsunny,75,70,yes,yes\nsunny,80,90,yes,no\nsunny,85,85,no,no\nsunny,72,95,no,no\nsunny,69,70,no,yes\novercast,72,90,yes,yes\novercast,83,78,no,yes\novercast,64,65,yes,yes\novercast,81,75,no,yes\nrain,71,80,yes,no\nrain,65,70,yes,no\nrain,75,80,no,yes\nrain,68,80,no,yes\nrain,70,96,no,yes",
+      "testSet": "outlook,temperature,humidity,wind,playTennis\nsunny,75,70,yes,yes\nsunny,80,90,yes,no\nsunny,85,85,no,no\nsunny,72,95,no,no\nsunny,69,70,no,yes\novercast,72,90,yes,yes\novercast,83,78,no,yes\novercast,64,65,yes,yes\novercast,81,75,no,yes\nrain,71,80,yes,no\nrain,65,70,yes,no\nrain,75,80,no,yes\nrain,68,80,no,yes\nrain,70,96,no,yes"
     },
     {
       "id": 1,

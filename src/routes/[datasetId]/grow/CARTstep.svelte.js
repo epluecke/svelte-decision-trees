@@ -191,6 +191,9 @@ export class DecisionTree {
         // since all trainSamples have the same value for this attribute
         
         if (feature.type === "categorical") {
+
+          console.log("- according to properties file: " + catFeatureValues[feature.name] + ` type: ${typeof(getAttributeValues(trainSamples,feature.name)[0])}`);
+     
           // n-ary splits, where n is the number of values the current categorical attribute can take
           split = weightedGiniCategorical(trainSamples, testSamples, feature.name, catFeatureValues[feature.name], target, targetValues);
           thresholds[feature.name] = catFeatureValues[feature.name]; // getAttributeValues(trainSamples, feature.name);

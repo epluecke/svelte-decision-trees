@@ -179,35 +179,32 @@ export function weightedGiniNumerical(trainExamples, testExamples, attribute, th
 export function determineOptimalSplit(trainExamples, testExamples, attribute, target = "target", targetValues) {
   
   console.log("HELLO from determineOptimalSplit!");
-  /* 
+  
   console.log("trainExamples: ");
   console.log(trainExamples);
- */
+ 
   // get all values of the (numerical) attribute present in the set of trainExamples, sort them (ascending)
   const attributeValues = getAttributeValues(trainExamples,attribute).sort();
   
   console.log("Values of current attribute '" + attribute + "':");
   console.log(attributeValues);
+  console.log("attributeValues.length: " + attributeValues.length);
   
   // object bestSplit that saves properties of the best split among the ones considered so far
   let bestSplit = {threshold: null, weightedGini: Infinity, trainSplitResult: null, testSplitResult: null};
-
-  console.log("attributeValues.length: " + attributeValues.length);
 
   // do binary splits only, check each midpoint between val and next entry in attributeValues
   // define subsets as leftChild = { d | d[attribute] <= val } and rightChild = { d | d[attribute] > val }
 
   for (let i = 0; i < attributeValues.length - 1; i++) {
-    if (attribute === "petal-length" || attribute === "petal-width") {    
-      console.log("determineOptimalSplit, Iteration " + i);
-      console.log("Determining split point ... computing mean of entries " + i + " and " + Number(i+1) + " in 'attributeValues': ");
-      console.log("( " + attributeValues[i] + " + " + attributeValues[i+1] + ") / 2");
-    }  
+      
+    console.log("determineOptimalSplit, Iteration " + i);
+    console.log("Determining split point ... computing mean of entries " + i + " and " + Number(i+1) + " in 'attributeValues': ");
+    console.log("( " + attributeValues[i] + " + " + attributeValues[i+1] + ") / 2");
+  
     const splitPoint = (attributeValues[i] + attributeValues[i+1]) / 2;
 
-    if (attribute === "petal-length" || attribute === "petal-width") {    
-      console.log("Split point: " + splitPoint);
-    }    
+    console.log("Split point: " + splitPoint);   
     
     // compute weighted Gini impurity of split at current splitPoint 
     const { weightedGini, trainSplitResult, testSplitResult } = weightedGiniNumerical(trainExamples, testExamples, attribute, splitPoint, target, targetValues);
@@ -222,14 +219,14 @@ export function determineOptimalSplit(trainExamples, testExamples, attribute, ta
       bestSplit.trainSplitResult = trainSplitResult;
       bestSplit.testSplitResult = testSplitResult;
 
-      /*   
+       
       console.log("New split point: ");
       console.log(splitPoint);
       console.log("New (weighted Gini) impurity: ");   
       console.log(weightedGini);
       console.log("New split result (left + right subset): ");
       console.log(bestSplit.trainSplitResult);
-      */
+      
     }
   }
 
