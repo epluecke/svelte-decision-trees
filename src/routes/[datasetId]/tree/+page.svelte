@@ -75,13 +75,18 @@
 
   const links = [];
   root.links().forEach( (link) => {
+    // console.log(`Pushing link to array 'links': (x0: ${link.source.x}, y0: ${link.source.y}, x1: ${link.target.x}, y1: ${link.target.y})`);
     links.push({ 
         x0: link.source.x, y0: link.source.y, 
         x1: link.target.x, y1: link.target.y,
-        classDistribution: link.target.data.classDistribution   
+        trainClassDistribution: link.target.data.trainClassDistribution   
         // values: {class0: value0, class1: value1, class2: value2, ...}
     });
   });
+
+  console.log(`-----------------------------------------targetValues: `);
+  console.log(targetValues);
+  console.log(typeof(targetValues[0]));
 
   let linksShifted = $derived(computeShiftedLinks(root,targetValues,linkWidthFactor));
   
@@ -194,9 +199,9 @@
             <li>
               source: {link.x0}, {link.y0}; 
               target: {link.x1}, {link.y1}; 
-              classDistribution:   
+              trainClassDistribution:   
                 {#each targetValues as cn}
-                  {link.classDistribution[cn]}&nbsp;
+                  {link.trainClassDistribution[cn]}&nbsp;
                 {/each}
             </li>
           {/each}

@@ -20,7 +20,7 @@
 	    delimiter: ",",
       newline: "\n",
       header: true,
-      dynamicTyping: true
+      dynamicTyping: false
     }
   );
   // parsedCSVtest.data: same as above, but for test data
@@ -28,7 +28,7 @@
 	    delimiter: ",",
       newline: "\n",
       header: true,
-      dynamicTyping: true
+      dynamicTyping: false
     }
   );
 

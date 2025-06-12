@@ -29,7 +29,7 @@
         ],
         "catFeatureValues": {
           "outlook": ["sunny", "overcast", "rain"],
-          "wind": ["true","false"]
+          "wind": ["true", "false"]
         },
         "target": "playTennis",
         "targetValues": [
@@ -48,8 +48,8 @@
             "rain"
           ],
           "impurity": 0.4591836734693877,
-          "numSamples": 14,
-          "classDistribution": {
+          "numTrainSamples": 14,
+          "trainClassDistribution": {
             "true": 9,
             "false": 5
           },
@@ -61,8 +61,8 @@
               "featureType": "numerical",
               "threshold": 77.5,
               "impurity": 0.48,
-              "numSamples": 5,
-              "classDistribution": {
+              "numTrainSamples": 5,
+              "trainClassDistribution": {
                 "true": 2,
                 "false": 3
               },
@@ -71,23 +71,23 @@
                 {
                   "id": 2,
                   "impurity": 0,
-                  "numSamples": 2,
-                  "classDistribution": {
+                  "numTrainSamples": 2,
+                  "trainClassDistribution": {
                     "true": 2,
                     "false": 0
                   },
-                  "classLabel": true,
+                  "classLabel": "true",
                   "children": null
                 },
                 {
                   "id": 3,
                   "impurity": 0,
-                  "numSamples": 3,
-                  "classDistribution": {
+                  "numTrainSamples": 3,
+                  "trainClassDistribution": {
                     "true": 0,
                     "false": 3
                   },
-                  "classLabel": false,
+                  "classLabel": "false",
                   "children": null
                 }
               ]
@@ -95,12 +95,12 @@
             {
               "id": 4,
               "impurity": 0,
-              "numSamples": 4,
-              "classDistribution": {
+              "numTrainSamples": 4,
+              "trainClassDistribution": {
                 "true": 4,
                 "false": 0
               },
-              "classLabel": true,
+              "classLabel": "true",
               "children": null
             },
             {
@@ -108,12 +108,12 @@
               "feature": "wind",
               "featureType": "categorical",
               "threshold": [
-                true,
-                false
+                "true",
+                "false"
               ],
               "impurity": 0.48,
-              "numSamples": 5,
-              "classDistribution": {
+              "numTrainSamples": 5,
+              "trainClassDistribution": {
                 "true": 3,
                 "false": 2
               },
@@ -122,23 +122,23 @@
                 {
                   "id": 6,
                   "impurity": 0,
-                  "numSamples": 2,
-                  "classDistribution": {
+                  "numTrainSamples": 2,
+                  "trainClassDistribution": {
                     "true": 0,
                     "false": 2
                   },
-                  "classLabel": false,
+                  "classLabel": "false",
                   "children": null
                 },
                 {
                   "id": 7,
                   "impurity": 0,
-                  "numSamples": 3,
-                  "classDistribution": {
+                  "numTrainSamples": 3,
+                  "trainClassDistribution": {
                     "true": 3,
                     "false": 0
                   },
-                  "classLabel": true,
+                  "classLabel": "true",
                   "children": null
                 }
               ]
@@ -190,8 +190,8 @@
           "featureType": "numerical",
           "threshold": 2.45,
           "impurity": 0.6666666666666665,
-          "numSamples": 150,
-          "classDistribution": {
+          "numTrainSamples": 150,
+          "trainClassDistribution": {
             "setosa": 50,
             "versicolor": 50,
             "virginica": 50
@@ -201,8 +201,8 @@
             {
               "id": 1,
               "impurity": 0,
-              "numSamples": 50,
-              "classDistribution": {
+              "numTrainSamples": 50,
+              "trainClassDistribution": {
                 "setosa": 50,
                 "versicolor": 0,
                 "virginica": 0
@@ -216,8 +216,8 @@
               "featureType": "numerical",
               "threshold": 1.75,
               "impurity": 0.5,
-              "numSamples": 100,
-              "classDistribution": {
+              "numTrainSamples": 100,
+              "trainClassDistribution": {
                 "setosa": 0,
                 "versicolor": 50,
                 "virginica": 50
@@ -230,8 +230,8 @@
                   "featureType": "numerical",
                   "threshold": 4.95,
                   "impurity": 0.1680384087791495,
-                  "numSamples": 54,
-                  "classDistribution": {
+                  "numTrainSamples": 54,
+                  "trainClassDistribution": {
                     "setosa": 0,
                     "versicolor": 49,
                     "virginica": 5
@@ -244,8 +244,8 @@
                       "featureType": "numerical",
                       "threshold": 1.65,
                       "impurity": 0.040798611111111174,
-                      "numSamples": 48,
-                      "classDistribution": {
+                      "numTrainSamples": 48,
+                      "trainClassDistribution": {
                         "setosa": 0,
                         "versicolor": 47,
                         "virginica": 1
@@ -255,8 +255,8 @@
                         {
                           "id": 5,
                           "impurity": 0,
-                          "numSamples": 47,
-                          "classDistribution": {
+                          "numTrainSamples": 47,
+                          "trainClassDistribution": {
                             "setosa": 0,
                             "versicolor": 47,
                             "virginica": 0
@@ -267,8 +267,8 @@
                         {
                           "id": 6,
                           "impurity": 0,
-                          "numSamples": 1,
-                          "classDistribution": {
+                          "numTrainSamples": 1,
+                          "trainClassDistribution": {
                             "setosa": 0,
                             "versicolor": 0,
                             "virginica": 1
@@ -284,8 +284,8 @@
                       "featureType": "numerical",
                       "threshold": 1.55,
                       "impurity": 0.4444444444444444,
-                      "numSamples": 6,
-                      "classDistribution": {
+                      "numTrainSamples": 6,
+                      "trainClassDistribution": {
                         "setosa": 0,
                         "versicolor": 2,
                         "virginica": 4
@@ -295,8 +295,8 @@
                         {
                           "id": 8,
                           "impurity": 0,
-                          "numSamples": 3,
-                          "classDistribution": {
+                          "numTrainSamples": 3,
+                          "trainClassDistribution": {
                             "setosa": 0,
                             "versicolor": 0,
                             "virginica": 3
@@ -310,8 +310,8 @@
                           "featureType": "numerical",
                           "threshold": 6.95,
                           "impurity": 0.4444444444444445,
-                          "numSamples": 3,
-                          "classDistribution": {
+                          "numTrainSamples": 3,
+                          "trainClassDistribution": {
                             "setosa": 0,
                             "versicolor": 2,
                             "virginica": 1
@@ -321,8 +321,8 @@
                             {
                               "id": 10,
                               "impurity": 0,
-                              "numSamples": 2,
-                              "classDistribution": {
+                              "numTrainSamples": 2,
+                              "trainClassDistribution": {
                                 "setosa": 0,
                                 "versicolor": 2,
                                 "virginica": 0
@@ -333,8 +333,8 @@
                             {
                               "id": 11,
                               "impurity": 0,
-                              "numSamples": 1,
-                              "classDistribution": {
+                              "numTrainSamples": 1,
+                              "trainClassDistribution": {
                                 "setosa": 0,
                                 "versicolor": 0,
                                 "virginica": 1
@@ -354,8 +354,8 @@
                   "featureType": "numerical",
                   "threshold": 4.85,
                   "impurity": 0.04253308128544431,
-                  "numSamples": 46,
-                  "classDistribution": {
+                  "numTrainSamples": 46,
+                  "trainClassDistribution": {
                     "setosa": 0,
                     "versicolor": 1,
                     "virginica": 45
@@ -368,8 +368,8 @@
                       "featureType": "numerical",
                       "threshold": 5.95,
                       "impurity": 0.4444444444444444,
-                      "numSamples": 3,
-                      "classDistribution": {
+                      "numTrainSamples": 3,
+                      "trainClassDistribution": {
                         "setosa": 0,
                         "versicolor": 1,
                         "virginica": 2
@@ -379,8 +379,8 @@
                         {
                           "id": 14,
                           "impurity": 0,
-                          "numSamples": 1,
-                          "classDistribution": {
+                          "numTrainSamples": 1,
+                          "trainClassDistribution": {
                             "setosa": 0,
                             "versicolor": 1,
                             "virginica": 0
@@ -391,8 +391,8 @@
                         {
                           "id": 15,
                           "impurity": 0,
-                          "numSamples": 2,
-                          "classDistribution": {
+                          "numTrainSamples": 2,
+                          "trainClassDistribution": {
                             "setosa": 0,
                             "versicolor": 0,
                             "virginica": 2
@@ -405,8 +405,8 @@
                     {
                       "id": 16,
                       "impurity": 0,
-                      "numSamples": 43,
-                      "classDistribution": {
+                      "numTrainSamples": 43,
+                      "trainClassDistribution": {
                         "setosa": 0,
                         "versicolor": 0,
                         "virginica": 43
@@ -498,7 +498,7 @@
             "type": "numerical"
           },
           {
-            "name": "classDistribution-mean",
+            "name": "trainClassDistribution-mean",
             "type": "numerical"
           },
           {
@@ -529,8 +529,8 @@
           "featureType": "numerical",
           "threshold": 71.444445,
           "impurity": 0.857142857142857,
-          "numSamples": 924,
-          "classDistribution": {
+          "numTrainSamples": 924,
+          "trainClassDistribution": {
             "brickface": 132,
             "cement": 132,
             "foliage": 132,
@@ -547,8 +547,8 @@
               "featureType": "numerical",
               "threshold": 1.0555555699999999,
               "impurity": 0.8333333333333333,
-              "numSamples": 792,
-              "classDistribution": {
+              "numTrainSamples": 792,
+              "trainClassDistribution": {
                 "brickface": 132,
                 "cement": 132,
                 "foliage": 132,
@@ -565,8 +565,8 @@
                   "featureType": "numerical",
                   "threshold": 158.5,
                   "impurity": 0.8011975064119532,
-                  "numSamples": 662,
-                  "classDistribution": {
+                  "numTrainSamples": 662,
+                  "trainClassDistribution": {
                     "brickface": 132,
                     "cement": 132,
                     "foliage": 132,
@@ -583,8 +583,8 @@
                       "featureType": "numerical",
                       "threshold": -1.8548388,
                       "impurity": 0.7499891569922942,
-                      "numSamples": 526,
-                      "classDistribution": {
+                      "numTrainSamples": 526,
+                      "trainClassDistribution": {
                         "brickface": 132,
                         "cement": 130,
                         "foliage": 132,
@@ -601,8 +601,8 @@
                           "featureType": "numerical",
                           "threshold": 24.8333345,
                           "impurity": 0.6730568586976918,
-                          "numSamples": 365,
-                          "classDistribution": {
+                          "numTrainSamples": 365,
+                          "trainClassDistribution": {
                             "brickface": 4,
                             "cement": 119,
                             "foliage": 128,
@@ -619,8 +619,8 @@
                               "featureType": "numerical",
                               "threshold": -2.22114325,
                               "impurity": 0.5802281604563208,
-                              "numSamples": 254,
-                              "classDistribution": {
+                              "numTrainSamples": 254,
+                              "trainClassDistribution": {
                                 "brickface": 4,
                                 "cement": 19,
                                 "foliage": 119,
@@ -637,8 +637,8 @@
                                   "featureType": "numerical",
                                   "threshold": 26.074075,
                                   "impurity": 0.10609567901234568,
-                                  "numSamples": 72,
-                                  "classDistribution": {
+                                  "numTrainSamples": 72,
+                                  "trainClassDistribution": {
                                     "brickface": 0,
                                     "cement": 1,
                                     "foliage": 68,
@@ -652,8 +652,8 @@
                                     {
                                       "id": 7,
                                       "impurity": 0,
-                                      "numSamples": 68,
-                                      "classDistribution": {
+                                      "numTrainSamples": 68,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 0,
                                         "foliage": 68,
@@ -671,8 +671,8 @@
                                       "featureType": "numerical",
                                       "threshold": 195.5,
                                       "impurity": 0.375,
-                                      "numSamples": 4,
-                                      "classDistribution": {
+                                      "numTrainSamples": 4,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 1,
                                         "foliage": 0,
@@ -686,8 +686,8 @@
                                         {
                                           "id": 9,
                                           "impurity": 0,
-                                          "numSamples": 3,
-                                          "classDistribution": {
+                                          "numTrainSamples": 3,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 0,
                                             "foliage": 0,
@@ -702,8 +702,8 @@
                                         {
                                           "id": 10,
                                           "impurity": 0,
-                                          "numSamples": 1,
-                                          "classDistribution": {
+                                          "numTrainSamples": 1,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 1,
                                             "foliage": 0,
@@ -725,8 +725,8 @@
                                   "featureType": "numerical",
                                   "threshold": 0.77407408,
                                   "impurity": 0.5525298876947229,
-                                  "numSamples": 182,
-                                  "classDistribution": {
+                                  "numTrainSamples": 182,
+                                  "trainClassDistribution": {
                                     "brickface": 4,
                                     "cement": 18,
                                     "foliage": 51,
@@ -743,8 +743,8 @@
                                       "featureType": "numerical",
                                       "threshold": 145.5,
                                       "impurity": 0.4141274238227147,
-                                      "numSamples": 114,
-                                      "classDistribution": {
+                                      "numTrainSamples": 114,
+                                      "trainClassDistribution": {
                                         "brickface": 4,
                                         "cement": 18,
                                         "foliage": 7,
@@ -761,8 +761,8 @@
                                           "featureType": "numerical",
                                           "threshold": 39,
                                           "impurity": 0.26349030470914114,
-                                          "numSamples": 95,
-                                          "classDistribution": {
+                                          "numTrainSamples": 95,
+                                          "trainClassDistribution": {
                                             "brickface": 1,
                                             "cement": 7,
                                             "foliage": 6,
@@ -779,8 +779,8 @@
                                               "featureType": "numerical",
                                               "threshold": 11.074073499999999,
                                               "impurity": 0.375,
-                                              "numSamples": 4,
-                                              "classDistribution": {
+                                              "numTrainSamples": 4,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 0,
                                                 "foliage": 3,
@@ -794,8 +794,8 @@
                                                 {
                                                   "id": 15,
                                                   "impurity": 0,
-                                                  "numSamples": 3,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 3,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 0,
                                                     "foliage": 3,
@@ -810,8 +810,8 @@
                                                 {
                                                   "id": 16,
                                                   "impurity": 0,
-                                                  "numSamples": 1,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 1,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 0,
                                                     "foliage": 0,
@@ -831,8 +831,8 @@
                                               "featureType": "numerical",
                                               "threshold": -13.7222225,
                                               "impurity": 0.22002173650525303,
-                                              "numSamples": 91,
-                                              "classDistribution": {
+                                              "numTrainSamples": 91,
+                                              "trainClassDistribution": {
                                                 "brickface": 1,
                                                 "cement": 7,
                                                 "foliage": 3,
@@ -849,8 +849,8 @@
                                                   "featureType": "numerical",
                                                   "threshold": 76,
                                                   "impurity": 0.625,
-                                                  "numSamples": 4,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 4,
+                                                  "trainClassDistribution": {
                                                     "brickface": 1,
                                                     "cement": 0,
                                                     "foliage": 2,
@@ -864,8 +864,8 @@
                                                     {
                                                       "id": 19,
                                                       "impurity": 0,
-                                                      "numSamples": 2,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 2,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 0,
                                                         "foliage": 2,
@@ -883,8 +883,8 @@
                                                       "featureType": "numerical",
                                                       "threshold": 124.5,
                                                       "impurity": 0.5,
-                                                      "numSamples": 2,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 2,
+                                                      "trainClassDistribution": {
                                                         "brickface": 1,
                                                         "cement": 0,
                                                         "foliage": 0,
@@ -898,8 +898,8 @@
                                                         {
                                                           "id": 21,
                                                           "impurity": 0,
-                                                          "numSamples": 1,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 1,
+                                                          "trainClassDistribution": {
                                                             "brickface": 1,
                                                             "cement": 0,
                                                             "foliage": 0,
@@ -914,8 +914,8 @@
                                                         {
                                                           "id": 22,
                                                           "impurity": 0,
-                                                          "numSamples": 1,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 1,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 0,
                                                             "foliage": 0,
@@ -937,8 +937,8 @@
                                                   "featureType": "numerical",
                                                   "threshold": 4.361110999999999,
                                                   "impurity": 0.16884661117717004,
-                                                  "numSamples": 87,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 87,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 7,
                                                     "foliage": 1,
@@ -955,8 +955,8 @@
                                                       "featureType": "numerical",
                                                       "threshold": 9.1111115,
                                                       "impurity": 0.11451516954193952,
-                                                      "numSamples": 82,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 82,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 5,
                                                         "foliage": 0,
@@ -973,8 +973,8 @@
                                                           "featureType": "numerical",
                                                           "threshold": 122,
                                                           "impurity": 0.09388812680993741,
-                                                          "numSamples": 81,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 81,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 4,
                                                             "foliage": 0,
@@ -991,8 +991,8 @@
                                                               "featureType": "numerical",
                                                               "threshold": -5.6111111000000005,
                                                               "impurity": 0.03224939532383764,
-                                                              "numSamples": 61,
-                                                              "classDistribution": {
+                                                              "numTrainSamples": 61,
+                                                              "trainClassDistribution": {
                                                                 "brickface": 0,
                                                                 "cement": 1,
                                                                 "foliage": 0,
@@ -1006,8 +1006,8 @@
                                                                 {
                                                                   "id": 27,
                                                                   "impurity": 0,
-                                                                  "numSamples": 59,
-                                                                  "classDistribution": {
+                                                                  "numTrainSamples": 59,
+                                                                  "trainClassDistribution": {
                                                                     "brickface": 0,
                                                                     "cement": 0,
                                                                     "foliage": 0,
@@ -1025,8 +1025,8 @@
                                                                   "featureType": "numerical",
                                                                   "threshold": 143.5,
                                                                   "impurity": 0.5,
-                                                                  "numSamples": 2,
-                                                                  "classDistribution": {
+                                                                  "numTrainSamples": 2,
+                                                                  "trainClassDistribution": {
                                                                     "brickface": 0,
                                                                     "cement": 1,
                                                                     "foliage": 0,
@@ -1040,8 +1040,8 @@
                                                                     {
                                                                       "id": 29,
                                                                       "impurity": 0,
-                                                                      "numSamples": 1,
-                                                                      "classDistribution": {
+                                                                      "numTrainSamples": 1,
+                                                                      "trainClassDistribution": {
                                                                         "brickface": 0,
                                                                         "cement": 1,
                                                                         "foliage": 0,
@@ -1056,8 +1056,8 @@
                                                                     {
                                                                       "id": 30,
                                                                       "impurity": 0,
-                                                                      "numSamples": 1,
-                                                                      "classDistribution": {
+                                                                      "numTrainSamples": 1,
+                                                                      "trainClassDistribution": {
                                                                         "brickface": 0,
                                                                         "cement": 0,
                                                                         "foliage": 0,
@@ -1079,8 +1079,8 @@
                                                               "featureType": "numerical",
                                                               "threshold": 128.5,
                                                               "impurity": 0.2550000000000001,
-                                                              "numSamples": 20,
-                                                              "classDistribution": {
+                                                              "numTrainSamples": 20,
+                                                              "trainClassDistribution": {
                                                                 "brickface": 0,
                                                                 "cement": 3,
                                                                 "foliage": 0,
@@ -1094,8 +1094,8 @@
                                                                 {
                                                                   "id": 32,
                                                                   "impurity": 0,
-                                                                  "numSamples": 2,
-                                                                  "classDistribution": {
+                                                                  "numTrainSamples": 2,
+                                                                  "trainClassDistribution": {
                                                                     "brickface": 0,
                                                                     "cement": 2,
                                                                     "foliage": 0,
@@ -1113,8 +1113,8 @@
                                                                   "featureType": "numerical",
                                                                   "threshold": 2.138889,
                                                                   "impurity": 0.1049382716049383,
-                                                                  "numSamples": 18,
-                                                                  "classDistribution": {
+                                                                  "numTrainSamples": 18,
+                                                                  "trainClassDistribution": {
                                                                     "brickface": 0,
                                                                     "cement": 1,
                                                                     "foliage": 0,
@@ -1128,8 +1128,8 @@
                                                                     {
                                                                       "id": 34,
                                                                       "impurity": 0,
-                                                                      "numSamples": 15,
-                                                                      "classDistribution": {
+                                                                      "numTrainSamples": 15,
+                                                                      "trainClassDistribution": {
                                                                         "brickface": 0,
                                                                         "cement": 0,
                                                                         "foliage": 0,
@@ -1147,8 +1147,8 @@
                                                                       "featureType": "numerical",
                                                                       "threshold": 188.5,
                                                                       "impurity": 0.4444444444444444,
-                                                                      "numSamples": 3,
-                                                                      "classDistribution": {
+                                                                      "numTrainSamples": 3,
+                                                                      "trainClassDistribution": {
                                                                         "brickface": 0,
                                                                         "cement": 1,
                                                                         "foliage": 0,
@@ -1162,8 +1162,8 @@
                                                                         {
                                                                           "id": 36,
                                                                           "impurity": 0,
-                                                                          "numSamples": 2,
-                                                                          "classDistribution": {
+                                                                          "numTrainSamples": 2,
+                                                                          "trainClassDistribution": {
                                                                             "brickface": 0,
                                                                             "cement": 0,
                                                                             "foliage": 0,
@@ -1178,8 +1178,8 @@
                                                                         {
                                                                           "id": 37,
                                                                           "impurity": 0,
-                                                                          "numSamples": 1,
-                                                                          "classDistribution": {
+                                                                          "numTrainSamples": 1,
+                                                                          "trainClassDistribution": {
                                                                             "brickface": 0,
                                                                             "cement": 1,
                                                                             "foliage": 0,
@@ -1202,8 +1202,8 @@
                                                         {
                                                           "id": 38,
                                                           "impurity": 0,
-                                                          "numSamples": 1,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 1,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 1,
                                                             "foliage": 0,
@@ -1223,8 +1223,8 @@
                                                       "featureType": "numerical",
                                                       "threshold": 5.66666615,
                                                       "impurity": 0.6399999999999999,
-                                                      "numSamples": 5,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 5,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 2,
                                                         "foliage": 1,
@@ -1241,8 +1241,8 @@
                                                           "featureType": "numerical",
                                                           "threshold": 0.055555555,
                                                           "impurity": 0.4444444444444445,
-                                                          "numSamples": 3,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 3,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 2,
                                                             "foliage": 1,
@@ -1256,8 +1256,8 @@
                                                             {
                                                               "id": 41,
                                                               "impurity": 0,
-                                                              "numSamples": 2,
-                                                              "classDistribution": {
+                                                              "numTrainSamples": 2,
+                                                              "trainClassDistribution": {
                                                                 "brickface": 0,
                                                                 "cement": 2,
                                                                 "foliage": 0,
@@ -1272,8 +1272,8 @@
                                                             {
                                                               "id": 42,
                                                               "impurity": 0,
-                                                              "numSamples": 1,
-                                                              "classDistribution": {
+                                                              "numTrainSamples": 1,
+                                                              "trainClassDistribution": {
                                                                 "brickface": 0,
                                                                 "cement": 0,
                                                                 "foliage": 1,
@@ -1290,8 +1290,8 @@
                                                         {
                                                           "id": 43,
                                                           "impurity": 0,
-                                                          "numSamples": 2,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 2,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 0,
                                                             "foliage": 0,
@@ -1317,8 +1317,8 @@
                                           "featureType": "numerical",
                                           "threshold": 0.7222223000000001,
                                           "impurity": 0.592797783933518,
-                                          "numSamples": 19,
-                                          "classDistribution": {
+                                          "numTrainSamples": 19,
+                                          "trainClassDistribution": {
                                             "brickface": 3,
                                             "cement": 11,
                                             "foliage": 1,
@@ -1335,8 +1335,8 @@
                                               "featureType": "numerical",
                                               "threshold": 121.5,
                                               "impurity": 0.59375,
-                                              "numSamples": 8,
-                                              "classDistribution": {
+                                              "numTrainSamples": 8,
+                                              "trainClassDistribution": {
                                                 "brickface": 3,
                                                 "cement": 0,
                                                 "foliage": 1,
@@ -1353,8 +1353,8 @@
                                                   "featureType": "numerical",
                                                   "threshold": 147.5,
                                                   "impurity": 0.375,
-                                                  "numSamples": 4,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 4,
+                                                  "trainClassDistribution": {
                                                     "brickface": 3,
                                                     "cement": 0,
                                                     "foliage": 1,
@@ -1368,8 +1368,8 @@
                                                     {
                                                       "id": 47,
                                                       "impurity": 0,
-                                                      "numSamples": 1,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 1,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 0,
                                                         "foliage": 1,
@@ -1384,8 +1384,8 @@
                                                     {
                                                       "id": 48,
                                                       "impurity": 0,
-                                                      "numSamples": 3,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 3,
+                                                      "trainClassDistribution": {
                                                         "brickface": 3,
                                                         "cement": 0,
                                                         "foliage": 0,
@@ -1402,8 +1402,8 @@
                                                 {
                                                   "id": 49,
                                                   "impurity": 0,
-                                                  "numSamples": 4,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 4,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 0,
                                                     "foliage": 0,
@@ -1420,8 +1420,8 @@
                                             {
                                               "id": 50,
                                               "impurity": 0,
-                                              "numSamples": 11,
-                                              "classDistribution": {
+                                              "numTrainSamples": 11,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 11,
                                                 "foliage": 0,
@@ -1443,8 +1443,8 @@
                                       "featureType": "numerical",
                                       "threshold": -2.0861055000000004,
                                       "impurity": 0.45674740484429066,
-                                      "numSamples": 68,
-                                      "classDistribution": {
+                                      "numTrainSamples": 68,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 0,
                                         "foliage": 44,
@@ -1461,8 +1461,8 @@
                                           "featureType": "numerical",
                                           "threshold": 132.5,
                                           "impurity": 0.2603550295857988,
-                                          "numSamples": 52,
-                                          "classDistribution": {
+                                          "numTrainSamples": 52,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 0,
                                             "foliage": 44,
@@ -1479,8 +1479,8 @@
                                               "featureType": "numerical",
                                               "threshold": 9.5370365,
                                               "impurity": 0.05401234567901242,
-                                              "numSamples": 36,
-                                              "classDistribution": {
+                                              "numTrainSamples": 36,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 0,
                                                 "foliage": 35,
@@ -1494,8 +1494,8 @@
                                                 {
                                                   "id": 54,
                                                   "impurity": 0,
-                                                  "numSamples": 35,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 35,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 0,
                                                     "foliage": 35,
@@ -1510,8 +1510,8 @@
                                                 {
                                                   "id": 55,
                                                   "impurity": 0,
-                                                  "numSamples": 1,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 1,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 0,
                                                     "foliage": 0,
@@ -1531,8 +1531,8 @@
                                               "featureType": "numerical",
                                               "threshold": 134.5,
                                               "impurity": 0.4921875,
-                                              "numSamples": 16,
-                                              "classDistribution": {
+                                              "numTrainSamples": 16,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 0,
                                                 "foliage": 9,
@@ -1546,8 +1546,8 @@
                                                 {
                                                   "id": 57,
                                                   "impurity": 0,
-                                                  "numSamples": 3,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 3,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 0,
                                                     "foliage": 0,
@@ -1565,8 +1565,8 @@
                                                   "featureType": "numerical",
                                                   "threshold": 244.5,
                                                   "impurity": 0.42603550295857984,
-                                                  "numSamples": 13,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 13,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 0,
                                                     "foliage": 9,
@@ -1583,8 +1583,8 @@
                                                       "featureType": "numerical",
                                                       "threshold": 109.5,
                                                       "impurity": 0.2975206611570247,
-                                                      "numSamples": 11,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 11,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 0,
                                                         "foliage": 9,
@@ -1601,8 +1601,8 @@
                                                           "featureType": "numerical",
                                                           "threshold": 0.7592592499999999,
                                                           "impurity": 0.48,
-                                                          "numSamples": 5,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 5,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 0,
                                                             "foliage": 3,
@@ -1616,8 +1616,8 @@
                                                             {
                                                               "id": 61,
                                                               "impurity": 0,
-                                                              "numSamples": 3,
-                                                              "classDistribution": {
+                                                              "numTrainSamples": 3,
+                                                              "trainClassDistribution": {
                                                                 "brickface": 0,
                                                                 "cement": 0,
                                                                 "foliage": 3,
@@ -1632,8 +1632,8 @@
                                                             {
                                                               "id": 62,
                                                               "impurity": 0,
-                                                              "numSamples": 2,
-                                                              "classDistribution": {
+                                                              "numTrainSamples": 2,
+                                                              "trainClassDistribution": {
                                                                 "brickface": 0,
                                                                 "cement": 0,
                                                                 "foliage": 0,
@@ -1650,8 +1650,8 @@
                                                         {
                                                           "id": 63,
                                                           "impurity": 0,
-                                                          "numSamples": 6,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 6,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 0,
                                                             "foliage": 6,
@@ -1668,8 +1668,8 @@
                                                     {
                                                       "id": 64,
                                                       "impurity": 0,
-                                                      "numSamples": 2,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 2,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 0,
                                                         "foliage": 0,
@@ -1690,8 +1690,8 @@
                                         {
                                           "id": 65,
                                           "impurity": 0,
-                                          "numSamples": 16,
-                                          "classDistribution": {
+                                          "numTrainSamples": 16,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 0,
                                             "foliage": 0,
@@ -1715,8 +1715,8 @@
                               "featureType": "numerical",
                               "threshold": -2.2385552,
                               "impurity": 0.18147877607337062,
-                              "numSamples": 111,
-                              "classDistribution": {
+                              "numTrainSamples": 111,
+                              "trainClassDistribution": {
                                 "brickface": 0,
                                 "cement": 100,
                                 "foliage": 9,
@@ -1730,8 +1730,8 @@
                                 {
                                   "id": 67,
                                   "impurity": 0,
-                                  "numSamples": 9,
-                                  "classDistribution": {
+                                  "numTrainSamples": 9,
+                                  "trainClassDistribution": {
                                     "brickface": 0,
                                     "cement": 0,
                                     "foliage": 9,
@@ -1749,8 +1749,8 @@
                                   "featureType": "numerical",
                                   "threshold": -2.17182925,
                                   "impurity": 0.03844675124951948,
-                                  "numSamples": 102,
-                                  "classDistribution": {
+                                  "numTrainSamples": 102,
+                                  "trainClassDistribution": {
                                     "brickface": 0,
                                     "cement": 100,
                                     "foliage": 0,
@@ -1767,8 +1767,8 @@
                                       "featureType": "numerical",
                                       "threshold": 196.5,
                                       "impurity": 0.4444444444444444,
-                                      "numSamples": 3,
-                                      "classDistribution": {
+                                      "numTrainSamples": 3,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 1,
                                         "foliage": 0,
@@ -1782,8 +1782,8 @@
                                         {
                                           "id": 70,
                                           "impurity": 0,
-                                          "numSamples": 2,
-                                          "classDistribution": {
+                                          "numTrainSamples": 2,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 0,
                                             "foliage": 0,
@@ -1798,8 +1798,8 @@
                                         {
                                           "id": 71,
                                           "impurity": 0,
-                                          "numSamples": 1,
-                                          "classDistribution": {
+                                          "numTrainSamples": 1,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 1,
                                             "foliage": 0,
@@ -1816,8 +1816,8 @@
                                     {
                                       "id": 72,
                                       "impurity": 0,
-                                      "numSamples": 99,
-                                      "classDistribution": {
+                                      "numTrainSamples": 99,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 99,
                                         "foliage": 0,
@@ -1841,8 +1841,8 @@
                           "featureType": "numerical",
                           "threshold": 0.28390284499999996,
                           "impurity": 0.35014081246865486,
-                          "numSamples": 161,
-                          "classDistribution": {
+                          "numTrainSamples": 161,
+                          "trainClassDistribution": {
                             "brickface": 128,
                             "cement": 11,
                             "foliage": 4,
@@ -1859,8 +1859,8 @@
                               "featureType": "numerical",
                               "threshold": 0.38888907,
                               "impurity": 0.5650887573964497,
-                              "numSamples": 26,
-                              "classDistribution": {
+                              "numTrainSamples": 26,
+                              "trainClassDistribution": {
                                 "brickface": 0,
                                 "cement": 11,
                                 "foliage": 2,
@@ -1877,8 +1877,8 @@
                                   "featureType": "numerical",
                                   "threshold": 115.5,
                                   "impurity": 0.23111111111111104,
-                                  "numSamples": 15,
-                                  "classDistribution": {
+                                  "numTrainSamples": 15,
+                                  "trainClassDistribution": {
                                     "brickface": 0,
                                     "cement": 0,
                                     "foliage": 2,
@@ -1892,8 +1892,8 @@
                                     {
                                       "id": 76,
                                       "impurity": 0,
-                                      "numSamples": 2,
-                                      "classDistribution": {
+                                      "numTrainSamples": 2,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 0,
                                         "foliage": 2,
@@ -1908,8 +1908,8 @@
                                     {
                                       "id": 77,
                                       "impurity": 0,
-                                      "numSamples": 13,
-                                      "classDistribution": {
+                                      "numTrainSamples": 13,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 0,
                                         "foliage": 0,
@@ -1926,8 +1926,8 @@
                                 {
                                   "id": 78,
                                   "impurity": 0,
-                                  "numSamples": 11,
-                                  "classDistribution": {
+                                  "numTrainSamples": 11,
+                                  "trainClassDistribution": {
                                     "brickface": 0,
                                     "cement": 11,
                                     "foliage": 0,
@@ -1947,8 +1947,8 @@
                               "featureType": "numerical",
                               "threshold": -4.9444443499999995,
                               "impurity": 0.0994238683127571,
-                              "numSamples": 135,
-                              "classDistribution": {
+                              "numTrainSamples": 135,
+                              "trainClassDistribution": {
                                 "brickface": 128,
                                 "cement": 0,
                                 "foliage": 2,
@@ -1965,8 +1965,8 @@
                                   "featureType": "numerical",
                                   "threshold": 3.611111,
                                   "impurity": 0.0449857234426899,
-                                  "numSamples": 131,
-                                  "classDistribution": {
+                                  "numTrainSamples": 131,
+                                  "trainClassDistribution": {
                                     "brickface": 128,
                                     "cement": 0,
                                     "foliage": 2,
@@ -1983,8 +1983,8 @@
                                       "featureType": "numerical",
                                       "threshold": 2.9722225499999997,
                                       "impurity": 0.015383690883961312,
-                                      "numSamples": 129,
-                                      "classDistribution": {
+                                      "numTrainSamples": 129,
+                                      "trainClassDistribution": {
                                         "brickface": 128,
                                         "cement": 0,
                                         "foliage": 1,
@@ -1998,8 +1998,8 @@
                                         {
                                           "id": 82,
                                           "impurity": 0,
-                                          "numSamples": 126,
-                                          "classDistribution": {
+                                          "numTrainSamples": 126,
+                                          "trainClassDistribution": {
                                             "brickface": 126,
                                             "cement": 0,
                                             "foliage": 0,
@@ -2017,8 +2017,8 @@
                                           "featureType": "numerical",
                                           "threshold": 85,
                                           "impurity": 0.4444444444444445,
-                                          "numSamples": 3,
-                                          "classDistribution": {
+                                          "numTrainSamples": 3,
+                                          "trainClassDistribution": {
                                             "brickface": 2,
                                             "cement": 0,
                                             "foliage": 1,
@@ -2032,8 +2032,8 @@
                                             {
                                               "id": 84,
                                               "impurity": 0,
-                                              "numSamples": 1,
-                                              "classDistribution": {
+                                              "numTrainSamples": 1,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 0,
                                                 "foliage": 1,
@@ -2048,8 +2048,8 @@
                                             {
                                               "id": 85,
                                               "impurity": 0,
-                                              "numSamples": 2,
-                                              "classDistribution": {
+                                              "numTrainSamples": 2,
+                                              "trainClassDistribution": {
                                                 "brickface": 2,
                                                 "cement": 0,
                                                 "foliage": 0,
@@ -2071,8 +2071,8 @@
                                       "featureType": "numerical",
                                       "threshold": 47.5,
                                       "impurity": 0.5,
-                                      "numSamples": 2,
-                                      "classDistribution": {
+                                      "numTrainSamples": 2,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 0,
                                         "foliage": 1,
@@ -2086,8 +2086,8 @@
                                         {
                                           "id": 87,
                                           "impurity": 0,
-                                          "numSamples": 1,
-                                          "classDistribution": {
+                                          "numTrainSamples": 1,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 0,
                                             "foliage": 0,
@@ -2102,8 +2102,8 @@
                                         {
                                           "id": 88,
                                           "impurity": 0,
-                                          "numSamples": 1,
-                                          "classDistribution": {
+                                          "numTrainSamples": 1,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 0,
                                             "foliage": 1,
@@ -2122,8 +2122,8 @@
                                 {
                                   "id": 89,
                                   "impurity": 0,
-                                  "numSamples": 4,
-                                  "classDistribution": {
+                                  "numTrainSamples": 4,
+                                  "trainClassDistribution": {
                                     "brickface": 0,
                                     "cement": 0,
                                     "foliage": 0,
@@ -2147,8 +2147,8 @@
                       "featureType": "numerical",
                       "threshold": 23.222222000000002,
                       "impurity": 0.05752595155709339,
-                      "numSamples": 136,
-                      "classDistribution": {
+                      "numTrainSamples": 136,
+                      "trainClassDistribution": {
                         "brickface": 0,
                         "cement": 2,
                         "foliage": 0,
@@ -2165,8 +2165,8 @@
                           "featureType": "numerical",
                           "threshold": 163.5,
                           "impurity": 0.5,
-                          "numSamples": 4,
-                          "classDistribution": {
+                          "numTrainSamples": 4,
+                          "trainClassDistribution": {
                             "brickface": 0,
                             "cement": 2,
                             "foliage": 0,
@@ -2180,8 +2180,8 @@
                             {
                               "id": 92,
                               "impurity": 0,
-                              "numSamples": 2,
-                              "classDistribution": {
+                              "numTrainSamples": 2,
+                              "trainClassDistribution": {
                                 "brickface": 0,
                                 "cement": 2,
                                 "foliage": 0,
@@ -2196,8 +2196,8 @@
                             {
                               "id": 93,
                               "impurity": 0,
-                              "numSamples": 2,
-                              "classDistribution": {
+                              "numTrainSamples": 2,
+                              "trainClassDistribution": {
                                 "brickface": 0,
                                 "cement": 0,
                                 "foliage": 0,
@@ -2214,8 +2214,8 @@
                         {
                           "id": 94,
                           "impurity": 0,
-                          "numSamples": 132,
-                          "classDistribution": {
+                          "numTrainSamples": 132,
+                          "trainClassDistribution": {
                             "brickface": 0,
                             "cement": 0,
                             "foliage": 0,
@@ -2234,8 +2234,8 @@
                 {
                   "id": 95,
                   "impurity": 0,
-                  "numSamples": 130,
-                  "classDistribution": {
+                  "numTrainSamples": 130,
+                  "trainClassDistribution": {
                     "brickface": 0,
                     "cement": 0,
                     "foliage": 0,
@@ -2252,8 +2252,8 @@
             {
               "id": 96,
               "impurity": 0,
-              "numSamples": 132,
-              "classDistribution": {
+              "numTrainSamples": 132,
+              "trainClassDistribution": {
                 "brickface": 0,
                 "cement": 0,
                 "foliage": 0,
@@ -2273,8 +2273,8 @@
           "featureType": "numerical",
           "threshold": 71.240741,
           "impurity": 0.857142857142857,
-          "numSamples": 924,
-          "classDistribution": {
+          "numTrainSamples": 924,
+          "trainClassDistribution": {
             "brickface": 132,
             "cement": 132,
             "foliage": 132,
@@ -2291,8 +2291,8 @@
               "featureType": "numerical",
               "threshold": 0.6435302,
               "impurity": 0.8333333333333333,
-              "numSamples": 792,
-              "classDistribution": {
+              "numTrainSamples": 792,
+              "trainClassDistribution": {
                 "brickface": 132,
                 "cement": 132,
                 "foliage": 132,
@@ -2309,8 +2309,8 @@
                   "featureType": "numerical",
                   "threshold": 160.5,
                   "impurity": 0.7999999999999998,
-                  "numSamples": 660,
-                  "classDistribution": {
+                  "numTrainSamples": 660,
+                  "trainClassDistribution": {
                     "brickface": 132,
                     "cement": 132,
                     "foliage": 132,
@@ -2327,8 +2327,8 @@
                       "featureType": "numerical",
                       "threshold": 22.5555565,
                       "impurity": 0.75,
-                      "numSamples": 528,
-                      "classDistribution": {
+                      "numTrainSamples": 528,
+                      "trainClassDistribution": {
                         "brickface": 132,
                         "cement": 132,
                         "foliage": 132,
@@ -2345,8 +2345,8 @@
                           "featureType": "numerical",
                           "threshold": 17.222222000000002,
                           "impurity": 0.6778966567759928,
-                          "numSamples": 389,
-                          "classDistribution": {
+                          "numTrainSamples": 389,
+                          "trainClassDistribution": {
                             "brickface": 132,
                             "cement": 7,
                             "foliage": 122,
@@ -2363,8 +2363,8 @@
                               "featureType": "numerical",
                               "threshold": 127.5,
                               "impurity": 0.5731231900200491,
-                              "numSamples": 268,
-                              "classDistribution": {
+                              "numTrainSamples": 268,
+                              "trainClassDistribution": {
                                 "brickface": 19,
                                 "cement": 3,
                                 "foliage": 119,
@@ -2381,8 +2381,8 @@
                                   "featureType": "numerical",
                                   "threshold": 1.4444444,
                                   "impurity": 0.3134413332643237,
-                                  "numSamples": 139,
-                                  "classDistribution": {
+                                  "numTrainSamples": 139,
+                                  "trainClassDistribution": {
                                     "brickface": 12,
                                     "cement": 2,
                                     "foliage": 114,
@@ -2399,8 +2399,8 @@
                                       "featureType": "numerical",
                                       "threshold": 148,
                                       "impurity": 0.22307692307692317,
-                                      "numSamples": 130,
-                                      "classDistribution": {
+                                      "numTrainSamples": 130,
+                                      "trainClassDistribution": {
                                         "brickface": 3,
                                         "cement": 2,
                                         "foliage": 114,
@@ -2417,8 +2417,8 @@
                                           "featureType": "numerical",
                                           "threshold": 15.277778000000001,
                                           "impurity": 0.1519250780437045,
-                                          "numSamples": 124,
-                                          "classDistribution": {
+                                          "numTrainSamples": 124,
+                                          "trainClassDistribution": {
                                             "brickface": 2,
                                             "cement": 2,
                                             "foliage": 114,
@@ -2435,8 +2435,8 @@
                                               "featureType": "numerical",
                                               "threshold": -2.141419,
                                               "impurity": 0.08448753462603874,
-                                              "numSamples": 114,
-                                              "classDistribution": {
+                                              "numTrainSamples": 114,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 1,
                                                 "foliage": 109,
@@ -2450,8 +2450,8 @@
                                                 {
                                                   "id": 10,
                                                   "impurity": 0,
-                                                  "numSamples": 83,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 83,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 0,
                                                     "foliage": 83,
@@ -2469,8 +2469,8 @@
                                                   "featureType": "numerical",
                                                   "threshold": -2.1268255500000004,
                                                   "impurity": 0.27887617065556697,
-                                                  "numSamples": 31,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 31,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 1,
                                                     "foliage": 26,
@@ -2484,8 +2484,8 @@
                                                     {
                                                       "id": 12,
                                                       "impurity": 0,
-                                                      "numSamples": 2,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 2,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 0,
                                                         "foliage": 0,
@@ -2503,8 +2503,8 @@
                                                       "featureType": "numerical",
                                                       "threshold": 0.055555555,
                                                       "impurity": 0.19024970273483938,
-                                                      "numSamples": 29,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 29,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 1,
                                                         "foliage": 26,
@@ -2521,8 +2521,8 @@
                                                           "featureType": "numerical",
                                                           "threshold": 0.61111111,
                                                           "impurity": 0.13265306122448978,
-                                                          "numSamples": 28,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 28,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 0,
                                                             "foliage": 26,
@@ -2536,8 +2536,8 @@
                                                             {
                                                               "id": 15,
                                                               "impurity": 0,
-                                                              "numSamples": 21,
-                                                              "classDistribution": {
+                                                              "numTrainSamples": 21,
+                                                              "trainClassDistribution": {
                                                                 "brickface": 0,
                                                                 "cement": 0,
                                                                 "foliage": 21,
@@ -2555,8 +2555,8 @@
                                                               "featureType": "numerical",
                                                               "threshold": 0.417548935,
                                                               "impurity": 0.40816326530612246,
-                                                              "numSamples": 7,
-                                                              "classDistribution": {
+                                                              "numTrainSamples": 7,
+                                                              "trainClassDistribution": {
                                                                 "brickface": 0,
                                                                 "cement": 0,
                                                                 "foliage": 5,
@@ -2570,8 +2570,8 @@
                                                                 {
                                                                   "id": 17,
                                                                   "impurity": 0,
-                                                                  "numSamples": 2,
-                                                                  "classDistribution": {
+                                                                  "numTrainSamples": 2,
+                                                                  "trainClassDistribution": {
                                                                     "brickface": 0,
                                                                     "cement": 0,
                                                                     "foliage": 0,
@@ -2586,8 +2586,8 @@
                                                                 {
                                                                   "id": 18,
                                                                   "impurity": 0,
-                                                                  "numSamples": 5,
-                                                                  "classDistribution": {
+                                                                  "numTrainSamples": 5,
+                                                                  "trainClassDistribution": {
                                                                     "brickface": 0,
                                                                     "cement": 0,
                                                                     "foliage": 5,
@@ -2606,8 +2606,8 @@
                                                         {
                                                           "id": 19,
                                                           "impurity": 0,
-                                                          "numSamples": 1,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 1,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 1,
                                                             "foliage": 0,
@@ -2631,8 +2631,8 @@
                                               "featureType": "numerical",
                                               "threshold": 2.33333295,
                                               "impurity": 0.6599999999999999,
-                                              "numSamples": 10,
-                                              "classDistribution": {
+                                              "numTrainSamples": 10,
+                                              "trainClassDistribution": {
                                                 "brickface": 2,
                                                 "cement": 1,
                                                 "foliage": 5,
@@ -2649,8 +2649,8 @@
                                                   "featureType": "numerical",
                                                   "threshold": 59.5,
                                                   "impurity": 0.625,
-                                                  "numSamples": 4,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 4,
+                                                  "trainClassDistribution": {
                                                     "brickface": 2,
                                                     "cement": 1,
                                                     "foliage": 0,
@@ -2664,8 +2664,8 @@
                                                     {
                                                       "id": 22,
                                                       "impurity": 0,
-                                                      "numSamples": 2,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 2,
+                                                      "trainClassDistribution": {
                                                         "brickface": 2,
                                                         "cement": 0,
                                                         "foliage": 0,
@@ -2683,8 +2683,8 @@
                                                       "featureType": "numerical",
                                                       "threshold": 107,
                                                       "impurity": 0.5,
-                                                      "numSamples": 2,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 2,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 1,
                                                         "foliage": 0,
@@ -2698,8 +2698,8 @@
                                                         {
                                                           "id": 24,
                                                           "impurity": 0,
-                                                          "numSamples": 1,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 1,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 0,
                                                             "foliage": 0,
@@ -2714,8 +2714,8 @@
                                                         {
                                                           "id": 25,
                                                           "impurity": 0,
-                                                          "numSamples": 1,
-                                                          "classDistribution": {
+                                                          "numTrainSamples": 1,
+                                                          "trainClassDistribution": {
                                                             "brickface": 0,
                                                             "cement": 1,
                                                             "foliage": 0,
@@ -2737,8 +2737,8 @@
                                                   "featureType": "numerical",
                                                   "threshold": 1.4982453,
                                                   "impurity": 0.2777777777777777,
-                                                  "numSamples": 6,
-                                                  "classDistribution": {
+                                                  "numTrainSamples": 6,
+                                                  "trainClassDistribution": {
                                                     "brickface": 0,
                                                     "cement": 0,
                                                     "foliage": 5,
@@ -2752,8 +2752,8 @@
                                                     {
                                                       "id": 27,
                                                       "impurity": 0,
-                                                      "numSamples": 1,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 1,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 0,
                                                         "foliage": 0,
@@ -2768,8 +2768,8 @@
                                                     {
                                                       "id": 28,
                                                       "impurity": 0,
-                                                      "numSamples": 5,
-                                                      "classDistribution": {
+                                                      "numTrainSamples": 5,
+                                                      "trainClassDistribution": {
                                                         "brickface": 0,
                                                         "cement": 0,
                                                         "foliage": 5,
@@ -2793,8 +2793,8 @@
                                           "featureType": "numerical",
                                           "threshold": 38,
                                           "impurity": 0.2777777777777777,
-                                          "numSamples": 6,
-                                          "classDistribution": {
+                                          "numTrainSamples": 6,
+                                          "trainClassDistribution": {
                                             "brickface": 1,
                                             "cement": 0,
                                             "foliage": 0,
@@ -2808,8 +2808,8 @@
                                             {
                                               "id": 30,
                                               "impurity": 0,
-                                              "numSamples": 1,
-                                              "classDistribution": {
+                                              "numTrainSamples": 1,
+                                              "trainClassDistribution": {
                                                 "brickface": 1,
                                                 "cement": 0,
                                                 "foliage": 0,
@@ -2824,8 +2824,8 @@
                                             {
                                               "id": 31,
                                               "impurity": 0,
-                                              "numSamples": 5,
-                                              "classDistribution": {
+                                              "numTrainSamples": 5,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 0,
                                                 "foliage": 0,
@@ -2844,8 +2844,8 @@
                                     {
                                       "id": 32,
                                       "impurity": 0,
-                                      "numSamples": 9,
-                                      "classDistribution": {
+                                      "numTrainSamples": 9,
+                                      "trainClassDistribution": {
                                         "brickface": 9,
                                         "cement": 0,
                                         "foliage": 0,
@@ -2865,8 +2865,8 @@
                                   "featureType": "numerical",
                                   "threshold": 1.666666705,
                                   "impurity": 0.1868878072231236,
-                                  "numSamples": 129,
-                                  "classDistribution": {
+                                  "numTrainSamples": 129,
+                                  "trainClassDistribution": {
                                     "brickface": 7,
                                     "cement": 1,
                                     "foliage": 5,
@@ -2883,8 +2883,8 @@
                                       "featureType": "numerical",
                                       "threshold": 0.846043775,
                                       "impurity": 0.09419510884170923,
-                                      "numSamples": 122,
-                                      "classDistribution": {
+                                      "numTrainSamples": 122,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 1,
                                         "foliage": 5,
@@ -2901,8 +2901,8 @@
                                           "featureType": "numerical",
                                           "threshold": 156.5,
                                           "impurity": 0.017697704081632626,
-                                          "numSamples": 112,
-                                          "classDistribution": {
+                                          "numTrainSamples": 112,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 1,
                                             "foliage": 0,
@@ -2916,8 +2916,8 @@
                                             {
                                               "id": 36,
                                               "impurity": 0,
-                                              "numSamples": 111,
-                                              "classDistribution": {
+                                              "numTrainSamples": 111,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 0,
                                                 "foliage": 0,
@@ -2932,8 +2932,8 @@
                                             {
                                               "id": 37,
                                               "impurity": 0,
-                                              "numSamples": 1,
-                                              "classDistribution": {
+                                              "numTrainSamples": 1,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 1,
                                                 "foliage": 0,
@@ -2953,8 +2953,8 @@
                                           "featureType": "numerical",
                                           "threshold": -2.0828184,
                                           "impurity": 0.5,
-                                          "numSamples": 10,
-                                          "classDistribution": {
+                                          "numTrainSamples": 10,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 0,
                                             "foliage": 5,
@@ -2968,8 +2968,8 @@
                                             {
                                               "id": 39,
                                               "impurity": 0,
-                                              "numSamples": 5,
-                                              "classDistribution": {
+                                              "numTrainSamples": 5,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 0,
                                                 "foliage": 5,
@@ -2984,8 +2984,8 @@
                                             {
                                               "id": 40,
                                               "impurity": 0,
-                                              "numSamples": 5,
-                                              "classDistribution": {
+                                              "numTrainSamples": 5,
+                                              "trainClassDistribution": {
                                                 "brickface": 0,
                                                 "cement": 0,
                                                 "foliage": 0,
@@ -3004,8 +3004,8 @@
                                     {
                                       "id": 41,
                                       "impurity": 0,
-                                      "numSamples": 7,
-                                      "classDistribution": {
+                                      "numTrainSamples": 7,
+                                      "trainClassDistribution": {
                                         "brickface": 7,
                                         "cement": 0,
                                         "foliage": 0,
@@ -3027,8 +3027,8 @@
                               "featureType": "numerical",
                               "threshold": -12.6666665,
                               "impurity": 0.12608428386039205,
-                              "numSamples": 121,
-                              "classDistribution": {
+                              "numTrainSamples": 121,
+                              "trainClassDistribution": {
                                 "brickface": 113,
                                 "cement": 4,
                                 "foliage": 3,
@@ -3045,8 +3045,8 @@
                                   "featureType": "numerical",
                                   "threshold": 38.666668,
                                   "impurity": 0.017389966143428748,
-                                  "numSamples": 114,
-                                  "classDistribution": {
+                                  "numTrainSamples": 114,
+                                  "trainClassDistribution": {
                                     "brickface": 113,
                                     "cement": 0,
                                     "foliage": 1,
@@ -3060,8 +3060,8 @@
                                     {
                                       "id": 44,
                                       "impurity": 0,
-                                      "numSamples": 113,
-                                      "classDistribution": {
+                                      "numTrainSamples": 113,
+                                      "trainClassDistribution": {
                                         "brickface": 113,
                                         "cement": 0,
                                         "foliage": 0,
@@ -3076,8 +3076,8 @@
                                     {
                                       "id": 45,
                                       "impurity": 0,
-                                      "numSamples": 1,
-                                      "classDistribution": {
+                                      "numTrainSamples": 1,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 0,
                                         "foliage": 1,
@@ -3097,8 +3097,8 @@
                                   "featureType": "numerical",
                                   "threshold": 124,
                                   "impurity": 0.5714285714285715,
-                                  "numSamples": 7,
-                                  "classDistribution": {
+                                  "numTrainSamples": 7,
+                                  "trainClassDistribution": {
                                     "brickface": 0,
                                     "cement": 4,
                                     "foliage": 2,
@@ -3115,8 +3115,8 @@
                                       "featureType": "numerical",
                                       "threshold": 127.5,
                                       "impurity": 0.4444444444444445,
-                                      "numSamples": 3,
-                                      "classDistribution": {
+                                      "numTrainSamples": 3,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 0,
                                         "foliage": 2,
@@ -3130,8 +3130,8 @@
                                         {
                                           "id": 48,
                                           "impurity": 0,
-                                          "numSamples": 2,
-                                          "classDistribution": {
+                                          "numTrainSamples": 2,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 0,
                                             "foliage": 2,
@@ -3146,8 +3146,8 @@
                                         {
                                           "id": 49,
                                           "impurity": 0,
-                                          "numSamples": 1,
-                                          "classDistribution": {
+                                          "numTrainSamples": 1,
+                                          "trainClassDistribution": {
                                             "brickface": 0,
                                             "cement": 0,
                                             "foliage": 0,
@@ -3164,8 +3164,8 @@
                                     {
                                       "id": 50,
                                       "impurity": 0,
-                                      "numSamples": 4,
-                                      "classDistribution": {
+                                      "numTrainSamples": 4,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 4,
                                         "foliage": 0,
@@ -3189,8 +3189,8 @@
                           "featureType": "numerical",
                           "threshold": -2.1812953999999998,
                           "impurity": 0.18529061642772127,
-                          "numSamples": 139,
-                          "classDistribution": {
+                          "numTrainSamples": 139,
+                          "trainClassDistribution": {
                             "brickface": 0,
                             "cement": 125,
                             "foliage": 10,
@@ -3207,8 +3207,8 @@
                               "featureType": "numerical",
                               "threshold": 5.536857749999999,
                               "impurity": 0.48,
-                              "numSamples": 15,
-                              "classDistribution": {
+                              "numTrainSamples": 15,
+                              "trainClassDistribution": {
                                 "brickface": 0,
                                 "cement": 1,
                                 "foliage": 10,
@@ -3225,8 +3225,8 @@
                                   "featureType": "numerical",
                                   "threshold": 188.5,
                                   "impurity": 0.31999999999999984,
-                                  "numSamples": 5,
-                                  "classDistribution": {
+                                  "numTrainSamples": 5,
+                                  "trainClassDistribution": {
                                     "brickface": 0,
                                     "cement": 1,
                                     "foliage": 0,
@@ -3240,8 +3240,8 @@
                                     {
                                       "id": 54,
                                       "impurity": 0,
-                                      "numSamples": 4,
-                                      "classDistribution": {
+                                      "numTrainSamples": 4,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 0,
                                         "foliage": 0,
@@ -3256,8 +3256,8 @@
                                     {
                                       "id": 55,
                                       "impurity": 0,
-                                      "numSamples": 1,
-                                      "classDistribution": {
+                                      "numTrainSamples": 1,
+                                      "trainClassDistribution": {
                                         "brickface": 0,
                                         "cement": 1,
                                         "foliage": 0,
@@ -3274,8 +3274,8 @@
                                 {
                                   "id": 56,
                                   "impurity": 0,
-                                  "numSamples": 10,
-                                  "classDistribution": {
+                                  "numTrainSamples": 10,
+                                  "trainClassDistribution": {
                                     "brickface": 0,
                                     "cement": 0,
                                     "foliage": 10,
@@ -3292,8 +3292,8 @@
                             {
                               "id": 57,
                               "impurity": 0,
-                              "numSamples": 124,
-                              "classDistribution": {
+                              "numTrainSamples": 124,
+                              "trainClassDistribution": {
                                 "brickface": 0,
                                 "cement": 124,
                                 "foliage": 0,
@@ -3312,8 +3312,8 @@
                     {
                       "id": 58,
                       "impurity": 0,
-                      "numSamples": 132,
-                      "classDistribution": {
+                      "numTrainSamples": 132,
+                      "trainClassDistribution": {
                         "brickface": 0,
                         "cement": 0,
                         "foliage": 0,
@@ -3330,8 +3330,8 @@
                 {
                   "id": 59,
                   "impurity": 0,
-                  "numSamples": 132,
-                  "classDistribution": {
+                  "numTrainSamples": 132,
+                  "trainClassDistribution": {
                     "brickface": 0,
                     "cement": 0,
                     "foliage": 0,
@@ -3348,8 +3348,8 @@
             {
               "id": 60,
               "impurity": 0,
-              "numSamples": 132,
-              "classDistribution": {
+              "numTrainSamples": 132,
+              "trainClassDistribution": {
                 "brickface": 0,
                 "cement": 0,
                 "foliage": 0,
@@ -3556,8 +3556,8 @@
             "musty"
           ],
           "impurity": 0.4993408757396449,
-          "numSamples": 3250,
-          "classDistribution": {
+          "numTrainSamples": 3250,
+          "trainClassDistribution": {
             "poisonous": 1566,
             "edible": 1684
           },
@@ -3566,8 +3566,8 @@
             {
               "id": 1,
               "impurity": 0,
-              "numSamples": 114,
-              "classDistribution": {
+              "numTrainSamples": 114,
+              "trainClassDistribution": {
                 "poisonous": 114,
                 "edible": 0
               },
@@ -3577,8 +3577,8 @@
             {
               "id": 2,
               "impurity": 0,
-              "numSamples": 160,
-              "classDistribution": {
+              "numTrainSamples": 160,
+              "trainClassDistribution": {
                 "poisonous": 0,
                 "edible": 160
               },
@@ -3588,8 +3588,8 @@
             {
               "id": 3,
               "impurity": 0,
-              "numSamples": 153,
-              "classDistribution": {
+              "numTrainSamples": 153,
+              "trainClassDistribution": {
                 "poisonous": 0,
                 "edible": 153
               },
@@ -3611,8 +3611,8 @@
                 "yellow"
               ],
               "impurity": 0.06915736438248854,
-              "numSamples": 1422,
-              "classDistribution": {
+              "numTrainSamples": 1422,
+              "trainClassDistribution": {
                 "poisonous": 51,
                 "edible": 1371
               },
@@ -3621,8 +3621,8 @@
                 {
                   "id": 5,
                   "impurity": 0,
-                  "numSamples": 521,
-                  "classDistribution": {
+                  "numTrainSamples": 521,
+                  "trainClassDistribution": {
                     "poisonous": 0,
                     "edible": 521
                   },
@@ -3632,8 +3632,8 @@
                 {
                   "id": 6,
                   "impurity": 0,
-                  "numSamples": 541,
-                  "classDistribution": {
+                  "numTrainSamples": 541,
+                  "trainClassDistribution": {
                     "poisonous": 0,
                     "edible": 541
                   },
@@ -3643,8 +3643,8 @@
                 {
                   "id": 7,
                   "impurity": 0,
-                  "numSamples": 29,
-                  "classDistribution": {
+                  "numTrainSamples": 29,
+                  "trainClassDistribution": {
                     "poisonous": 29,
                     "edible": 0
                   },
@@ -3662,8 +3662,8 @@
                     "silky"
                   ],
                   "impurity": 0.16346522282382336,
-                  "numSamples": 245,
-                  "classDistribution": {
+                  "numTrainSamples": 245,
+                  "trainClassDistribution": {
                     "poisonous": 22,
                     "edible": 223
                   },
@@ -3672,8 +3672,8 @@
                     {
                       "id": 9,
                       "impurity": 0,
-                      "numSamples": 9,
-                      "classDistribution": {
+                      "numTrainSamples": 9,
+                      "trainClassDistribution": {
                         "poisonous": 0,
                         "edible": 9
                       },
@@ -3691,8 +3691,8 @@
                         "fibrous"
                       ],
                       "impurity": 0.03657266309170182,
-                      "numSamples": 161,
-                      "classDistribution": {
+                      "numTrainSamples": 161,
+                      "trainClassDistribution": {
                         "poisonous": 3,
                         "edible": 158
                       },
@@ -3701,8 +3701,8 @@
                         {
                           "id": 11,
                           "impurity": 0,
-                          "numSamples": 68,
-                          "classDistribution": {
+                          "numTrainSamples": 68,
+                          "trainClassDistribution": {
                             "poisonous": 0,
                             "edible": 68
                           },
@@ -3722,8 +3722,8 @@
                             "white"
                           ],
                           "impurity": 0.03702385190459245,
-                          "numSamples": 53,
-                          "classDistribution": {
+                          "numTrainSamples": 53,
+                          "trainClassDistribution": {
                             "poisonous": 1,
                             "edible": 52
                           },
@@ -3732,8 +3732,8 @@
                             {
                               "id": 13,
                               "impurity": 0,
-                              "numSamples": 10,
-                              "classDistribution": {
+                              "numTrainSamples": 10,
+                              "trainClassDistribution": {
                                 "poisonous": 0,
                                 "edible": 10
                               },
@@ -3743,8 +3743,8 @@
                             {
                               "id": 14,
                               "impurity": 0,
-                              "numSamples": 9,
-                              "classDistribution": {
+                              "numTrainSamples": 9,
+                              "trainClassDistribution": {
                                 "poisonous": 0,
                                 "edible": 9
                               },
@@ -3754,8 +3754,8 @@
                             {
                               "id": 15,
                               "impurity": 0,
-                              "numSamples": 13,
-                              "classDistribution": {
+                              "numTrainSamples": 13,
+                              "trainClassDistribution": {
                                 "poisonous": 0,
                                 "edible": 13
                               },
@@ -3765,8 +3765,8 @@
                             {
                               "id": 16,
                               "impurity": 0,
-                              "numSamples": 16,
-                              "classDistribution": {
+                              "numTrainSamples": 16,
+                              "trainClassDistribution": {
                                 "poisonous": 0,
                                 "edible": 16
                               },
@@ -3776,8 +3776,8 @@
                             {
                               "id": 17,
                               "impurity": 0,
-                              "numSamples": 4,
-                              "classDistribution": {
+                              "numTrainSamples": 4,
+                              "trainClassDistribution": {
                                 "poisonous": 0,
                                 "edible": 4
                               },
@@ -3787,8 +3787,8 @@
                             {
                               "id": 18,
                               "impurity": 0,
-                              "numSamples": 1,
-                              "classDistribution": {
+                              "numTrainSamples": 1,
+                              "trainClassDistribution": {
                                 "poisonous": 1,
                                 "edible": 0
                               },
@@ -3800,8 +3800,8 @@
                         {
                           "id": 19,
                           "impurity": 0,
-                          "numSamples": 2,
-                          "classDistribution": {
+                          "numTrainSamples": 2,
+                          "trainClassDistribution": {
                             "poisonous": 2,
                             "edible": 0
                           },
@@ -3811,8 +3811,8 @@
                         {
                           "id": 20,
                           "impurity": 0,
-                          "numSamples": 38,
-                          "classDistribution": {
+                          "numTrainSamples": 38,
+                          "trainClassDistribution": {
                             "poisonous": 0,
                             "edible": 38
                           },
@@ -3830,8 +3830,8 @@
                         "broad"
                       ],
                       "impurity": 0.28733459357277885,
-                      "numSamples": 23,
-                      "classDistribution": {
+                      "numTrainSamples": 23,
+                      "trainClassDistribution": {
                         "poisonous": 19,
                         "edible": 4
                       },
@@ -3840,8 +3840,8 @@
                         {
                           "id": 22,
                           "impurity": 0,
-                          "numSamples": 19,
-                          "classDistribution": {
+                          "numTrainSamples": 19,
+                          "trainClassDistribution": {
                             "poisonous": 19,
                             "edible": 0
                           },
@@ -3851,8 +3851,8 @@
                         {
                           "id": 23,
                           "impurity": 0,
-                          "numSamples": 4,
-                          "classDistribution": {
+                          "numTrainSamples": 4,
+                          "trainClassDistribution": {
                             "poisonous": 0,
                             "edible": 4
                           },
@@ -3864,8 +3864,8 @@
                     {
                       "id": 24,
                       "impurity": 0,
-                      "numSamples": 52,
-                      "classDistribution": {
+                      "numTrainSamples": 52,
+                      "trainClassDistribution": {
                         "poisonous": 0,
                         "edible": 52
                       },
@@ -3877,8 +3877,8 @@
                 {
                   "id": 25,
                   "impurity": 0,
-                  "numSamples": 23,
-                  "classDistribution": {
+                  "numTrainSamples": 23,
+                  "trainClassDistribution": {
                     "poisonous": 0,
                     "edible": 23
                   },
@@ -3888,8 +3888,8 @@
                 {
                   "id": 26,
                   "impurity": 0,
-                  "numSamples": 22,
-                  "classDistribution": {
+                  "numTrainSamples": 22,
+                  "trainClassDistribution": {
                     "poisonous": 0,
                     "edible": 22
                   },
@@ -3899,8 +3899,8 @@
                 {
                   "id": 27,
                   "impurity": 0,
-                  "numSamples": 22,
-                  "classDistribution": {
+                  "numTrainSamples": 22,
+                  "trainClassDistribution": {
                     "poisonous": 0,
                     "edible": 22
                   },
@@ -3910,8 +3910,8 @@
                 {
                   "id": 28,
                   "impurity": 0,
-                  "numSamples": 19,
-                  "classDistribution": {
+                  "numTrainSamples": 19,
+                  "trainClassDistribution": {
                     "poisonous": 0,
                     "edible": 19
                   },
@@ -3923,8 +3923,8 @@
             {
               "id": 29,
               "impurity": 0,
-              "numSamples": 872,
-              "classDistribution": {
+              "numTrainSamples": 872,
+              "trainClassDistribution": {
                 "poisonous": 872,
                 "edible": 0
               },
@@ -3934,8 +3934,8 @@
             {
               "id": 30,
               "impurity": 0,
-              "numSamples": 72,
-              "classDistribution": {
+              "numTrainSamples": 72,
+              "trainClassDistribution": {
                 "poisonous": 72,
                 "edible": 0
               },
@@ -3945,8 +3945,8 @@
             {
               "id": 31,
               "impurity": 0,
-              "numSamples": 209,
-              "classDistribution": {
+              "numTrainSamples": 209,
+              "trainClassDistribution": {
                 "poisonous": 209,
                 "edible": 0
               },
@@ -3956,8 +3956,8 @@
             {
               "id": 32,
               "impurity": 0,
-              "numSamples": 234,
-              "classDistribution": {
+              "numTrainSamples": 234,
+              "trainClassDistribution": {
                 "poisonous": 234,
                 "edible": 0
               },
@@ -3967,8 +3967,8 @@
             {
               "id": 33,
               "impurity": 0,
-              "numSamples": 14,
-              "classDistribution": {
+              "numTrainSamples": 14,
+              "trainClassDistribution": {
                 "poisonous": 14,
                 "edible": 0
               },

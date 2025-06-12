@@ -11,7 +11,16 @@ const shiftLinksAtTarget = ( node, targetValues ) => {
 
   let shifts = new Object();
 
+  // console.log(`targetValues: ${targetValues}`)
+
+  for (let index = 0; index < targetValues.length; index++) {
+    console.log(`node.data.trainClassDistribution[targetValues[${index}]]: ${node.data.trainClassDistribution[targetValues[index]]}`);
+  }    
+  console.log(`node.data.numTrainSamples: ${node.data.numTrainSamples}`);
+
   shifts[targetValues[0]] = (node.data.trainClassDistribution[targetValues[0]] - node.data.numTrainSamples)/ 2;
+
+  console.log(`shifts[targetValues[0]]: ${shifts[targetValues[0]]}`)
   // first (leftmost) link is shifted to the right by half its width; for all others
   // the shift amount is computed as the shift amount of the previous (left "neighbour") 
   // link plus half the width of the previous link (left "neighbour") plus half its own width
@@ -21,6 +30,9 @@ const shiftLinksAtTarget = ( node, targetValues ) => {
                               + node.data.trainClassDistribution[targetValues[k-1]]
                             ) / 2;
   }
+
+  // console.log(`shifts dict: values ${Object.values(shifts)}`)
+
   return shifts;
 };
 
@@ -70,19 +82,31 @@ const shiftLinksAtSource = ( node, targetValues ) => {
  * x-coordinates (such that the links do not overlap at their start and end points).
  */  
 export const computeShiftedLinks = ( root, targetValues, linkWidthFactor ) => {
+
   const linksShifted = [];
+
   root.links().forEach( (link) => {
     targetValues.forEach( (cn) => {
+
+      console.log(`link.source.x: ${link.source.x}, linkWidthFactor: ${linkWidthFactor}, shiftLinksAtSource(link.source,targetValues)[cn][link.target.data.id]: ${shiftLinksAtSource(link.source,targetValues)[cn][link.target.data.id]}`);
+      console.log("link.source");
+      console.log(link.source);
+      console.log("targetValues");
+      console.log(targetValues);
+      console.log(typeof(targetValues[0]))
+      console.log(`link.target.data.id: ${link.target.data.id}`);
+      console.log("shiftLinksAtTarget(link.target,targetValues):");
+      console.log(shiftLinksAtTarget(link.target,targetValues));
+      console.log(Object.keys(shiftLinksAtTarget(link.target,targetValues)))
+
       linksShifted.push({ 
         // source coordinates, shifted x
         x0: link.source.x 
-            + linkWidthFactor *
-              shiftLinksAtSource(link.source,targetValues)[cn][link.target.data.id], 
+            + linkWidthFactor * shiftLinksAtSource(link.source,targetValues)[cn][link.target.data.id], 
         y0: link.source.y, 
         // target coordinates, shifted x
         x1: link.target.x 
-            + linkWidthFactor *
-              shiftLinksAtTarget(link.target,targetValues)[cn], 
+            + linkWidthFactor * shiftLinksAtTarget(link.target,targetValues)[cn], 
         y1: link.target.y,
         // associated class label
         classLabel: cn,
@@ -117,6 +141,8 @@ export const computeShiftedLinks = ( root, targetValues, linkWidthFactor ) => {
     }
     );  
   });
+  // console.log("linksShifted: ");
+  // console.log(linksShifted);
   return linksShifted;
 };
 

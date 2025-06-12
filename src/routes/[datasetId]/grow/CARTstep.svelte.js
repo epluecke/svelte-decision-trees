@@ -151,9 +151,11 @@ export class DecisionTree {
     const targetValues = this.targetValues;
 
     let trainSamples;
+    let testSamples;
 
     if (currentNode) {
       trainSamples = currentNode.trainSamples;
+      testSamples = currentNode.testSamples;
     } else {
       error(404, {message: 'Invalid id: decision tree does not contain a node with id ' + splitNodeId + '.'});
     }
@@ -166,6 +168,7 @@ export class DecisionTree {
     const thresholds = {};
     const weightedGinis = {};
     const trainSplitResults = {};
+    const testSplitResults = {};
 
     /* DETERMINE BEST SPLIT ATTRIBUTE / SPLIT ATTRIBUTE OPTIONS IN weightedGinis */
     // Iterate through candidates for best split attribute and compute respective optimal split point
@@ -177,6 +180,9 @@ export class DecisionTree {
       console.log(feature.name);
       console.log("Type: ");
       console.log(feature.type);
+      console.log("Attribute values: ");
+      console.log("- on train set: " + getAttributeValues(trainSamples,feature.name) + ` type: ${typeof(getAttributeValues(trainSamples,feature.name)[0])}`);
+      console.log("- according to properties file: " + catFeatureValues[feature.name] + ` type: ${typeof(getAttributeValues(trainSamples,feature.name)[0])}`);
      
       let split;
 
@@ -192,8 +198,8 @@ export class DecisionTree {
         }
         else if (feature.type === "numerical") {
           // binary splits only
-          console.log(`Calling determineOptimalSplit(trainSamples, ${feature.name}, ${target}, targetValues):`);
-          split = determineOptimalSplit(trainSamples, feature.name, target, targetValues);
+          console.log(`Calling determineOptimalSplit(trainSamples, testSamples, ${feature.name}, ${target}, targetValues):`);
+          split = determineOptimalSplit(trainSamples, testSamples, feature.name, target, targetValues);
           thresholds[feature.name] = split.threshold;
           /* console.log(feature.type + " attribute --> using 'determineOptimalSplit' method."); */
         } 
@@ -209,6 +215,7 @@ export class DecisionTree {
       
         weightedGinis[feature.name] = split.weightedGini;
         trainSplitResults[feature.name] = split.trainSplitResult;
+        testSplitResults[feature.name] = split.testSplitResult;
       }
       else {
         console.log(`Cannot split on "${feature.name}" since it has the same value for all trainSamples in this node.`)
@@ -221,13 +228,15 @@ export class DecisionTree {
     const suggestedSplit = {
       featureName: result[0],
       threshold: thresholds[result[0]],
-      subsets: trainSplitResults[result[0]] // array containing the subset of trainSamples for each (potential) child node
+      trainSubsets: trainSplitResults[result[0]], // array containing the subset of trainSamples for each (potential) child node
+      testSubsets: testSplitResults[result[0]] // array containing the subset of testSamples for each (potential) child node
     };
 
     return {
       weightedGinis,
       thresholds,
       trainSplitResults,
+      testSplitResults,
       suggestedSplit
     };
   }
@@ -248,10 +257,11 @@ export class DecisionTree {
     const targetValues = this.targetValues;
     const catFeatureValues = this.catFeatureValues;
 
-    let trainSamples;
+    let trainSamples, testSamples;
 
     if (currentNode) {
       trainSamples = currentNode.trainSamples;
+      testSamples = currentNode.testSamples;
     } else {
       error(404, {message: 'Invalid id: decision tree does not contain a node with id ' + splitNodeId + '.'});
     }
@@ -264,6 +274,7 @@ export class DecisionTree {
     const thresholds = {};
     const weightedGinis = {};
     const trainSplitResults = {};
+    const testSplitResults = {};
 
     /* DETERMINE BEST SPLIT ATTRIBUTE / SPLIT ATTRIBUTE OPTIONS IN weightedGinis */
     // Iterate through candidates for best split attribute and compute respective optimal split point
@@ -284,14 +295,14 @@ export class DecisionTree {
         if (feature.type === "categorical") {
           // "special" binary splits, splitting off one attribute value at a time
           console.log(`Calling determineOptimalSplit(trainSamples, ${feature.name}, ${target}, targetValues):`);
-          split = determineOptimalSplitBinaryCat(trainSamples, feature.name, catFeatureValues[feature.name], target, targetValues);
+          split = determineOptimalSplitBinaryCat(trainSamples, testSamples, feature.name, catFeatureValues[feature.name], target, targetValues);
           thresholds[feature.name] = split.threshold;
           console.log(feature.type + " attribute --> using 'determineOptimalSplitBinaryCat' method.");
         }
         else if (feature.type === "numerical") {
           // binary splits only
           console.log(`Calling determineOptimalSplit(trainSamples, ${feature.name}, ${target}, targetValues):`);
-          split = determineOptimalSplit(trainSamples, feature.name, target, targetValues);
+          split = determineOptimalSplit(trainSamples, testSamples, feature.name, target, targetValues);
           thresholds[feature.name] = split.threshold;
           /* console.log(feature.type + " attribute --> using 'determineOptimalSplit' method."); */
         } 
@@ -307,6 +318,7 @@ export class DecisionTree {
       
         weightedGinis[feature.name] = split.weightedGini;
         trainSplitResults[feature.name] = split.trainSplitResult;
+        testSplitResults[feature.name] = split.testSplitResult;
       }
       else {
         console.log(`Cannot split on "${feature.name}" since it has the same value for all trainSamples in this node.`)
@@ -319,13 +331,15 @@ export class DecisionTree {
     const suggestedSplit = {
       featureName: result[0],
       threshold: thresholds[result[0]],
-      subsets: trainSplitResults[result[0]] // array containing the subset of trainSamples for each (potential) child node
+      trainSubsets: trainSplitResults[result[0]], // array containing the subset of trainSamples for each (potential) child node
+      testSubsets: testSplitResults[result[0]] // array containing the subset of testSamples for each (potential) child node
     };
 
     return {
       weightedGinis,
       thresholds,
       trainSplitResults,
+      testSplitResults,
       suggestedSplit
     };
   }
@@ -351,8 +365,7 @@ export class DecisionTree {
     const targetValues = this.targetValues;
     const catFeatureValues = this.catFeatureValues;
 
-    let trainSamples;
-    let testSamples;
+    let trainSamples, testSamples;
 
     if (!currentNode) {
 
@@ -370,17 +383,20 @@ export class DecisionTree {
       currentNode.featureType = this.features.find(f => f.name === feature).type;
       currentNode.threshold = threshold;
     
-      // Determine result of the split (array containing the subset of trainSamples for each child node)
-      let trainSplitResult;
+      // Determine result of the split (array containing the subset of trainSamples/testSamples for each child node)
+      let split;
 
       if (currentNode.featureType === "categorical") {
+
+        console.log(`Values for categorical feature ${feature}: ${catFeatureValues[feature]}`);
+
         // n-ary splits, where n is the number of values the current categorical attribute can take
-        trainSplitResult = weightedGiniCategorical(trainSamples, testSamples, feature, catFeatureValues[feature], target, targetValues).trainSplitResult;
+        split = weightedGiniCategorical(trainSamples, testSamples, feature, catFeatureValues[feature], target, targetValues);
         /* console.log(feature.type + " attribute --> using 'weightedGini' method."); */
       }
       else if (currentNode.featureType === "numerical") {
         // binary splits only
-        trainSplitResult = weightedGiniNumerical(trainSamples, testSamples, feature, threshold, target, targetValues).trainSplitResult;
+        split = weightedGiniNumerical(trainSamples, testSamples, feature, threshold, target, targetValues);
         /* console.log(feature.type + " attribute --> using 'determineOptimalSplit' method."); */
       }
       else {
@@ -414,12 +430,19 @@ export class DecisionTree {
       // each subset produced by the optimal training data split gets its associated child node 
       // (note that some of these subsets may be empty!)
 
-      let trainSubsetClassDistribution;
+      let trainSplitResult = split.trainSplitResult;
+      let testSplitResult = split.testSplitResult;
+      let trainSubsetClassDistribution, testSubsetClassDistribution;
+
+      console.log(`trainSplitResult.length === testSplitResult.length: ${trainSplitResult.length === testSplitResult.length}`);
 
       for (let i = 0; i < trainSplitResult.length; i++) {
 
         const trainSubset = trainSplitResult[i];
         trainSubsetClassDistribution = computeValueCounts(trainSubset, target, targetValues);
+
+        const testSubset = testSplitResult[i];
+        testSubsetClassDistribution = computeValueCounts(testSubset, target, targetValues);
 
         /* console.log("Creating a new child node with id " + this.nextFreeId); */
         children.push(
@@ -436,6 +459,12 @@ export class DecisionTree {
             trainSubset.length, 
             // trainClassDistribution
             trainSubsetClassDistribution,
+            // testSamples - may be empty
+            testSubset,
+            // numTestSamples - may be 0
+            testSubset.length, 
+            // testClassDistribution
+            testSubsetClassDistribution,
             // classLabel - majority class label in trainSubset if trainSubset is NOT empty, 
             //              else majority class label in parent
             trainSubset.length ? getMax(trainSubsetClassDistribution)[0] : getMax(currentNode.trainClassDistribution)[0] ,
@@ -472,8 +501,9 @@ export class DecisionTree {
     const currentNode = this.findNode(splitNodeId);
     const target = this.target;
     const targetValues = this.targetValues;
+    // const catFeatureValues = this.catFeatureValues;
 
-    let trainSamples;
+    let trainSamples, testSamples;
 
     if (!currentNode) {
 
@@ -482,6 +512,7 @@ export class DecisionTree {
     } else {
 
       trainSamples = currentNode.trainSamples;
+      testSamples = currentNode.testSamples;
 
       // set remaining "primitive" properties of currentNode (only those that depend on the chosen split are left,
       // i.e. feature, featureType, threshold, children -- children array is set later)
@@ -490,17 +521,17 @@ export class DecisionTree {
       currentNode.featureType = this.features.find(f => f.name === feature).type;
       currentNode.threshold = threshold;
     
-      // Determine result of the split (array containing the subset of trainSamples for each child node)
-      let trainSplitResult;
+      // Determine result of the split (array containing the subset of trainSamples/testSamples for each child node)
+      let split;
 
       if (currentNode.featureType === "categorical") {
         // "special" binary splits, splitting off a single attribute value
-        trainSplitResult = weightedGiniBinaryCategorical(trainSamples, testSamples, feature, threshold, target, targetValues).trainSplitResult;
+        split = weightedGiniBinaryCategorical(trainSamples, testSamples, feature, threshold, target, targetValues);
         /* console.log(feature.type + " attribute --> using 'weightedGini' method."); */
       }
       else if (currentNode.featureType === "numerical") {
         // binary splits only
-        trainSplitResult = weightedGiniNumerical(trainSamples, testSamples, feature, threshold, target, targetValues).trainSplitResult;
+        split = weightedGiniNumerical(trainSamples, testSamples, feature, threshold, target, targetValues);
         /* console.log(feature.type + " attribute --> using 'determineOptimalSplit' method."); */
       }
       else {
@@ -546,12 +577,19 @@ export class DecisionTree {
       // each subset produced by the optimal split gets its associated child node
       // (note that some of these subsets may be empty!)
 
-      let trainSubsetClassDistribution;
+      let trainSplitResult = split.trainSplitResult;
+      let testSplitResult = split.testSplitResult;
+      let trainSubsetClassDistribution, testSubsetClassDistribution;
+
+      console.log(`trainSplitResult.length === testSplitResult.length: ${trainSplitResult.length === testSplitResult.length}`);
 
       for (let i = 0; i < trainSplitResult.length; i++) {
 
         const trainSubset = trainSplitResult[i];
         trainSubsetClassDistribution = computeValueCounts(trainSubset, target, targetValues);
+
+        const testSubset = testSplitResult[i];
+        testSubsetClassDistribution = computeValueCounts(testSubset, target, targetValues);
 
         /* console.log("Creating a new child node with id " + this.nextFreeId); */
         children.push(
@@ -568,6 +606,12 @@ export class DecisionTree {
             trainSubset.length, 
             // trainClassDistribution
             trainSubsetClassDistribution,
+            // testSamples - may be empty
+            testSubset,
+            // numTestSamples - may be 0
+            testSubset.length, 
+            // testClassDistribution
+            testSubsetClassDistribution,
             // classLabel - majority class label in trainSubset if trainSubset is NOT empty, 
             //              else majority class label in parent
             trainSubset.length ? getMax(trainSubsetClassDistribution)[0] : getMax(currentNode.trainClassDistribution)[0] ,
