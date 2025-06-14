@@ -41,7 +41,8 @@ const shiftLinksAtTarget = ( node, targetValues ) => {
  * ids of the node's children as second-level keys, and the shift amount 
  * (ignoring the linkWidthFactor) for the respective parts of the links as values.
  */
-const shiftLinksAtSource = ( node, targetValues ) => {
+// const shiftLinksAtSource = ( node, targetValues ) => {
+const shiftLinksAtSource_groupByClassLabel = ( node, targetValues ) => {
 
   let shifts = new Object();
   const children = node.children;
@@ -56,12 +57,11 @@ const shiftLinksAtSource = ( node, targetValues ) => {
             - node.data.numTrainSamples
             ) / 2;
       }
-      // else: i > 0 || j > 0
       else if (j === 0) { // && i > 0
         shifts[targetValues[i]][children[j].data.id] = 
             shifts[targetValues[i-1]][children[m-1].data.id] + (
               children[m-1].data.trainClassDistribution[targetValues[i-1]]
-              + children[0].data.trainClassDistribution[targetValues[i]]
+              + children[j].data.trainClassDistribution[targetValues[i]]
             ) / 2;
       }
       else { // j > 0 
@@ -73,6 +73,51 @@ const shiftLinksAtSource = ( node, targetValues ) => {
       }
     }    
   }
+  console.log("-------- SHIFTS ---------");
+  console.log(shifts);
+  return shifts;
+};
+
+/* parameter: node (node Object)
+ * returns: an Object that is a nested dict, with ids of the node's children as first-level keys, 
+ * targetValues as second-level keys, and the shift amount (ignoring the linkWidthFactor) 
+ * for the respective parts of the links as values.
+ */
+const shiftLinksAtSource_groupByTargetNode = ( node, targetValues ) => {
+
+  let shifts = new Object();
+  const children = node.children;
+  const n = targetValues.length;
+
+  for (let i = 0; i < children.length; i++) {
+    shifts[children[i].data.id] = new Object();
+    for (let j = 0; j < n; j++) {
+      // 1st child, 1st target value => leftmost link
+      if (i === 0 && j === 0) {
+        shifts[children[i].data.id][targetValues[j]] = (
+            children[i].data.trainClassDistribution[targetValues[j]] 
+            - node.data.numTrainSamples
+            ) / 2;
+      }
+      // 
+      else if (j === 0) { // && i > 0
+        shifts[children[i].data.id][targetValues[j]] = 
+            shifts[children[i-1].data.id][targetValues[n-1]] + (
+              children[i-1].data.trainClassDistribution[targetValues[n-1]]
+              + children[i].data.trainClassDistribution[targetValues[j]]
+            ) / 2;
+      }
+      else { // j > 0 
+        shifts[children[i].data.id][targetValues[j]] = 
+            shifts[children[i].data.id][targetValues[j-1]] + (
+              children[i].data.trainClassDistribution[targetValues[j-1]]
+              + children[i].data.trainClassDistribution[targetValues[j]]
+            ) / 2;
+      }
+    }    
+  }
+  console.log("-------- SHIFTS ---------");
+  console.log(shifts);
   return shifts;
 };
 
@@ -88,7 +133,7 @@ export const computeShiftedLinks = ( root, targetValues, linkWidthFactor ) => {
   root.links().forEach( (link) => {
     targetValues.forEach( (cn) => {
 
-      console.log(`link.source.x: ${link.source.x}, linkWidthFactor: ${linkWidthFactor}, shiftLinksAtSource(link.source,targetValues)[cn][link.target.data.id]: ${shiftLinksAtSource(link.source,targetValues)[cn][link.target.data.id]}`);
+      console.log(`link.source.x: ${link.source.x}, linkWidthFactor: ${linkWidthFactor}, shiftLinksAtSource_groupByTargetNode(link.source,targetValues)[link.target.data.id][cn]: ${shiftLinksAtSource_groupByTargetNode(link.source,targetValues)[link.target.data.id][cn]}`);
       console.log("link.source");
       console.log(link.source);
       console.log("targetValues");
@@ -101,8 +146,9 @@ export const computeShiftedLinks = ( root, targetValues, linkWidthFactor ) => {
 
       linksShifted.push({ 
         // source coordinates, shifted x
-        x0: link.source.x 
-            + linkWidthFactor * shiftLinksAtSource(link.source,targetValues)[cn][link.target.data.id], 
+        x0: link.source.x
+            + linkWidthFactor * shiftLinksAtSource_groupByTargetNode(link.source,targetValues)[link.target.data.id][cn],  
+            // + linkWidthFactor * shiftLinksAtSource_groupByClassLabel(link.source,targetValues)[cn][link.target.data.id], 
         y0: link.source.y, 
         // target coordinates, shifted x
         x1: link.target.x 
@@ -159,7 +205,8 @@ export const computeShiftedLinks_Grow = ( root, targetValues, nodeHeight, linkWi
         // source coordinates, shifted x
         x0: link.source.x 
             + linkWidthFactor *
-              shiftLinksAtSource(link.source,targetValues)[cn][link.target.data.id], 
+              shiftLinksAtSource_groupByTargetNode(link.source,targetValues)[link.target.data.id][cn], 
+              // shiftLinksAtSource_groupByClassLabel(link.source,targetValues)[cn][link.target.data.id], 
         y0: link.source.y + nodeHeight, 
         // target coordinates, shifted x
         x1: link.target.x 
