@@ -612,10 +612,25 @@
           
           
           <div class="flex-row">
-            <div>
+
+            <div id="split-preview-header-container">
               <p class="split-preview" >
                 Split Preview &ndash; Node {selectedSplitNode}
               </p>
+
+              <button type="button" id="cancel-button" 
+                      onclick={() => {
+                          cancelSplit(); 
+                          // trainSetEval = updateConfMatTrainSet();
+                          // testSetEval = updateConfMatTestSet();
+                          trainSetEval = updateConfusionMatrix(true);
+                          testSetEval = updateConfusionMatrix(false);
+                        } 
+                      } >
+                &times;
+              </button>
+            </div>
+          </div>
 
               Features:
               <ul class="split-preview">
@@ -638,20 +653,10 @@
                   </li>
                 {/each}
               </ul>
-            </div>
+            
 
-            <button type="button" id="cancel-button" 
-                    onclick={() => {
-                        cancelSplit(); 
-                        // trainSetEval = updateConfMatTrainSet();
-                        // testSetEval = updateConfMatTestSet();
-                        trainSetEval = updateConfusionMatrix(true);
-                        testSetEval = updateConfusionMatrix(false);
-                      } 
-                    } >
-              &times;
-            </button>
-          </div>
+            
+          
 
           Selected options:
           <ul class="selected-options">
@@ -680,6 +685,7 @@
 
           <!-- Dropdown menu w/ split-button -->
           <div id="splitFeatureSelector">
+
             <!-- Dropdown menu of possible split features -->
             Select split feature:
             <select bind:value={selectedSplitFeatureName}
@@ -1025,8 +1031,8 @@
   }
 
   #split-preview {
-    padding-left: 10px;
-    align-content: space-around;
+    align-content: flex-start;
+    padding: 10px 10px 10px 10px;
   }
 
   /* All elements of class "split-preview", affects <b> and <ul> in split preview column. */
@@ -1115,15 +1121,24 @@
     text-align: left;
   }
 
+  #split-preview-header-container {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    /* padding: 10px 10px 0px 10px; */
+  }
+
+
   #cancel-button {
     width: 20px; 
     height: 20px; 
+    flex: 0 0 auto;
     display: flex; 
     justify-content: center; /* Centers text horizontally */
     align-items: center;     /* Centers text vertically */ 
-    font-size: 20px;  
-    padding: 0;
-    margin: 4px;
+    font-size: 25px;  
+    padding: 0px 3px 5px 2px;
+    margin: 0;
     justify-self: end;
   }
 
