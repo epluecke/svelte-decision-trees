@@ -13,14 +13,15 @@ const shiftLinksAtTarget = ( node, targetValues ) => {
 
   // console.log(`targetValues: ${targetValues}`)
 
-  for (let index = 0; index < targetValues.length; index++) {
-    console.log(`node.data.trainClassDistribution[targetValues[${index}]]: ${node.data.trainClassDistribution[targetValues[index]]}`);
-  }    
-  console.log(`node.data.numTrainSamples: ${node.data.numTrainSamples}`);
+  // for (let index = 0; index < targetValues.length; index++) {
+  //   console.log(`node.data.trainClassDistribution[targetValues[${index}]]: ${node.data.trainClassDistribution[targetValues[index]]}`);
+  // }    
+  // console.log(`node.data.numTrainSamples: ${node.data.numTrainSamples}`);
 
   shifts[targetValues[0]] = (node.data.trainClassDistribution[targetValues[0]] - node.data.numTrainSamples)/ 2;
 
-  console.log(`shifts[targetValues[0]]: ${shifts[targetValues[0]]}`)
+  // console.log(`shifts[targetValues[0]]: ${shifts[targetValues[0]]}`)
+  
   // first (leftmost) link is shifted to the right by half its width; for all others
   // the shift amount is computed as the shift amount of the previous (left "neighbour") 
   // link plus half the width of the previous link (left "neighbour") plus half its own width
@@ -73,8 +74,9 @@ const shiftLinksAtSource_groupByClassLabel = ( node, targetValues ) => {
       }
     }    
   }
-  console.log("-------- SHIFTS ---------");
-  console.log(shifts);
+  // console.log("-------- SHIFTS ---------");
+  // console.log(shifts);
+
   return shifts;
 };
 
@@ -116,8 +118,9 @@ const shiftLinksAtSource_groupByTargetNode = ( node, targetValues ) => {
       }
     }    
   }
-  console.log("-------- SHIFTS ---------");
-  console.log(shifts);
+  // console.log("-------- SHIFTS ---------");
+  // console.log(shifts);
+
   return shifts;
 };
 
@@ -133,16 +136,16 @@ export const computeShiftedLinks = ( root, targetValues, linkWidthFactor ) => {
   root.links().forEach( (link) => {
     targetValues.forEach( (cn) => {
 
-      console.log(`link.source.x: ${link.source.x}, linkWidthFactor: ${linkWidthFactor}, shiftLinksAtSource_groupByTargetNode(link.source,targetValues)[link.target.data.id][cn]: ${shiftLinksAtSource_groupByTargetNode(link.source,targetValues)[link.target.data.id][cn]}`);
-      console.log("link.source");
-      console.log(link.source);
-      console.log("targetValues");
-      console.log(targetValues);
-      console.log(typeof(targetValues[0]))
-      console.log(`link.target.data.id: ${link.target.data.id}`);
-      console.log("shiftLinksAtTarget(link.target,targetValues):");
-      console.log(shiftLinksAtTarget(link.target,targetValues));
-      console.log(Object.keys(shiftLinksAtTarget(link.target,targetValues)))
+      // console.log(`link.source.x: ${link.source.x}, linkWidthFactor: ${linkWidthFactor}, shiftLinksAtSource_groupByTargetNode(link.source,targetValues)[link.target.data.id][cn]: ${shiftLinksAtSource_groupByTargetNode(link.source,targetValues)[link.target.data.id][cn]}`);
+      // console.log("link.source");
+      // console.log(link.source);
+      // console.log("targetValues");
+      // console.log(targetValues);
+      // console.log(typeof(targetValues[0]))
+      // console.log(`link.target.data.id: ${link.target.data.id}`);
+      // console.log("shiftLinksAtTarget(link.target,targetValues):");
+      // console.log(shiftLinksAtTarget(link.target,targetValues));
+      // console.log(Object.keys(shiftLinksAtTarget(link.target,targetValues)))
 
       linksShifted.push({ 
         // source coordinates, shifted x

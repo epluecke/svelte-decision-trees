@@ -173,8 +173,8 @@ export function weightedGiniNumerical(trainExamples, testExamples, attribute, th
 /* helper function that determines the best split point for a given continuous-valued attribute
  * on a set of examples w.r.t. categorical target (classification tree)
  *
- * new version that does _not_ save impurity and split result for all possible split points but
- * only keeps the current minimum impurity (and the corresponding split point + split result)
+ * new new version that _does_ save impurity and split result for all possible split points again...
+ * returns the resulting array of all possible splits, plus the optimal one (the one w/ lowest weighted Gini)
  */
 export function determineOptimalSplit(trainExamples, testExamples, attribute, target = "target", targetValues) {
   
@@ -190,8 +190,16 @@ export function determineOptimalSplit(trainExamples, testExamples, attribute, ta
   console.log(attributeValues);
   console.log("attributeValues.length: " + attributeValues.length);
   
-  // object bestSplit that saves properties of the best split among the ones considered so far
-  let bestSplit = {threshold: null, weightedGini: Infinity, trainSplitResult: null, testSplitResult: null};
+  // Array splits that saves the results of all possible splits – only threshold and weightedGini for each, 
+  // otherwise RAM is flooded for Mushroom dataset...
+  const splits = new Array();
+  // Object optimalSplit that saves properties of the best split among the ones considered so far
+  let optimalSplit = {
+    threshold: null, 
+    weightedGini: Infinity, 
+    trainSplitResult: null, 
+    testSplitResult: null
+  };
 
   // do binary splits only, check each midpoint between val and next entry in attributeValues
   // define subsets as leftChild = { d | d[attribute] <= val } and rightChild = { d | d[attribute] > val }
@@ -207,54 +215,85 @@ export function determineOptimalSplit(trainExamples, testExamples, attribute, ta
     console.log("Split point: " + splitPoint);   
     
     // compute weighted Gini impurity of split at current splitPoint 
-    const { weightedGini, trainSplitResult, testSplitResult } = weightedGiniNumerical(trainExamples, testExamples, attribute, splitPoint, target, targetValues);
+    // const currentSplit = {
+    //   threshold: splitPoint,
+    //   ...weightedGiniNumerical(trainExamples, testExamples, attribute, splitPoint, target, targetValues)
+    // };
 
-    // check if impurity is lower than the previous minimum: if yes, update bestSplit accordingly 
-    if (weightedGini < bestSplit.weightedGini) {
+    // console.log("currentSplit:");
+    // console.log(currentSplit);
 
-      console.log("Weighted Gini updated! Found lower impurity.")
+    const { weightedGini, trainSplitResult, testSplitResult } 
+          = weightedGiniNumerical(trainExamples, testExamples, attribute, splitPoint, target, targetValues);
+
+    const currentSplit = {
+      threshold: splitPoint,
+      weightedGini
+    };
+    
+    const count = splits.push(currentSplit);
+    console.log("number of splits in list: " + count);
+
+    console.log("pushed to array:");
+    console.log(currentSplit);
+
+    // check if impurity is lower than the previous minimum: if yes, update optimalSplit accordingly 
+    if (currentSplit.weightedGini < optimalSplit.weightedGini) {
+
+      console.log("Weighted Gini updated! Found lower impurity.");
       
-      bestSplit.threshold = splitPoint;
-      bestSplit.weightedGini = weightedGini;
-      bestSplit.trainSplitResult = trainSplitResult;
-      bestSplit.testSplitResult = testSplitResult;
+      optimalSplit = { ...currentSplit, trainSplitResult, testSplitResult };
+
+      // optimalSplit.threshold = splitPoint;
+      // optimalSplit.weightedGini = weightedGini;
+      // optimalSplit.trainSplitResult = trainSplitResult;
+      // optimalSplit.testSplitResult = testSplitResult;
 
        
       console.log("New split point: ");
       console.log(splitPoint);
       console.log("New (weighted Gini) impurity: ");   
-      console.log(weightedGini);
+      console.log(optimalSplit.weightedGini);
       console.log("New split result (left + right subset): ");
-      console.log(bestSplit.trainSplitResult);
+      console.log(optimalSplit.trainSplitResult);
       
     }
   }
 
-  return bestSplit;
+  splits.sort((a, b) => a.weightedGini - b.weightedGini);
+
+  console.log("SPLITS, SORTED BY WEIGHTED GINI, ASCENDING:")
+  console.log(splits);
+
+  return {
+    splits, 
+    optimalSplit
+  };
 }
 
 /* helper function that determines the best split point for a given categorical attribute
  * on a set of trainExamples w.r.t. categorical target (classification tree)
  *
- * very similar to the version for numerical attributes, 
+ * very similar to the version for numerical attributes
  */
 export function determineOptimalSplitBinaryCat(trainExamples, testExamples, attribute, attributeValues, target = "target", targetValues) {
   
   console.log("HELLO from determineOptimalSplitBinaryCat!");
-  /* 
-  console.log("trainExamples: ");
-  console.log(trainExamples);
- */
+  
   // get all values of the categorical attribute over the set of trainExamples, no need to sort in cat. case
   // const attributeValues = getAttributeValues(trainExamples,attribute);
-  
   console.log("Values of current attribute '" + attribute + "':");
   console.log(attributeValues);
   
-  // object bestSplit that saves properties of the best split among the ones considered so far
-  // Note: keeping the field "threshold", in the case of binary categorical splits it will contain
-  // the attribute value that is split off from the rest.
-  let bestSplit = {threshold: null, weightedGini: Infinity, trainSplitResult: null, testSplitResult: null};
+  // Array splits that saves the results of all possible splits.
+  const splits = new Array();
+  // Object optimalSplit that saves properties of the best split among the ones considered so far
+  let optimalSplit = {
+    threshold: null, 
+    weightedGini: Infinity, 
+    trainSplitResult: null, 
+    testSplitResult: null
+  };
 
   console.log("attributeValues.length: " + attributeValues.length);
 
@@ -262,40 +301,69 @@ export function determineOptimalSplitBinaryCat(trainExamples, testExamples, attr
   // define subsets as leftChild = { d | d[attribute] === value } 
   //              and rightChild = { d | d[attribute] !== value }
 
-  for (let i = 0; i < attributeValues.length - 1; i++) {
+  for (let i = 0; i < attributeValues.length; i++) {
     
     console.log("determineOptimalSplit, Iteration " + i);
       
     const splitPoint = attributeValues[i];
 
     console.log("Split point: " + splitPoint);
-    
+
+    // compute weighted Gini impurity of split at current splitPoint 
+    // const currentSplit = {
+    //   threshold: splitPoint,
+    //   ...weightedGiniBinaryCategorical(trainExamples, testExamples, attribute, splitPoint, target, targetValues)
+    // };
+
+    // console.log("currentSplit:");
+    // console.log(currentSplit);
+
     // compute weighted Gini impurity result of splitting off the value splitPoint of the given attribute
-    const { weightedGini, trainSplitResult, testSplitResult } = weightedGiniBinaryCategorical(trainExamples, testExamples, attribute, splitPoint, target, targetValues);
+    const { weightedGini, trainSplitResult, testSplitResult } = 
+       weightedGiniBinaryCategorical(trainExamples, testExamples, attribute, splitPoint, target, targetValues);
     
-    console.log("Weighted Gini coefficient: " + weightedGini);
+    const currentSplit = {
+      threshold: splitPoint,
+      weightedGini
+    };
+    
+    const count = splits.push(currentSplit);
+    console.log("number of splits in list: " + count);
 
-    // check if impurity is lower than the previous minimum: if yes, update bestSplit accordingly 
-    if (weightedGini < bestSplit.weightedGini) {
+    console.log("pushed to array:");
+    console.log(currentSplit);
 
-      console.log("Weighted Gini updated! Found lower impurity.")
+    // check if impurity is lower than the previous minimum: if yes, update optimalSplit accordingly 
+    if (currentSplit.weightedGini < optimalSplit.weightedGini) {
+
+      console.log("Weighted Gini updated! Found lower impurity.");
+
+      optimalSplit = { ...currentSplit, trainSplitResult, testSplitResult };
       
-      bestSplit.threshold = splitPoint;
-      bestSplit.weightedGini = weightedGini;
-      bestSplit.trainSplitResult = trainSplitResult;
-      bestSplit.testSplitResult = testSplitResult;
+      // optimalSplit.threshold = splitPoint;
+      // optimalSplit.weightedGini = weightedGini;
+      // optimalSplit.trainSplitResult = trainSplitResult;
+      // optimalSplit.testSplitResult = testSplitResult;
          
       console.log("New split point: ");
-      console.log(bestSplit.threshold);
+      console.log(optimalSplit.threshold);
       console.log("New (weighted Gini) impurity: ");   
-      console.log(bestSplit.weightedGini);
+      console.log(optimalSplit.weightedGini);
       console.log("New split result (left + right subset): ");
-      console.log(bestSplit.trainSplitResult);
+      console.log(optimalSplit.trainSplitResult);
       console.log("Corresponding test split result (left + right subset): ");
-      console.log(bestSplit.testSplitResult);
+      console.log(optimalSplit.testSplitResult);
       
     }
   }
 
-  return bestSplit;
+  splits.sort((a, b) => a.weightedGini - b.weightedGini);
+
+  console.log("SPLITS, SORTED BY WEIGHTED GINI, ASCENDING:")
+  console.log(splits);
+
+  return {
+    splits, 
+    optimalSplit
+  };
 }

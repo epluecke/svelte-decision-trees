@@ -1,7 +1,7 @@
 <!--JavaScript-->
 <script>
 
-  import { roundToMax2DecimalPlaces, roundToMax3DecimalPlaces } from '$lib/CART/helpers.js';
+  import { getAttributeValues, roundToMax2DecimalPlaces, roundToMax3DecimalPlaces } from '$lib/CART/helpers.js';
   import * as visTools from '$lib/vis/visToolbox.svelte.js'; // zoom and tooltips
   import { computeAccuracy, computePrecision, computeRecall, computeFScores } from '$lib/confmat/helpers.js';
   // import { computeShiftedLinks } from '$lib/linkShifting.js';
@@ -9,6 +9,7 @@
   import { DecisionTree } from './CARTstep.svelte.js';
   import Papa from 'papaparse'; // library for parsing CSV data 
   import * as d3 from 'd3';
+  import { onMount } from 'svelte';
   import pkg from 'lodash';
   const {cloneDeep} = pkg;//const { cloneDeep } = pkg;
 
@@ -61,12 +62,6 @@
   // root.each(d => nodePositions[d.data.id] = { x: d.x, y: d.y } );
 
   /* TEMPLATE LITERALS USED IN HTML PART (VIS) */  
-  
-  // Define transform template literal for nodes (g elements) (shifting)
-  // const nodeTransform = (d) => 
-        // `translate(${d.x-(nodeWidth/2)},${d.y})`;
-        // `translate(${d.x-(nodeWidth/2)},${d.y-(nodeHeight/2)})`;
-
 
   // Function that determines the label text for nodes that are _not_ the root node
   const labelText = (node) => (
@@ -134,17 +129,15 @@
     // "Pretend" to do a CART splitting step: only do the first part, i.e. determine the Objects thresholds,
     // weightedGinis(, and splitResults), without making the updates to the tree.
     // If/Else to choose method for handling categorical attributes ("special" binary vs. multiway splits)
-    if (binaryCatSplits) {
-      ({ weightedGinis, thresholds, splitResults, suggestedSplit } = 
-                                        decisionTree.CARTEvaluateFeaturesBinaryCat(splitNodeId));
-    } else { 
-      // do multiway splits on categorical features
-      ({ weightedGinis, thresholds, splitResults, suggestedSplit } = 
-                                        decisionTree.CARTEvaluateFeatures(splitNodeId));
-    }
+    ({ weightedGinis, thresholds, trainSplitResults, testSplitResults, suggestedSplit, possibleSplits } = 
+                                  decisionTree.CARTEvaluateFeatures(splitNodeId, binaryCatSplits));
+
+    console.log("Possible Splits Object:");
+    console.log($state.snapshot(possibleSplits));
 
     // Set selectedSplitFeatureName to be the current optimal feature (the one that yields the lowest Weighted Gini Impurity).                                                    
     selectedSplitFeatureName = suggestedSplit.featureName;
+    selectedSplitValueCat = possibleSplits[selectedSplitFeatureName][0];
 
     console.log("Previewing split on node: " + splitNodeId);
     console.log("Object.entries(weightedGinis).toSorted((a,b)=>a[1]-b[1]): ");
@@ -154,21 +147,15 @@
     console.log("suggestedSplit:");
     console.log($state.snapshot(suggestedSplit));
     console.log(`selectedSplitFeatureName: ${$state.snapshot(selectedSplitFeatureName)}`);
+    console.log(`selectedSplitValueCat.threshold === suggestedSplit.threshold: ${selectedSplitValueCat.threshold === suggestedSplit.threshold}`);
 
     
     // Actually do the CART splitting step (preliminary, i.e. just preview until confirmed by the user)
     // with the default parameters, i.e. split feature and threshold taken from suggestedSplit, i.e. 
     // the ones determined as optimal by CART
-    // If/Else to choose method for handling categorical attributes ("special" binary vs. multiway splits)
-    if (binaryCatSplits) {
-      // "special" binary splits on categorical attributes
-      decisionTree.CARTSplitNodeBinaryCat(splitNodeId, selectedSplitFeatureName, suggestedSplit.threshold);
-    } else {
-      // original version w/ multiway splits on cat. features
-      decisionTree.CARTSplitNode(splitNodeId, selectedSplitFeatureName, suggestedSplit.threshold); 
-    }
+    decisionTree.CARTSplitNode(splitNodeId, selectedSplitFeatureName, suggestedSplit.threshold, binaryCatSplits); 
 
-    console.log(`CARTSplitNode(${splitNodeId}, ${selectedSplitFeatureName}, ${suggestedSplit.threshold}) finished - Updated decisionTree:`);
+    console.log(`CARTSplitNode(${splitNodeId}, ${selectedSplitFeatureName}, ${suggestedSplit.threshold}) finished\nUpdated decisionTree:`);
     console.log("- nextFreeId : " + decisionTree.nextFreeId);
     console.log("- root: ");
     console.log(decisionTree.root);
@@ -208,34 +195,14 @@
     // NOTE: It seems somewhat nonsensical to pop and push the same node id again and again, 
     // but it is necessary to avoid case distinctions in the Undo method.
     splitHistory.push(splitNodeId);
-
-    // "Pretend" to do a CART splitting step: only do the first part, i.e. determine the Objects thresholds,
-    // weightedGinis(, and splitResults), without making the updates to the tree.
-    /* 
-    ({ weightedGinis, thresholds, splitResults, suggestedSplit } = 
-                                                            decisionTree.CARTEvaluateFeatures(splitNodeId));
-    
-    console.log("Previewing split on node:" + splitNodeId);
-    console.log("Object.entries(weightedGinis).toSorted((a,b)=>a[1]-b[1]): ");
-    console.log(Object.entries($state.snapshot(weightedGinis)).toSorted((a, b) => a[1] - b[1]));
-    console.log("thresholds:");
-    console.log($state.snapshot(thresholds));
-    console.log("suggested split:");
-    console.log($state.snapshot(suggestedSplit));
-    console.log(`selectedSplitFeatureName: ${$state.snapshot(selectedSplitFeatureName)}`);
-    */
     
     // Actually do the CART splitting step (preliminary, i.e. just preview until confirmed by the user)
     // with the _chosen_ parameters, i.e. selectedSplitFeatureName and the corresponding threshold
     // decisionTree.CARTSplitNode(splitNodeId, selectedplitFeatureName, thresholds[selectedSplitFeatureName]);
-    // Use appropriate CART Split function, depending on whether binaryCatSplits is true or not
-    if (binaryCatSplits) {
-      decisionTree.CARTSplitNodeBinaryCat(splitNodeId, splitFeatureName, threshold);
-    } else {
-      decisionTree.CARTSplitNode(splitNodeId, splitFeatureName, threshold);
-    }
+    // Use appropriate CART Split function, depending on whether binaryCatSplits is true or not    
+    decisionTree.CARTSplitNode(splitNodeId, splitFeatureName, threshold, binaryCatSplits);
 
-    console.log("Updated decision tree -- result of CART step:");
+    console.log("Updated decision tree – result of CART step:");
     console.log("nextFreeId = " + decisionTree.nextFreeId);
     console.log("root = ");
     console.log(decisionTree.root);
@@ -373,7 +340,7 @@
       child.data.isPreview = false;
     });
     
-    console.log(`Confirmed split of node ${selectedSplitNode} on feature "${selectedSplitFeatureName}" with threshold ${thresholds[selectedSplitFeatureName]}.`);
+    console.log(`Confirmed split of node ${selectedSplitNode} on feature "${selectedSplitFeatureName}" with threshold ${selectedSplitValueCat.threshold}.`);
    
     // Reset selectedSplitNode and selectedSplitFeatureName.
     selectedSplitNode = null;
@@ -402,15 +369,12 @@
       }
     }
 
-    console.log(Object.keys(confMat))
-    console.log(targetValues)
-
     // Build string "trainClassDistribution" or "testClassDistribution" depending on which
     // property of node.data is needed (for train or test set confusion matrix).
     const classDistr = `${train?"train":"test"}ClassDistribution`;
+    
     // const classDistr = (train ? "train" : "test") + "classDistribution";
-
-    console.log(`classDistr: ${classDistr}`);
+    // console.log(`classDistr: ${classDistr}`);
 
     // Populate "inner" cells (# of (mis)classifications) with actual values by iterating over 
     // all leaves of the current tree and over all targetValues (classes)
@@ -421,7 +385,7 @@
       }
     }
 
-    console.log(confMat);
+    // console.log(confMat);
 
     // Compute accuracy from entries:
     const totalSamples = train ? properties.trainSamples : properties.testSamples;
@@ -433,7 +397,7 @@
     // Compute F-score for each diagonal cell:
     const fScoreDict = computeFScores(precisionDict, recallDict);      
 
-    console.log(totalSamples);
+    // console.log(totalSamples);
     // console.log("Precisions:");
     // console.log(precisionDict);
     // console.log("Recalls:");
@@ -501,10 +465,9 @@
 
   // Build template literal for SVG viewBox dimensions
   let viewBoxDimensions = $derived(`${treeLayout.x0-(treeLayout.dx/2)} ${-treeLayout.dy/4} ${treeLayout.width} ${treeLayout.height+(treeLayout.dx)}`);
-
-  console.log("viewBoxDimensions: ");
+  // console.log("viewBoxDimensions: ");
   // console.log($state.snapshot(viewBoxDimensions));
-  $inspect(viewBoxDimensions);
+  // $inspect(viewBoxDimensions);
 
   /* Declarations for dropdown menu (split node selection): */
   let splitNodeOptions = $derived(
@@ -526,13 +489,14 @@
   console.log("Initialised weightedGinis:");
   console.log($state.snapshot(weightedGinis));
   let thresholds = $state();
-  let splitResults = $state();
+  let trainSplitResults = $state();
+  let testSplitResults = $state();
   let suggestedSplit = $state();
   let splitPreviewVisible = $state(false);
 
   // Variable bound to checkbox that lets the user choose whether to do 
   // multiway or "special" binary splits on categorical attributes.
-  let binaryCatSplits = $state(false);
+  let binaryCatSplits = $state(true);
 
   /* Declarations for dropdown menu (split node selection): */
   // let splitFeatureOptions = properties.features;
@@ -545,7 +509,23 @@
 	let selectedSplitFeatureName = $state();
   console.log("selectedSplitFeatureName: " + $state.snapshot(selectedSplitFeatureName));
   //$inspect(selectedSplitFeatureName);
-  /* End of declarations for dropdown menu. */
+
+  /* Declarations for dropdown menu (split value selection -- cat. feature, binary split): */
+  let possibleSplits = $state();
+
+  let splitValueCatOptions = $derived(
+    selectedSplitFeatureName ? 
+      possibleSplits[selectedSplitFeatureName] :
+      []
+    );
+  // let splitValueCatOptions = $state();
+  console.log("Initialised splitValueCatOptions:");
+  console.log($state.snapshot(splitValueCatOptions));
+
+	let selectedSplitValueCat = $state();
+  console.log("selectedSplitValueCat: " + $state.snapshot(selectedSplitValueCat));
+
+  /* End of declarations for dropdown menues. */
 
   // Initialise contents of confusion matrix (training set):
   // let trainSetEval = $state(updateConfMatTrainSet());
@@ -632,31 +612,28 @@
             </div>
           </div>
 
-              Features:
-              <ul class="split-preview">
-                {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
-                  <li>
-                    {featureName} &ndash; {featureTypes[featureName]}
-                    <ul>
-                      {#if featureTypes[featureName] === "numerical"}
-                        <!-- thresholds[featureName] contains a number -->
-                        <li>suggested threshold: {roundToMax3DecimalPlaces(thresholds[featureName])}</li>
-                      {:else if featureTypes[featureName] === "categorical" && binaryCatSplits}
-                        <!-- thresholds[featureName] contains a string (1 category) -->
-                        <li>suggested threshold: {thresholds[featureName]}</li>
-                      {:else}
-                        <!-- thresholds[featureName] contains a list of strings (categories) -->
-                        <li>values: {thresholds[featureName].join("/")}</li>
-                      {/if}
-                      <li>weighted Gini impurity: {roundToMax3DecimalPlaces(weightedGini)}</li>
-                    </ul>
-                  </li>
-                {/each}
-              </ul>
-            
+          Features:
+          <ul class="split-preview">
+            {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
+              <li>
+                {featureName} &ndash; {featureTypes[featureName]}
+                <ul>
+                  {#if featureTypes[featureName] === "numerical"}
+                    <!-- thresholds[featureName] contains a number -->
+                    <li>suggested threshold: {roundToMax3DecimalPlaces(thresholds[featureName])}</li>
+                  {:else if featureTypes[featureName] === "categorical" && binaryCatSplits}
+                    <!-- thresholds[featureName] contains a string (1 category) -->
+                    <li>suggested threshold: {thresholds[featureName]}</li>
+                  {:else}
+                    <!-- thresholds[featureName] contains a list of strings (categories) -->
+                    <li>values: {thresholds[featureName].join("/")}</li>
+                  {/if}
+                  <li>weighted Gini impurity: {roundToMax3DecimalPlaces(weightedGini)}</li>
+                </ul>
 
-            
-          
+              </li>
+            {/each}
+          </ul>
 
           Selected options:
           <ul class="selected-options">
@@ -692,6 +669,7 @@
               disabled={splitFeatureOptions.length === 0}
               onchange={() => {
                 console.log(selectedSplitFeatureName);
+                selectedSplitValueCat = possibleSplits[selectedSplitFeatureName][0];
                 previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, thresholds[selectedSplitFeatureName]);
                 // trainSetEval = updateConfMatTrainSet();
                 // testSetEval = updateConfMatTestSet();
@@ -709,23 +687,60 @@
                   {splitFeature[0]} - {roundToMax3DecimalPlaces(splitFeature[1])}
                 </option>
               {/each}
-            </select>        
+            </select>  
+            
+          </div>  
 
-            <div class="button-group">
-              <button type="button" 
-                      onclick={() => confirmSplit(selectedSplitNode) } 
-                      disabled={selectedSplitFeatureName === null} >
-                Confirm
-              </button>
-              
-              <!-- 
-              <button type="button" onclick={() => cancelSplit() } >
-                Cancel
-              </button>
-              -->
-            </div>
-          
+          <div id="splitPointSelector">
+            <!-- Only if selected feature is categorical AND binary splits are selected
+                 AND the selected feature has more than 2 values: -->
+            {#if featureTypes[selectedSplitFeatureName] === "categorical" && binaryCatSplits 
+                && getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName).length > 2}
+
+              <!-- Dropdown menu of possible categories to split off-->
+              Select which value to split off:
+              <!-- disabled={splitFeatureOptions.length === 0} -->
+              <select bind:value={selectedSplitValueCat}
+                  onchange={() => {
+                  console.log(selectedSplitValueCat);
+                  previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitValueCat.threshold);
+                  trainSetEval = updateConfusionMatrix(true);
+                  testSetEval = updateConfusionMatrix(false);
+                }}
+                style="text-align: center; text-align-last: center; font-size: 12px;">
+                <!-- {#if splitNodeOptions.length === 0}
+                  <option value={null}>---</option>
+                {/if} -->
+                <!-- <option value={null}>Select...</option> -->
+                {#each splitValueCatOptions as splitValueObject}
+                <!-- {#each possibleSplits[selectedSplitFeatureName] as splitValueObject} -->
+                  <!-- onclick={previewSplit(selectedSplitNode)} -->
+                  <option value={splitValueObject}>
+                    {splitValueObject.threshold} - {roundToMax3DecimalPlaces(splitValueObject.weightedGini)}
+                  </option>
+                {/each}
+              </select>
+            {/if}
           </div>
+
+          <div class="button-group">
+            <button type="button" 
+                    onclick={() => confirmSplit(selectedSplitNode) } 
+                    disabled={selectedSplitFeatureName === null} >
+              Confirm
+            </button>
+            
+            <!-- 
+            <button type="button" onclick={() => cancelSplit() } >
+              Cancel
+            </button>
+            -->
+          </div>
+          
+          
+
+          <!-- Value distribution plot for selected attribute: -->
+          <!-- <div bind:this={attributePlotContainer}></div> -->
           
         <!-- </div> -->
 
@@ -835,6 +850,7 @@
                    transform={`translate(-25,${nodeHeight-40})`} 
                    onclick={() => {
                       console.log(`previewSplitFromNode(${node.data.id})`);
+
                       previewSplitFromNode(node.data.id);
                       // trainSetEval = updateConfMatTrainSet();
                       // testSetEval = updateConfMatTestSet();

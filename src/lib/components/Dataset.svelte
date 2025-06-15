@@ -26,22 +26,6 @@ No. of features: {numFeatures}
     <li>{feature.name} &mdash; {feature.type}</li>
   {/each}
 </ul>
-<!-- <table>
-	<thead>
-		<tr>
-      <th>Name</th>
-      <th>Type</th>
-		</tr>
-	</thead>
-	<tbody>
-		{#each features as feature}
-			<tr>
-				<td>{feature.name}</td>
-				<td>&mdash; {feature.type}</td>
-			</tr>
-		{/each}
-	</tbody>
-</table> -->
 
 No. of classes: {numClasses}
 <ul>
