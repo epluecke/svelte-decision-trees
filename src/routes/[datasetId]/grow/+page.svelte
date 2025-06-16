@@ -11,11 +11,19 @@
   import * as d3 from 'd3';
   import { onMount } from 'svelte';
   import pkg from 'lodash';
+	import CategoricalAttributePlot from '$lib/components/CategoricalAttributePlot.svelte';
+  import NumericalAttributePlot from '$lib/components/NumericalAttributePlot.svelte';
   const {cloneDeep} = pkg;//const { cloneDeep } = pkg;
 
   
   let { data } = $props();
-  const { title, properties, trainingSet, testSet } = data;
+  const { 
+    title, 
+    properties, 
+    trainingSet, 
+    testSet, 
+  } = data;
+
   // parsedCSVtrain.data: an array of objects, each of which corresponds to one row in the CSV file of training data
   const parsedCSVtrain = Papa.parse(trainingSet, {
 	    delimiter: ",",
@@ -691,37 +699,87 @@
             
           </div>  
 
-          <div id="splitPointSelector">
-            <!-- Only if selected feature is categorical AND binary splits are selected
-                 AND the selected feature has more than 2 values: -->
-            {#if featureTypes[selectedSplitFeatureName] === "categorical" && binaryCatSplits 
-                && getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName).length > 2}
 
-              <!-- Dropdown menu of possible categories to split off-->
-              Select which value to split off:
-              <!-- disabled={splitFeatureOptions.length === 0} -->
-              <select bind:value={selectedSplitValueCat}
-                  onchange={() => {
-                  console.log(selectedSplitValueCat);
-                  previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitValueCat.threshold);
-                  trainSetEval = updateConfusionMatrix(true);
-                  testSetEval = updateConfusionMatrix(false);
-                }}
-                style="text-align: center; text-align-last: center; font-size: 12px;">
-                <!-- {#if splitNodeOptions.length === 0}
-                  <option value={null}>---</option>
-                {/if} -->
-                <!-- <option value={null}>Select...</option> -->
-                {#each splitValueCatOptions as splitValueObject}
-                <!-- {#each possibleSplits[selectedSplitFeatureName] as splitValueObject} -->
-                  <!-- onclick={previewSplit(selectedSplitNode)} -->
-                  <option value={splitValueObject}>
-                    {splitValueObject.threshold} - {roundToMax3DecimalPlaces(splitValueObject.weightedGini)}
-                  </option>
-                {/each}
-              </select>
-            {/if}
-          </div>
+          <!-- If selected split feature is categorical: show attribute plot (CategoricalAttributePlot component): -->
+          {#if featureTypes[selectedSplitFeatureName] === "categorical"}
+            
+            <!-- Value distribution plot for selected attribute: -->
+            <!-- <div bind:this={attributePlotContainer}></div> -->
+            <!-- </div> -->
+
+            <!-- Attribute Plot (categorical var.) -->
+            <div class="flex-item">
+              {#key selectedSplitFeatureName}
+                <CategoricalAttributePlot 
+                  data = {decisionTree.findNode(selectedSplitNode).trainSamples}
+                  featureName = {selectedSplitFeatureName} 
+                  featureValues = {properties.catFeatureValues[selectedSplitFeatureName]}
+                  targetName = {properties.target}
+                  targetValues = {properties.targetValues} 
+                  chartWidth = 300
+                  chartHeight = 200
+                ></CategoricalAttributePlot>
+              {/key}
+              
+            </div>
+
+
+            <div id="splitPointSelector">
+              <!-- Only if (in addition to the selected split feature being categorical) binary splits are selected
+                  AND the selected feature has more than 2 values: -->
+              {#if binaryCatSplits && getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName).length > 2}
+
+                <!-- Dropdown menu of possible categories to split off-->
+                Select which value to split off:
+                <!-- disabled={splitFeatureOptions.length === 0} -->
+                <select bind:value={selectedSplitValueCat}
+                    onchange={() => {
+                    console.log(selectedSplitValueCat);
+                    previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitValueCat.threshold);
+                    trainSetEval = updateConfusionMatrix(true);
+                    testSetEval = updateConfusionMatrix(false);
+                  }}
+                  style="text-align: center; text-align-last: center; font-size: 12px;">
+                  <!-- {#if splitNodeOptions.length === 0}
+                    <option value={null}>---</option>
+                  {/if} -->
+                  <!-- <option value={null}>Select...</option> -->
+                  {#each splitValueCatOptions as splitValueObject}
+                  <!-- {#each possibleSplits[selectedSplitFeatureName] as splitValueObject} -->
+                    <!-- onclick={previewSplit(selectedSplitNode)} -->
+                    <option value={splitValueObject}>
+                      {splitValueObject.threshold} - {roundToMax3DecimalPlaces(splitValueObject.weightedGini)}
+                    </option>
+                  {/each}
+                </select>
+              {/if}
+            </div>
+
+          
+          {:else if featureTypes[selectedSplitFeatureName] === "numerical"}
+
+            <!-- Value distribution plot for selected attribute: -->
+            <!-- <div bind:this={attributePlotContainer}></div> -->
+            <!-- </div> -->
+
+            <!-- Attribute Plot (numerical var.) -->
+            <div class="flex-item">
+              {#key selectedSplitFeatureName}
+                <NumericalAttributePlot 
+                  data = {decisionTree.findNode(selectedSplitNode).trainSamples}
+                  featureName = {selectedSplitFeatureName} 
+                  targetName = {properties.target}
+                  targetValues = {properties.targetValues} 
+                  chartWidth = 300
+                  chartHeight = 200
+                ></NumericalAttributePlot>
+              {/key}
+              
+            </div>
+          
+          {/if}
+          
+          
 
           <div class="button-group">
             <button type="button" 
@@ -739,11 +797,7 @@
           
           
 
-          <!-- Value distribution plot for selected attribute: -->
-          <!-- <div bind:this={attributePlotContainer}></div> -->
           
-        <!-- </div> -->
-
 
         {/if}
 

@@ -11,10 +11,7 @@
   // Specify the chart’s dimensions.
   const width = chartWidth; // 928
   const height = chartHeight; // 300
-  const marginTop = 25;
-  const marginRight = 25;
-  const marginBottom = 35;
-  const marginLeft = 35;
+  const margin = { top: 25, right: 25, bottom: 35, left: 35 };
 
   // Let targetValues be the list of all classes in the dataset.
   const targetValues = getAttributeValues(data, targetName); 
@@ -43,18 +40,18 @@
     (rollup);
 
   // Prepare the scales for positional and color encodings.
-  const x = d3.scaleBand()
+  const xScale = d3.scaleBand()
       .domain(getAttributeValues(data, featureName))
-      .range([marginLeft, width - marginRight])
+      .range([margin.left, width - margin.right])
       .padding(0.1);
 
-  const y = d3.scaleLinear()
+  const yScale = d3.scaleLinear()
       .domain([0, d3.max(series, d => d3.max(d, d => d[1]))])
-      .rangeRound([height - marginBottom, marginTop]);
+      .rangeRound([height - margin.bottom, margin.top]);
 
   const color = d3.scaleOrdinal()
       .domain(series.map(d => d.key))
-      .range(d3.schemeTableau10)
+      .range(d3.schemeObservable10)
       .unknown("#ccc");
 
   // Create the SVG container.
@@ -76,14 +73,14 @@
     // one rect per element in the series (key function needed here)
     .data(D => D.map(d => (d.key = D.key, d)))
     .join("rect")
-      .attr("x", d => x(d.data[0])) 
+      .attr("x", d => xScale(d.data[0])) 
       // in current example: d.data[0] is the value of the feature (e.g. "sunny" for feature "outlook" in 
-      // Tennis dataset), x(d.data[0]) is thus the resulting coordinate value on the x-axis
-      .attr("y", d => y(d[1])) 
-      // in current example: d[1] is the population value, y(d[1]) is thus the resulting coordinate value on the y-axis (i.e. the top of the respective bar in the chart)
-      .attr("height", d => y(d[0]) - y(d[1])) 
-      // y(d[0]) is the lower end/bottom of the respective bar, so the difference y(d[0]) - y(d[1]) is a negative number (since y-coordinates have 0 at the top)
-      .attr("width", x.bandwidth())
+      // Tennis dataset), xScale(d.data[0]) is thus the resulting coordinate value on the x-axis
+      .attr("y", d => yScale(d[1])) 
+      // in current example: d[1] is the population value, yScale(d[1]) is thus the resulting coordinate value on the y-axis (i.e. the top of the respective bar in the chart)
+      .attr("height", d => yScale(d[0]) - yScale(d[1])) 
+      // yScale(d[0]) is the lower end/bottom of the respective bar, so the difference yScale(d[0]) - yScale(d[1]) is a negative number (since y-coordinates have 0 at the top)
+      .attr("width", xScale.bandwidth())
     // tooltips, probably
     .append("title")
       .text(d => `${featureName} = ${d.data[0]}\n${d.key}: ${d.data[1].get(d.key)}`
@@ -92,28 +89,28 @@
 
   // Append the horizontal axis.
   svg.append("g")
-      .attr("transform", `translate(0,${height - marginBottom})`)
-      .call(d3.axisBottom(x).tickSizeOuter(0))
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(d3.axisBottom(xScale).tickSizeOuter(0))
       .call(g => g.selectAll(".domain").remove())
       .call((g) => g.append("text")
-          .attr("x", marginLeft+(width-marginLeft-marginRight)/2) // centers the x-axis label
-          .attr("y", marginBottom - 4)
+          .attr("x", margin.left+(width-margin.left-margin.right)/2) // centers the x-axis label
+          .attr("y", margin.bottom - 4)
           .attr("fill", "currentColor")
           .attr("text-anchor", "middle")
           .text(`${featureName}`));
 
   // Append the vertical axis.
   svg.append("g")
-      .attr("transform", `translate(${marginLeft},0)`)
-      .call(d3.axisLeft(y)
+      .attr("transform", `translate(${margin.left},0)`)
+      .call(d3.axisLeft(yScale)
               .ticks(null, "s")
               .tickFormat(d => Number.isInteger(d) ? d : '')
-              //.tickValues(d3.range( Math.ceil(y.domain()[0]) , Math.floor(y.domain()[1]) + 1))
+              //.tickValues(d3.range( Math.ceil(yScale.domain()[0]) , Math.floor(yScale.domain()[1]) + 1))
               //.tickFormat(d3.format("d")) // removes decimal places
       )
       .call(g => g.selectAll(".domain").remove())
       .call((g) => g.append("text")
-          .attr("x", -marginLeft)
+          .attr("x", -margin.left)
           .attr("y", 10)
           .attr("fill", "currentColor")
           .attr("text-anchor", "start")
@@ -132,10 +129,7 @@ export function visualizeDistributionForNumericalFeature(data, featureName, targ
   // Specify the chart’s dimensions.
   const width = chartWidth; // 928
   const height = chartHeight; // 300
-  const marginTop = 25;
-  const marginRight = 25;
-  const marginBottom = 35;
-  const marginLeft = 35;
+  const margin = { top: 25, right: 25, bottom: 35, left: 35 };
 
   // Let targetValues be the list of all classes in the Iris dataset.
   const targetValues = getAttributeValues(data, targetName); 
@@ -185,15 +179,15 @@ export function visualizeDistributionForNumericalFeature(data, featureName, targ
   const series = stackGen(stackedData);
   
   // Declare the x (horizontal position) scale.
-  const x = d3.scaleLinear()
+  const xScale = d3.scaleLinear()
       .domain([bins[0].x0, bins[bins.length - 1].x1])
-      .range([marginLeft, width - marginRight]);
+      .range([margin.left, width - margin.right]);
   
   // Declare the y (vertical position) scale.
-  const y = d3.scaleLinear()
+  const yScale = d3.scaleLinear()
       .domain([0, d3.max(series, d => d3.max(d, d => d[1]))])
                // d3.max(stackedData, d => d3.sum(targetValues, c => d[c]))])
-      .range([height - marginBottom, marginTop]);
+      .range([height - margin.bottom, margin.top]);
 
   // Declare the color scale for the targetValues.
   const color = d3.scaleOrdinal()
@@ -221,10 +215,10 @@ export function visualizeDistributionForNumericalFeature(data, featureName, targ
     // one rect per element in the series (key function needed here)
     .data(D => D.map(d => (d.key = D.key, d)))
     .join("rect")
-      .attr("x", d => x(d.data.x0) + 1)
-      .attr("y", d => y(d[1]))
-      .attr("height", d => y(d[0]) - y(d[1])) 
-      .attr("width", d => x(d.data.x1) - x(d.data.x0) - 1)
+      .attr("x", d => xScale(d.data.x0) + 1)
+      .attr("y", d => yScale(d[1]))
+      .attr("height", d => yScale(d[0]) - yScale(d[1])) 
+      .attr("width", d => xScale(d.data.x1) - xScale(d.data.x0) - 1)
     // tooltips
     .append("title")
       .text(d => `${featureName} = ${d.data.x0}\n${d.key}: ${d.data[d.key]}`
@@ -232,32 +226,32 @@ export function visualizeDistributionForNumericalFeature(data, featureName, targ
   
   // Append the horizontal axis.
   svg.append("g")
-      .attr("transform", `translate(0,${height - marginBottom})`)
-      .call(d3.axisBottom(x).ticks(width/50).tickSizeOuter(0))
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(d3.axisBottom(xScale).ticks(width/50).tickSizeOuter(0))
       .call(g => g.selectAll(".domain").remove())
       .call((g) => g.append("text")
           .attr("x", width)
-          .attr("y", marginBottom - 4)
+          .attr("y", margin.bottom - 4)
           .attr("fill", "currentColor")
           .attr("text-anchor", "end")
           .text(`value (${featureName}) →`));
 
   // Append the vertical axis.
   svg.append("g")
-      .attr("transform", `translate(${marginLeft},0)`)
-      .call(d3.axisLeft(y)
+      .attr("transform", `translate(${margin.left},0)`)
+      .call(d3.axisLeft(yScale)
               .ticks(null, "s")
               // since the y-axis only shows sample counts, we only need integer ticks
               .tickFormat(d => Number.isInteger(d) ? d : '')
       )
       .call(g => g.selectAll(".domain").remove())
       .call((g) => g.append("text")
-          .attr("x", -marginLeft)
+          .attr("x", -margin.left)
           .attr("y", 10)
           .attr("fill", "currentColor")
           .attr("text-anchor", "start")
           .text("↑ No. of samples"));
 
   // Return the chart with the color scale as a property (for the legend).
-  return Object.assign(svg.node(), {scales: {color, x}, bins});
+  return Object.assign(svg.node(), {scales: {color, xScale}, bins});
 }
