@@ -17,19 +17,16 @@
   } = $props();
 
   // let chartSVG;
-
-
-  /* COMPONENT (used in main +page.svelte in Split Preview).
- * Creates a Stacked Bar Chart of the value distribution for a categorical feature.
- * Parameters: 
- * - 
- */
-  // function visualizeDistributionForCategoricalFeature(data, featureName, targetName, chartWidth = 500, chartHeight = 280) {
   
   // Specify the chart’s dimensions.
   const width = chartWidth; // 928
   const height = chartHeight; // 300
-  const margin = { top: 25, right: 25, bottom: 35, left: 35 };
+  const margin = { 
+    top: 25, 
+    right: 0, 
+    bottom: 45, 
+    left: 15 
+  };
 
   // Group first by featureName, then by targetName, and count the number of samples in each group.
   const rollup = d3.rollup(data, d => d.length, d => d[featureName], d => d[targetName]);
@@ -88,8 +85,14 @@
     // Append the x-axis.
     svg.append("g")
         .attr("transform", `translate(0,${height - margin.bottom})`)
-        .call(d3.axisBottom(xScale).tickSizeOuter(0))
-        .call(g => g.selectAll(".domain").remove())
+        .call(d3.axisBottom(xScale).tickSize(0))
+        .selectAll('.tick > text')
+					.attr('y', 0)
+					.attr('dy', '1em')
+					.attr('dx', '-0.25em')
+					.attr('text-anchor', 'end')
+					.attr('transform', 'rotate(-45)')
+        .call(g => g.selectAll(".domain").remove());
         // .call((g) => g.append("text")
         //     .attr("x", margin.left+(width-margin.left-margin.right)/2) // centers the x-axis label
         //     .attr("y", margin.bottom - 4)
@@ -98,21 +101,21 @@
         //     .text(`${featureName}`));
 
     // Append the y-axis.
-    svg.append("g")
-        .attr("transform", `translate(${margin.left},0)`)
-        .call(d3.axisLeft(yScale)
-                .ticks(null, "s")
-                .tickFormat(d => Number.isInteger(d) ? d : '')
-                //.tickValues(d3.range( Math.ceil(yScale.domain()[0]) , Math.floor(yScale.domain()[1]) + 1))
-                //.tickFormat(d3.format("d")) // removes decimal places
-        )
-        .call(g => g.selectAll(".domain").remove())
-        .call((g) => g.append("text")
-            .attr("x", -margin.left)
-            .attr("y", 10)
-            .attr("fill", "currentColor")
-            .attr("text-anchor", "start")
-            .text("↑ No. of samples"));
+    // svg.append("g")
+    //     .attr("transform", `translate(${margin.left},0)`)
+    //     .call(d3.axisLeft(yScale)
+    //             .ticks(null, "s")
+    //             .tickFormat(d => Number.isInteger(d) ? d : '')
+    //             //.tickValues(d3.range( Math.ceil(yScale.domain()[0]) , Math.floor(yScale.domain()[1]) + 1))
+    //             //.tickFormat(d3.format("d")) // removes decimal places
+    //     )
+    //     .call(g => g.selectAll(".domain").remove())
+    //     .call((g) => g.append("text")
+    //         .attr("x", -margin.left)
+    //         .attr("y", 10)
+    //         .attr("fill", "currentColor")
+    //         .attr("text-anchor", "start")
+    //         .text("↑ No. of samples"));
 
   });
 
@@ -152,7 +155,9 @@
 
 <!-- <div> -->
 
-  <svg id="categoricalAttributePlot" width={width} height={height} style="max-width: 100%; height: auto;">  <!-- viewBox={[0,0,width,height]} -->
+  <!-- width={width} height={height} -->
+
+  <svg id="categoricalAttributePlot" width="100%" height=200 style="max-width: 100%; height: auto;">  <!-- viewBox={[0,0,width,height]} -->
        <!-- bind:this={chartSVG} -->
     <!-- y-axis -->
     <!-- <g transform="translate({margin.left},0)">

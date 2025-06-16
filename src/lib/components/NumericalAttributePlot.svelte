@@ -16,12 +16,15 @@
   } = $props();
 
   let chartSVG;
+  // let containerEl;
 
   function renderChart() {
 
     // Specify the chart’s dimensions.
     const width = chartWidth; // 928
     const height = chartHeight; // 300
+
+    // const { width, height } = containerEl.getBoundingClientRect();
     const margin = { 
       top: 10, 
       right: 10, // 25, 
@@ -163,14 +166,17 @@
   });
 
   // Re-render when the prop changes
-  $effect(() => {
-    if (featureName) {
-      renderChart();
-    }
-  });
+  // $effect(() => {
+  //   if (featureName) {
+  //     console.log("re-rendered chart!")
+  //     renderChart();
+  //   }
+  // });
 
 
 
 </script>
 
-<svg bind:this={chartSVG}></svg>
+<!-- <div bind:this={containerEl}> -->
+  <svg bind:this={chartSVG} width="100%" height=200></svg>
+<!-- </div> -->
