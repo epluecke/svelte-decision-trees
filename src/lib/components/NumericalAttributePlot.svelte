@@ -26,9 +26,9 @@
 
     // const { width, height } = containerEl.getBoundingClientRect();
     const margin = { 
-      top: 10, 
+      top: 15, 
       right: 10, // 25, 
-      bottom: 40, 
+      bottom: 20, 
       left: 10 // 35 
     };
 
@@ -133,13 +133,13 @@
     svg.append("g")
         .attr("transform", `translate(0,${height - margin.bottom})`)
         .call(d3.axisBottom(xScale).ticks(width/50).tickSizeOuter(0))
-        .call(g => g.selectAll(".domain").remove())
-        .call((g) => g.append("text")
-            .attr("x", width/2)
-            .attr("y", margin.bottom - 4)
-            .attr("fill", "currentColor")
-            .attr("text-anchor", "middle")
-            .text(`value (${featureName}) →`));
+        .call(g => g.selectAll(".domain").remove());
+        // .call((g) => g.append("text")
+        //     .attr("x", width/2)
+        //     .attr("y", margin.bottom - 4)
+        //     .attr("fill", "currentColor")
+        //     .attr("text-anchor", "middle")
+        //     .text(`value (${featureName}) →`));
 
     // Append the y-axis.
     // svg.append("g")
@@ -178,5 +178,5 @@
 </script>
 
 <!-- <div bind:this={containerEl}> -->
-  <svg bind:this={chartSVG} width="100%" height=200></svg>
+  <svg bind:this={chartSVG} width="100%" height={chartHeight}></svg>
 <!-- </div> -->

@@ -16,13 +16,13 @@
     chartHeight // width resp. height of the chart, specified from inside +page.svelte
   } = $props();
 
-  // let chartSVG;
+  let chartSVG;
   
   // Specify the chart’s dimensions.
   const width = chartWidth; // 928
   const height = chartHeight; // 300
   const margin = { 
-    top: 25, 
+    top: 15, 
     right: 0, 
     bottom: 45, 
     left: 15 
@@ -77,7 +77,7 @@
 
   onMount(() => {
     
-    const svg = d3.select("#categoricalAttributePlot");
+    const svg = d3.select(chartSVG);
 
     console.log("---------------- selection: -----------------");
     console.log(svg);
@@ -157,8 +157,8 @@
 
   <!-- width={width} height={height} -->
 
-  <svg id="categoricalAttributePlot" width="100%" height=200 style="max-width: 100%; height: auto;">  <!-- viewBox={[0,0,width,height]} -->
-       <!-- bind:this={chartSVG} -->
+  <svg bind:this={chartSVG} width="100%" height={height} style="max-width: 100%; height: auto;">  <!-- viewBox={[0,0,width,height]} -->
+
     <!-- y-axis -->
     <!-- <g transform="translate({margin.left},0)">
 

@@ -145,7 +145,7 @@
 
     // Set selectedSplitFeatureName to be the current optimal feature (the one that yields the lowest Weighted Gini Impurity).                                                    
     selectedSplitFeatureName = suggestedSplit.featureName;
-    selectedSplitValueCat = possibleSplits[selectedSplitFeatureName][0];
+    selectedSplitPoint = possibleSplits[selectedSplitFeatureName][0];
 
     console.log("Previewing split on node: " + splitNodeId);
     console.log("Object.entries(weightedGinis).toSorted((a,b)=>a[1]-b[1]): ");
@@ -155,7 +155,7 @@
     console.log("suggestedSplit:");
     console.log($state.snapshot(suggestedSplit));
     console.log(`selectedSplitFeatureName: ${$state.snapshot(selectedSplitFeatureName)}`);
-    console.log(`selectedSplitValueCat.threshold === suggestedSplit.threshold: ${selectedSplitValueCat.threshold === suggestedSplit.threshold}`);
+    console.log(`selectedSplitPoint.threshold === suggestedSplit.threshold: ${selectedSplitPoint.threshold === suggestedSplit.threshold}`);
 
     
     // Actually do the CART splitting step (preliminary, i.e. just preview until confirmed by the user)
@@ -348,7 +348,7 @@
       child.data.isPreview = false;
     });
     
-    console.log(`Confirmed split of node ${selectedSplitNode} on feature "${selectedSplitFeatureName}" with threshold ${selectedSplitValueCat.threshold}.`);
+    console.log(`Confirmed split of node ${selectedSplitNode} on feature "${selectedSplitFeatureName}" with threshold ${selectedSplitPoint.threshold}.`);
    
     // Reset selectedSplitNode and selectedSplitFeatureName.
     selectedSplitNode = null;
@@ -530,8 +530,8 @@
   console.log("Initialised splitValueCatOptions:");
   console.log($state.snapshot(splitValueCatOptions));
 
-	let selectedSplitValueCat = $state();
-  console.log("selectedSplitValueCat: " + $state.snapshot(selectedSplitValueCat));
+	let selectedSplitPoint = $state();
+  console.log("selectedSplitPoint: " + $state.snapshot(selectedSplitPoint));
 
   /* End of declarations for dropdown menues. */
 
@@ -677,7 +677,9 @@
               disabled={splitFeatureOptions.length === 0}
               onchange={() => {
                 console.log(selectedSplitFeatureName);
-                selectedSplitValueCat = possibleSplits[selectedSplitFeatureName][0];
+                selectedSplitPoint = possibleSplits[selectedSplitFeatureName][0];
+                console.log("!!!!!!!!!!!!!!!!selectedSplitPoint: ");
+                console.log($state.snapshot(selectedSplitPoint));
                 previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, thresholds[selectedSplitFeatureName]);
                 // trainSetEval = updateConfMatTrainSet();
                 // testSetEval = updateConfMatTestSet();
@@ -732,10 +734,10 @@
                 <!-- Dropdown menu of possible categories to split off-->
                 Select which value to split off:
                 <!-- disabled={splitFeatureOptions.length === 0} -->
-                <select bind:value={selectedSplitValueCat}
+                <select bind:value={selectedSplitPoint}
                     onchange={() => {
-                    console.log(selectedSplitValueCat);
-                    previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitValueCat.threshold);
+                    console.log(selectedSplitPoint);
+                    previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitPoint.threshold);
                     trainSetEval = updateConfusionMatrix(true);
                     testSetEval = updateConfusionMatrix(false);
                   }}

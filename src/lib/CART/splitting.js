@@ -184,7 +184,7 @@ export function determineOptimalSplit(trainExamples, testExamples, attribute, ta
   console.log(trainExamples);
  
   // get all values of the (numerical) attribute present in the set of trainExamples, sort them (ascending)
-  const attributeValues = getAttributeValues(trainExamples,attribute).sort();
+  const attributeValues = getAttributeValues(trainExamples,attribute).sort((a, b) => a - b);
   
   console.log("Values of current attribute '" + attribute + "':");
   console.log(attributeValues);

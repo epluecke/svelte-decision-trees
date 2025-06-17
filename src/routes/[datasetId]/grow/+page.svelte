@@ -145,7 +145,7 @@
 
     // Set selectedSplitFeatureName to be the current optimal feature (the one that yields the lowest Weighted Gini Impurity).                                                    
     selectedSplitFeatureName = suggestedSplit.featureName;
-    selectedSplitValueCat = possibleSplits[selectedSplitFeatureName][0];
+    selectedSplitPoint = possibleSplits[selectedSplitFeatureName][0];
 
     console.log("Previewing split on node: " + splitNodeId);
     console.log("Object.entries(weightedGinis).toSorted((a,b)=>a[1]-b[1]): ");
@@ -155,7 +155,7 @@
     console.log("suggestedSplit:");
     console.log($state.snapshot(suggestedSplit));
     console.log(`selectedSplitFeatureName: ${$state.snapshot(selectedSplitFeatureName)}`);
-    console.log(`selectedSplitValueCat.threshold === suggestedSplit.threshold: ${selectedSplitValueCat.threshold === suggestedSplit.threshold}`);
+    console.log(`selectedSplitPoint.threshold === suggestedSplit.threshold: ${selectedSplitPoint.threshold === suggestedSplit.threshold}`);
 
     
     // Actually do the CART splitting step (preliminary, i.e. just preview until confirmed by the user)
@@ -348,7 +348,7 @@
       child.data.isPreview = false;
     });
     
-    console.log(`Confirmed split of node ${selectedSplitNode} on feature "${selectedSplitFeatureName}" with threshold ${selectedSplitValueCat.threshold}.`);
+    console.log(`Confirmed split of node ${selectedSplitNode} on feature "${selectedSplitFeatureName}" with threshold ${selectedSplitPoint.threshold}.`);
    
     // Reset selectedSplitNode and selectedSplitFeatureName.
     selectedSplitNode = null;
@@ -530,8 +530,11 @@
   console.log("Initialised splitValueCatOptions:");
   console.log($state.snapshot(splitValueCatOptions));
 
-	let selectedSplitValueCat = $state();
-  console.log("selectedSplitValueCat: " + $state.snapshot(selectedSplitValueCat));
+	let selectedSplitPoint = $state();
+  console.log("selectedSplitPoint: " + $state.snapshot(selectedSplitPoint));
+
+  // let selectedSplitValueNum = $state();
+  // console.log("selectedSplitValueNum: " + $state.snapshot(selectedSplitValueNum));
 
   /* End of declarations for dropdown menues. */
 
@@ -545,7 +548,6 @@
 
 
   
-
 </script>
 
 
@@ -625,28 +627,50 @@
             </div>
           </div>
 
-          Features:
-          <ul class="split-preview">
+          <!-- Features: -->
+          <!-- <ul class="split-preview"> -->
             {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
-              <li>
-                {featureName} &ndash; {featureTypes[featureName]}
-                <ul>
-                  {#if featureTypes[featureName] === "numerical"}
-                    <!-- thresholds[featureName] contains a number -->
-                    <li>suggested threshold: {roundToMax3DecimalPlaces(thresholds[featureName])}</li>
-                  {:else if featureTypes[featureName] === "categorical" && binaryCatSplits}
-                    <!-- thresholds[featureName] contains a string (1 category) -->
-                    <li>suggested threshold: {thresholds[featureName]}</li>
-                  {:else}
-                    <!-- thresholds[featureName] contains a list of strings (categories) -->
-                    <li>values: {thresholds[featureName].join("/")}</li>
-                  {/if}
-                  <li>weighted Gini impurity: {roundToMax3DecimalPlaces(weightedGini)}</li>
-                </ul>
+              <!-- <li> -->
+                {featureName} &ndash; {featureTypes[featureName]} &ndash; weighted Gini: {roundToMax3DecimalPlaces(weightedGini)}
+              
+                {#if featureTypes[featureName] === "numerical"}
+                  <!-- thresholds[featureName] contains a number -->
+                  <!-- <li>suggested threshold: {roundToMax3DecimalPlaces(thresholds[featureName])}</li> -->
 
-              </li>
+                  <div class="flex-item">
+                    <NumericalAttributePlot 
+                      data = {decisionTree.findNode(selectedSplitNode).trainSamples}
+                      featureName = {featureName} 
+                      targetName = {properties.target}
+                      targetValues = {properties.targetValues} 
+                      chartWidth = 300
+                      chartHeight = 150
+                    ></NumericalAttributePlot>
+                  </div>
+
+                {:else if featureTypes[featureName] === "categorical"}
+                  <!-- thresholds[featureName] contains a string (1 category) -->
+                  <!-- <li>suggested threshold: {thresholds[featureName]}</li> -->
+
+                  <!-- Attribute Plot (categorical var.) -->
+                  <div class="flex-item">
+                    <CategoricalAttributePlot 
+                      data = {decisionTree.findNode(selectedSplitNode).trainSamples}
+                      featureName = {featureName} 
+                      featureValues = {properties.catFeatureValues[featureName]}
+                      targetName = {properties.target}
+                      targetValues = {properties.targetValues} 
+                      chartWidth = 300
+                      chartHeight = 150
+                    ></CategoricalAttributePlot>
+                  </div>
+                  <!-- {:else} -->
+                    <!-- thresholds[featureName] contains a list of strings (categories) -->
+                    <!-- <li>values: {thresholds[featureName].join("/")}</li> -->
+                {/if}
+              <!-- </li> -->
             {/each}
-          </ul>
+          <!-- </ul> -->
 
           Selected options:
           <ul class="selected-options">
@@ -654,20 +678,9 @@
             <li>Feature type: {featureTypes[selectedSplitFeatureName]}</li>
             {#if featureTypes[selectedSplitFeatureName] === "numerical" || binaryCatSplits}
               <li>Split point: {thresholds[selectedSplitFeatureName]}</li>
-            <!-- {:else if featureTypes[selectedSplitFeatureName] === "categorical" && binaryCatSplits} -->
-              <!-- <li>Split point: {thresholds[selectedSplitFeatureName]}</li> -->
             {:else}
               <li>Split categories: {thresholds[selectedSplitFeatureName].join("/")}</li>
             {/if}
-            <!-- 
-            <li>Resulting subset sizes for child nodes:
-              <ol>
-                {#each splitResults[selectedSplitFeatureName] as childSubset}
-                  <li>{childSubset.length}</li>
-                {/each}
-              </ol>
-            </li> 
-            -->
           </ul>
 
             <!-- Dropdown -->
@@ -682,7 +695,9 @@
               disabled={splitFeatureOptions.length === 0}
               onchange={() => {
                 console.log(selectedSplitFeatureName);
-                selectedSplitValueCat = possibleSplits[selectedSplitFeatureName][0];
+                selectedSplitPoint = possibleSplits[selectedSplitFeatureName][0];
+                console.log("!!!!!!!!!!!!!!!!selectedSplitPoint: ");
+                console.log($state.snapshot(selectedSplitPoint));
                 previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, thresholds[selectedSplitFeatureName]);
                 // trainSetEval = updateConfMatTrainSet();
                 // testSetEval = updateConfMatTestSet();
@@ -702,89 +717,65 @@
               {/each}
             </select>  
             
-          </div>  
+          </div>
 
+          <div id="splitPointSelector">
+            <!-- Only if (in addition to the selected split feature being categorical) binary splits are selected
+                AND the selected feature has more than 2 values: -->
+            {#if featureTypes[selectedSplitFeatureName] === "categorical" && binaryCatSplits && getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName).length > 2}
 
-          <!-- If selected split feature is categorical: show attribute plot (CategoricalAttributePlot component): -->
-          {#if featureTypes[selectedSplitFeatureName] === "categorical"}
+              <!-- Dropdown menu of possible categories to split off-->
+              Select which value to split off:
+              <!-- disabled={splitFeatureOptions.length === 0} -->
+              <select bind:value={selectedSplitPoint}
+                  onchange={() => {
+                  console.log(selectedSplitPoint);
+                  previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitPoint.threshold);
+                  trainSetEval = updateConfusionMatrix(true);
+                  testSetEval = updateConfusionMatrix(false);
+                }}
+                style="text-align: center; text-align-last: center; font-size: 12px;">
+                <!-- {#if splitNodeOptions.length === 0}
+                  <option value={null}>---</option>
+                {/if} -->
+                <!-- <option value={null}>Select...</option> -->
+                {#each splitValueCatOptions as splitValueObject}
+                <!-- {#each possibleSplits[selectedSplitFeatureName] as splitValueObject} -->
+                  <!-- onclick={previewSplit(selectedSplitNode)} -->
+                  <option value={splitValueObject}>
+                    {splitValueObject.threshold} - {roundToMax3DecimalPlaces(splitValueObject.weightedGini)}
+                  </option>
+                {/each}
+              </select>
             
-            <!-- Value distribution plot for selected attribute: -->
-            <!-- <div bind:this={attributePlotContainer}></div> -->
-            <!-- </div> -->
+            {:else if featureTypes[selectedSplitFeatureName] === "numerical"}
 
-            <!-- Attribute Plot (categorical var.) -->
-            <div class="flex-item">
-              {#key selectedSplitFeatureName}
-                <CategoricalAttributePlot 
-                  data = {decisionTree.findNode(selectedSplitNode).trainSamples}
-                  featureName = {selectedSplitFeatureName} 
-                  featureValues = {properties.catFeatureValues[selectedSplitFeatureName]}
-                  targetName = {properties.target}
-                  targetValues = {properties.targetValues} 
-                  chartWidth = 300
-                  chartHeight = 200
-                ></CategoricalAttributePlot>
-              {/key}
-              
-            </div>
-
-
-            <div id="splitPointSelector">
-              <!-- Only if (in addition to the selected split feature being categorical) binary splits are selected
-                  AND the selected feature has more than 2 values: -->
-              {#if binaryCatSplits && getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName).length > 2}
-
-                <!-- Dropdown menu of possible categories to split off-->
-                Select which value to split off:
-                <!-- disabled={splitFeatureOptions.length === 0} -->
-                <select bind:value={selectedSplitValueCat}
-                    onchange={() => {
-                    console.log(selectedSplitValueCat);
-                    previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitValueCat.threshold);
-                    trainSetEval = updateConfusionMatrix(true);
-                    testSetEval = updateConfusionMatrix(false);
+              <!-- computation of MAX in the following only works because there must be at least 2 training examples in a split node -->
+              <label for="splitValueNum">Choose a split value (MIN-MAX):</label>
+              <input 
+                  bind:value={selectedSplitPoint.threshold} 
+                  type="number" 
+                  id="splitValueNum" 
+                  name="splitValueNum" 
+                  inputmode="decimal"
+                  min={Math.min(...getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName))} 
+                  max={getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName).sort((a,b) => b-a)[1]} 
+                  oninput={() => {
+                      selectedSplitPoint.weightedGini = null;
+                      console.log("MAX: ");
+                      console.log(getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName).sort((a,b) => b-a));
+                      console.log("!!!!!!!!!!!!!!!!!!!selectedSplitPoint: ")
+                      console.log($state.snapshot(selectedSplitPoint));
+                      previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitPoint.threshold);
+                      trainSetEval = updateConfusionMatrix(true);
+                      testSetEval = updateConfusionMatrix(false);
                   }}
-                  style="text-align: center; text-align-last: center; font-size: 12px;">
-                  <!-- {#if splitNodeOptions.length === 0}
-                    <option value={null}>---</option>
-                  {/if} -->
-                  <!-- <option value={null}>Select...</option> -->
-                  {#each splitValueCatOptions as splitValueObject}
-                  <!-- {#each possibleSplits[selectedSplitFeatureName] as splitValueObject} -->
-                    <!-- onclick={previewSplit(selectedSplitNode)} -->
-                    <option value={splitValueObject}>
-                      {splitValueObject.threshold} - {roundToMax3DecimalPlaces(splitValueObject.weightedGini)}
-                    </option>
-                  {/each}
-                </select>
-              {/if}
-            </div>
+                  style="text-align: center; text-align-last: center; font-size: 12px;"
+              />
 
-          
-          {:else if featureTypes[selectedSplitFeatureName] === "numerical"}
+            {/if}
 
-            <!-- Value distribution plot for selected attribute: -->
-            <!-- <div bind:this={attributePlotContainer}></div> -->
-            <!-- </div> -->
-
-            <!-- Attribute Plot (numerical var.) -->
-            <div class="flex-item">
-              {#key selectedSplitFeatureName}
-                <NumericalAttributePlot 
-                  data = {decisionTree.findNode(selectedSplitNode).trainSamples}
-                  featureName = {selectedSplitFeatureName} 
-                  targetName = {properties.target}
-                  targetValues = {properties.targetValues} 
-                  chartWidth = 300
-                  chartHeight = 200
-                ></NumericalAttributePlot>
-              {/key}
-              
-            </div>
-          
-          {/if}
-          
-          
+          </div>
 
           <div class="button-group">
             <button type="button" 
