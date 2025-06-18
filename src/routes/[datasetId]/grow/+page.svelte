@@ -1,7 +1,7 @@
 <!--JavaScript-->
 <script>
 
-  import { getAttributeValues, roundToMax2DecimalPlaces, roundToMax3DecimalPlaces } from '$lib/CART/helpers.js';
+  import { getAttributeValues, roundToMax2DecimalPlaces, roundToMax3DecimalPlaces, getStepSize } from '$lib/CART/helpers.js';
   import * as visTools from '$lib/vis/visToolbox.svelte.js'; // zoom and tooltips
   import { computeAccuracy, computePrecision, computeRecall, computeFScores } from '$lib/confmat/helpers.js';
   // import { computeShiftedLinks } from '$lib/linkShifting.js';
@@ -53,17 +53,21 @@
   /* console.log(featureTypes);
   console.log(properties.features); */
 
-  const [ nodeWidth, nodeHeight ] = [ 200, 150 ];
+  const [ nodeWidth, nodeHeight ] = [ 250, 150 ];
 
   // number of classes in the data set
   const targetValues = properties.targetValues;
   // const nClasses = targetValues.length;
 
   // Color scheme for nodes/links (according to class/label)
-  const color = d3.scaleOrdinal(d3.schemeObservable10);
-  // Set the array of class names as the domain of the color scheme 
-  const dom = targetValues;
-  color.domain(dom);
+  let color;
+  // if (targetValues.length === 2) {
+  //   color = (i) => properties.color[i];
+  // } else {
+  //   color = d3.scaleOrdinal(d3.schemeObservable10);
+  //   color.domain(targetValues);
+  // }
+  color = (i) => properties.color[i];
 
   // Extract the node positions from the tree layout.
   // let nodePositions = new Array(root.descendants().length);
@@ -130,6 +134,11 @@
     splitPreviewVisible = true;
     console.log("Split Preview opened: " + splitPreviewVisible);
     selectedSplitNode = splitNodeId;
+    // currentTrainSamples = decisionTree.findNode(selectedSplitNode).trainSamples;
+
+    console.log("selectedSplitNode: " + $state.snapshot(selectedSplitNode))
+    console.log("Updated currentTrainSamples: ");
+    console.log($state.snapshot(currentTrainSamples));
     
     // Save splitNodeId in splitHistory to facilitate Cancel and Undo
     splitHistory.push(splitNodeId);
@@ -235,23 +244,29 @@
   //   • macht das, was jetzt split(…) macht (abgesehen von erster und letzter Zeile), inkl. push von selectedSplitNode auf splitHistory
   //   • setzt zusätzlich Flag isPreview in den Kindern auf 1
 
-  function previewSplit2(splitNodeId, splitFeature, threshold) {
+  // function previewSplit2(splitNodeId, splitFeature, threshold) {
 
-    // Check from where the preview was triggered:
-    // - by clicking button inside node splitNodeId? <=> splitPreviewVisible === false, or
-    // - by change of selectedSplitFeatureName in the corresponding dropdown? <=> splitPreviewVisible === true.
-    if (splitPreviewVisible === false) { // function triggered by clicking button inside node
-      splitPreviewVisible = true;
-    } else { // function triggered by change of selectedSplitFeatureName
-      // "Clear the slate" - delete the previously previewed split
-      undoLastSplit(); 
-    }
+  //   console.log(`Called previewSplit2(${splitNodeId}, ${splitFeature}, ${threshold})`);
 
-    // .... MERGE THIS FUNCTION WITH THE ONE ABOVE!
+  //   // Check from where the preview was triggered:
+  //   // - by clicking button inside node splitNodeId? <=> splitPreviewVisible === false, or
+  //   // - by change of selectedSplitFeatureName in the corresponding dropdown? <=> splitPreviewVisible === true.
+  //   if (splitPreviewVisible === false) { // function triggered by clicking button inside node
+  //     splitPreviewVisible = true;
+  //   } else { // function triggered by change of selectedSplitFeatureName
+  //     // "Clear the slate" - delete the previously previewed split
+  //     undoLastSplit(); 
+  //   }
 
-    selectedSplitNode = splitNodeId;
+  //   // .... MERGE THIS FUNCTION WITH THE ONE ABOVE!
 
-  }
+  //   selectedSplitNode = splitNodeId;
+  //   // currentTrainSamples = decisionTree.findNode(selectedSplitNode).trainSamples;
+
+
+  //   console.log(`UPDATED currentTrainSamples: ${$state.snapshot(currentTrainSamples)}`);
+
+  // }
 
   // Undo the last Split 
   // -- is called when user clicks the undo button
@@ -293,8 +308,9 @@
     
     console.log("Node ids in treeLayout after undoing last split: " + treeLayout.root.descendants().map(node => node.data.id));
 
-    // selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
-    // selectedSplitNode = null;
+    
+    console.log("Undo Last Split finished ... selectedSplitNode: " + selectedSplitNode);
+    console.log(currentTrainSamples);
   }
 
   // Cancel the split that is currently under construction 
@@ -309,8 +325,11 @@
     undoLastSplit();
     // Close split preview, since it is still open when cancelSplit() is called.
     splitPreviewVisible = false;
+    // selectedSplitNode = splitNodeOptions.length ? splitNodeOptions[0] : null;
+    selectedSplitNode = null;
 
-    console.log("Split cancelled.");
+    console.log("Split cancelled... selectedSplitNode: " + selectedSplitNode);
+    console.log(currentTrainSamples);
   }
 
   // Confirm the split that is currently under construction 
@@ -354,6 +373,10 @@
     selectedSplitNode = null;
     selectedSplitFeatureName = null;
     console.log(`selectedSplitFeatureName reset to ${selectedSplitFeatureName} by Confirm function`);
+
+
+    // currentTrainSamples = decisionTree.findNode(selectedSplitNode).trainSamples;
+    console.log(`UPDATED currentTrainSamples: ${$state.snapshot(currentTrainSamples)}`);
 
     // Close split preview, manipulating split parameters is done.
     splitPreviewVisible = false;
@@ -485,10 +508,18 @@
   );
   console.log(`Initialised splitNodeOptions: ${$state.snapshot(splitNodeOptions)}`);
 
-	let selectedSplitNode = $state();
+	let selectedSplitNode = $state(0);
   console.log(`Initialised selectedSplitNode: ${$state.snapshot(selectedSplitNode)}`);
   /* End of declarations for dropdown menu. */
 
+  // Set of training examples in the current split node (needed in several places in split preview).
+  let currentTrainSamples = $derived(
+    selectedSplitNode !== null ? 
+    decisionTree.findNode(selectedSplitNode).trainSamples :
+    null
+  );
+  console.log(`Initialised currentTrainSamples: ${$state.snapshot(currentTrainSamples)}`);
+  
   /* Track the splits that were done --> Undo button */
   const splitHistory = $state([]);
 
@@ -627,52 +658,7 @@
             </div>
           </div>
 
-          <!-- Features: -->
-          <!-- <ul class="split-preview"> -->
-            {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
-              <!-- <li> -->
-                {featureName} &ndash; {featureTypes[featureName]} &ndash; weighted Gini: {roundToMax3DecimalPlaces(weightedGini)}
-              
-                {#if featureTypes[featureName] === "numerical"}
-                  <!-- thresholds[featureName] contains a number -->
-                  <!-- <li>suggested threshold: {roundToMax3DecimalPlaces(thresholds[featureName])}</li> -->
-
-                  <div class="flex-item">
-                    <NumericalAttributePlot 
-                      data = {decisionTree.findNode(selectedSplitNode).trainSamples}
-                      featureName = {featureName} 
-                      targetName = {properties.target}
-                      targetValues = {properties.targetValues} 
-                      chartWidth = 300
-                      chartHeight = 150
-                    ></NumericalAttributePlot>
-                  </div>
-
-                {:else if featureTypes[featureName] === "categorical"}
-                  <!-- thresholds[featureName] contains a string (1 category) -->
-                  <!-- <li>suggested threshold: {thresholds[featureName]}</li> -->
-
-                  <!-- Attribute Plot (categorical var.) -->
-                  <div class="flex-item">
-                    <CategoricalAttributePlot 
-                      data = {decisionTree.findNode(selectedSplitNode).trainSamples}
-                      featureName = {featureName} 
-                      featureValues = {properties.catFeatureValues[featureName]}
-                      targetName = {properties.target}
-                      targetValues = {properties.targetValues} 
-                      chartWidth = 300
-                      chartHeight = 150
-                    ></CategoricalAttributePlot>
-                  </div>
-                  <!-- {:else} -->
-                    <!-- thresholds[featureName] contains a list of strings (categories) -->
-                    <!-- <li>values: {thresholds[featureName].join("/")}</li> -->
-                {/if}
-              <!-- </li> -->
-            {/each}
-          <!-- </ul> -->
-
-          Selected options:
+          <!-- Selected options:
           <ul class="selected-options">
             <li>Feature name: {selectedSplitFeatureName}</li>
             <li>Feature type: {featureTypes[selectedSplitFeatureName]}</li>
@@ -681,7 +667,7 @@
             {:else}
               <li>Split categories: {thresholds[selectedSplitFeatureName].join("/")}</li>
             {/if}
-          </ul>
+          </ul> -->
 
             <!-- Dropdown -->
         <!-- <div class="flex-item"> -->
@@ -722,7 +708,7 @@
           <div id="splitPointSelector">
             <!-- Only if (in addition to the selected split feature being categorical) binary splits are selected
                 AND the selected feature has more than 2 values: -->
-            {#if featureTypes[selectedSplitFeatureName] === "categorical" && binaryCatSplits && getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName).length > 2}
+            {#if featureTypes[selectedSplitFeatureName] === "categorical" && binaryCatSplits && getAttributeValues(currentTrainSamples, selectedSplitFeatureName).length > 2}
 
               <!-- Dropdown menu of possible categories to split off-->
               Select which value to split off:
@@ -750,20 +736,25 @@
             
             {:else if featureTypes[selectedSplitFeatureName] === "numerical"}
 
+              <!-- max={getAttributeValues(currentTrainSamples, selectedSplitFeatureName).sort((a,b) => b-a)[1]} 
+                   -->
               <!-- computation of MAX in the following only works because there must be at least 2 training examples in a split node -->
-              <label for="splitValueNum">Choose a split value (MIN-MAX):</label>
+              <label for="splitValueNum">Choose a split value 
+                  ({Math.min(...getAttributeValues(currentTrainSamples, selectedSplitFeatureName))} -
+                  {roundToMax2DecimalPlaces(Math.max(...getAttributeValues(currentTrainSamples, selectedSplitFeatureName)))}):</label>
               <input 
                   bind:value={selectedSplitPoint.threshold} 
                   type="number" 
                   id="splitValueNum" 
                   name="splitValueNum" 
                   inputmode="decimal"
-                  min={Math.min(...getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName))} 
-                  max={getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName).sort((a,b) => b-a)[1]} 
+                  min={Math.min(...getAttributeValues(currentTrainSamples, selectedSplitFeatureName))} 
+                  max={Math.max(...getAttributeValues(currentTrainSamples, selectedSplitFeatureName))} 
+                  step={getStepSize(getAttributeValues(currentTrainSamples, selectedSplitFeatureName))}
                   oninput={() => {
                       selectedSplitPoint.weightedGini = null;
                       console.log("MAX: ");
-                      console.log(getAttributeValues(decisionTree.findNode(selectedSplitNode).trainSamples, selectedSplitFeatureName).sort((a,b) => b-a));
+                      console.log(getAttributeValues(currentTrainSamples, selectedSplitFeatureName).sort((a,b) => b-a));
                       console.log("!!!!!!!!!!!!!!!!!!!selectedSplitPoint: ")
                       console.log($state.snapshot(selectedSplitPoint));
                       previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitPoint.threshold);
@@ -790,10 +781,53 @@
             </button>
             -->
           </div>
-          
-          
 
-          
+          <!-- Features: -->
+          <!-- <ul class="split-preview"> -->
+            {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
+              <!-- <li> -->
+                {featureName} &ndash; {featureTypes[featureName]} &ndash; weighted Gini: {roundToMax3DecimalPlaces(weightedGini)}
+              
+                {#if featureTypes[featureName] === "numerical"}
+                  <!-- thresholds[featureName] contains a number -->
+                  <!-- <li>suggested threshold: {roundToMax3DecimalPlaces(thresholds[featureName])}</li> -->
+
+                  <div class="flex-item">
+                    <NumericalAttributePlot
+                      data = {currentTrainSamples}
+                      featureName = {featureName} 
+                      targetName = {properties.target}
+                      targetValues = {properties.targetValues} 
+                      color = {color}
+                      chartWidth = 300
+                      chartHeight = 150
+                    ></NumericalAttributePlot>
+                  </div>
+
+                {:else if featureTypes[featureName] === "categorical"}
+                  <!-- thresholds[featureName] contains a string (1 category) -->
+                  <!-- <li>suggested threshold: {thresholds[featureName]}</li> -->
+
+                  <!-- Attribute Plot (categorical var.) -->
+                  <div class="flex-item">
+                    <CategoricalAttributePlot 
+                      data = {currentTrainSamples}
+                      featureName = {featureName} 
+                      featureValues = {properties.catFeatureValues[featureName]}
+                      targetName = {properties.target}
+                      targetValues = {properties.targetValues} 
+                      color = {color}
+                      chartWidth = 300
+                      chartHeight = 150
+                    ></CategoricalAttributePlot>
+                  </div>
+                  <!-- {:else} -->
+                    <!-- thresholds[featureName] contains a list of strings (categories) -->
+                    <!-- <li>values: {thresholds[featureName].join("/")}</li> -->
+                {/if}
+              <!-- </li> -->
+            {/each}
+          <!-- </ul> -->
 
         {/if}
 
@@ -831,13 +865,13 @@
                   width={nodeWidth+15} 
                   height={nodeHeight} 
                   rx="10"
-                  style={`fill: ${color(node.data.classLabel)}; opacity: ${(node.data.trainClassDistribution[node.data.classLabel]/node.data.numTrainSamples)*(node.data.trainClassDistribution[node.data.classLabel]/node.data.numTrainSamples)};`}
+                  style={`fill: ${color(node.data.classLabel)}; fill-opacity: ${(node.data.trainClassDistribution[node.data.classLabel]/node.data.numTrainSamples)*(node.data.trainClassDistribution[node.data.classLabel]/node.data.numTrainSamples)};`}
             />
             
             <!-- Node id -->
             <text class="node-id {node.data.isPreview ? 'preview' : ''}" 
                   text-anchor="start" dominant-baseline="hanging" 
-                  dx=4 dy=4 >
+                  dx=8 dy=8 >
                 {node.data.id}
             </text>
 
@@ -846,22 +880,22 @@
               split predicate, class distribution, "button" rect that triggers the next split.  -->
             <g class="node-label" transform={`translate(${(nodeWidth+15)/2},10)`}>
 
-              <!-- Display isPreview flag, for testing purposes. -->
+              <!-- Display class label ??keep??. -->
               <text text-anchor="middle" dominant-baseline="hanging" 
-                    dx=0 dy=2 style="font: 10px sans-serif; text-align: left; fill: black; ">
-                  isPreview: {node.data.isPreview} – {node.data.classLabel}
+                    dx=0 dy=4 style="font-size: 10px; text-align: left; fill: black; ">
+                  class: {node.data.classLabel}
               </text>
 
               <!-- Display split predicate (i.e. decision corresponding to this branch from the parent) for all nodes except the root -->
               {#if node.parent}
-                <text text-anchor="middle" dominant-baseline="hanging" 
-                      dx=0 dy=16 style="font: 10px sans-serif; text-align: left; fill: black; ">
+                <text class="split-predicate" text-anchor="middle" dominant-baseline="hanging" 
+                      dx=0 dy=28>
                     {node.data.splitPredicate}
                 </text>
               {/if}
               
               <!-- Class distribution bar + corresponding class labels underneath -->
-              <g transform={`translate(${-(nodeWidth+15)*0.4},30)`} >
+              <g transform={`translate(${-(nodeWidth+15)*0.4},${(nodeHeight-30)*0.5})`} >
 
                 <!-- Translate following rect to simulate padding in y-direction -->
                 <rect width={(nodeWidth+15)*0.8} height={15} /> 
@@ -879,12 +913,12 @@
                   {#if node.data.trainClassDistribution[tv] > 0}
                     <text text-anchor="middle" dominant-baseline="auto" dy=12 
                           dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.trainClassDistribution[tv]/node.data.numTrainSamples)*((nodeWidth+15)*0.4)} 
-                          style="font: 10px sans-serif; text-align: left; fill: white; ">
+                          style="font-size: 10px; text-align: left; fill: white; ">
                       {node.data.trainClassDistribution[tv]}
                     </text>
                     <text text-anchor="middle" dominant-baseline="auto" dy=30
                           dx={shiftClassDistributionRects(node,targetValues)[tv]+(node.data.trainClassDistribution[tv]/node.data.numTrainSamples)*((nodeWidth+15)*0.4)} 
-                          style="font: 10px sans-serif; text-align: left; fill: black; ">
+                          style="font-size: 10px; text-align: left; fill: black; ">
                       {tv.slice(0,3)}
                     </text>
                   {/if}
@@ -1063,6 +1097,7 @@
 
   * {
     font-family: Ubuntu, Helvetica, Arial, sans-serif;
+    /* font-family: Arial, Helvetica, sans-serif; */
     font-size: 14px;
   }
 
@@ -1164,7 +1199,7 @@
     
     & > text {
       align-self: center;
-      /* font-size: 12px; */
+      font-size: 13px;
       text-align: left;
       fill: black;
       /* margin-bottom: 2px;
@@ -1240,24 +1275,30 @@
   }
 
   .node {
-    stroke-width: 2; 
+    stroke-width: 1; 
     stroke: dimgrey;
-    opacity: 0.5; 
+    opacity: 0.7; 
     fill: whitesmoke;
   }
 
   .node.preview {
-    opacity: 1;
-    stroke-width: 2;
+    stroke-opacity: 1;
+    stroke-width: 5;
   }
 
   .node-id {
-    font: 14px sans-serif; 
+    font: 16px; 
     text-align: left; 
-    fill: black; 
+    fill: dimgrey; 
   }
   .node-id.preview {
-    fill: firebrick;
+    font-weight: bold;
+  }
+
+  .split-predicate {
+    font-size: 18px; 
+    text-align: left; 
+    fill: black;
   }
 
   *.unselectable {

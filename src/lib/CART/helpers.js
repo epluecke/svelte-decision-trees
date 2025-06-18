@@ -7,6 +7,30 @@ export function roundToMax3DecimalPlaces(number) {
   return Math.round(number*1000)/1000;
 }
 
+// Counts decimal places in a number.
+function countDecimals(r) {
+  const split = r.toString().split('.');
+  return split[1] ? split[1].length : 0;
+}
+// Computes the average of an array of numbers.
+function average(numbers) {
+  return numbers.reduce((a, b) => a + b) / numbers.length;
+}
+
+// Computes the "step size" for an array of numbers from the (rounded up)
+// average number of decimal places of the numbers in the array.
+export function getStepSize(numbers) {
+  const decimals = numbers.map(d => countDecimals(d));
+  const avgDec = Math.floor(average(decimals));
+  const exp = Math.min(2,avgDec); // use 0.01 as min step size
+  return 10**-exp;
+}
+
+// Returns the exponent of the given input number in scientific notation.
+function getExponent(r) {
+  return Number(r.toExponential().split('e')[1]);
+}
+
 // Function that gets the minimum (key and value) from an object containing numerical values
 export function getMin(obj) {
   let currKey;

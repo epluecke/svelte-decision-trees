@@ -12,6 +12,7 @@
     featureValues, // properties.catFeatureValues[selectedSplitFeatureName]
     targetName, // properties.target
     targetValues, // properties.targetValues
+    color, // color scheme
     chartWidth,
     chartHeight // width resp. height of the chart, specified from inside +page.svelte
   } = $props();
@@ -60,10 +61,11 @@
       .domain([0, d3.max(stackedData, d => d3.max(d, d => d[1]))])
       .rangeRound([height - margin.bottom, margin.top]);
 
-  const color = d3.scaleOrdinal()
-      .domain(stackedData.map(d => d.key))
-      .range(d3.schemeObservable10)
-      .unknown("#ccc");
+  
+  // const color = d3.scaleOrdinal()
+  //     .domain(stackedData.map(d => d.key))
+  //     .range(d3.schemeObservable10)
+  //     .unknown("#ccc");
 
 
 

@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import * as d3 from 'd3';
+	import { getAttributeValues } from "$lib/CART/helpers";
   // import AxisLeft from './AxisLeftV5.svelte';
   // import XAxisLabel from './XAxisLabel.svelte';
   // import YAxisLabel from './YAxisLabel.svelte';
@@ -11,12 +12,18 @@
     featureName, // selectedSplitFeatureName
     targetName, // properties.target
     targetValues, // properties.targetValues
+    color, // color scheme
     chartWidth,
     chartHeight // width resp. height of the chart, specified from inside +page.svelte
   } = $props();
 
   let chartSVG;
   // let containerEl;
+
+  // Helper function for tooltips
+  function filterObjectByKeys(object, keysToKeep) {
+    return Object.entries(object).filter(([key]) => keysToKeep.includes(key));
+  }
 
   function renderChart() {
 
@@ -41,10 +48,37 @@
         .domain(valueRange)
         .nice(); // 😃
 
+    
+    const mappedData = data.map((d) => d[featureName]);
+    // console.log("-------------DATA:");
+    // console.log(mappedData);
+    // console.log("-------------THRESHOLDS(Freedman-Diaconis):");
+    // console.log(d3.thresholdFreedmanDiaconis(mappedData, d3.min(mappedData), d3.max(mappedData)));
+    // console.log("-------------THRESHOLDS(Sturges):");
+    // console.log(d3.thresholdSturges(mappedData, d3.min(mappedData), d3.max(mappedData)));
+    // console.log("-------------THRESHOLDS(Scott):");
+    // console.log(d3.thresholdScott(mappedData, d3.min(mappedData), d3.max(mappedData)));
+
+    const numThresholds = Math.min(
+      100,
+      Math.max(
+        d3.thresholdFreedmanDiaconis(mappedData, d3.min(mappedData), d3.max(mappedData)),
+        d3.thresholdSturges(mappedData, d3.min(mappedData), d3.max(mappedData)),
+        d3.thresholdScott(mappedData, d3.min(mappedData), d3.max(mappedData))
+      )
+    );
+
+    const numValues = getAttributeValues(data, featureName).length;
+
+    console.log(`numThresholds: ${numThresholds}`);
+    console.log(`ǹumValues : ${numValues}`)
+
     // Function that bins data using the valueRange/scale defined above.
     const binGen = d3.bin()
         .domain(scale.domain())
-        .thresholds(scale.ticks((valueRange[1]-valueRange[0])/0.1))
+        // .thresholds(numThresholds)
+        // .thresholds(50)
+        .thresholds(scale.ticks(40))
         .value(d => d[featureName]);
     
     // Create a map: class → binned data.
@@ -69,8 +103,12 @@
 
     // Function that stacks data using the targetValues defined above.
     const stackGen = d3.stack()
-        //.offset(d3.stackOffsetNone)
-        //.order(d3.stackOrderNone)
+        // .offset(d3.stackOffsetWiggle)
+        // .order(d3.stackOrderAppearance)
+        // .order(d3.stackOrderDescending)
+        .order(d3.stackOrderAscending)
+        // .order(d3.stackOrderInsideOut)
+        // .order(d3.stackOrderNone)
         .keys(targetValues);
 
     // Construct the series from the stackedData.
@@ -88,25 +126,23 @@
         .range([height - margin.bottom, margin.top]);
 
     // Declare the color scale for the targetValues.
-    const color = d3.scaleOrdinal()
-        .domain(series.map(d => d.key))
-        .range(d3.schemeObservable10) // careful, this only has 10 colours!
-        //.range(d3.schemeSpectral[series.length])
-        .unknown("#ccc");
+    // const color = d3.scaleOrdinal()
+    //     .domain(targetValues)
+    //     .range(d3.schemeObservable10) // careful, this only has 10 colours!
+    //     //.range(d3.schemeSpectral[series.length])
+    //     .unknown("#ccc");
 
 
     /********* Actual SVG incl. children starts here ************/
 
-    console.log("literally about to select the fucking SVG")
-
     // Create the SVG container.
     const svg = d3.select(chartSVG)
-        .attr("width", width)
+        // .attr("width", width)
         .attr("height", height)
         .attr("viewBox", [0, 0, width, height])
         .attr("style", "max-width: 100%; height: auto;");
 
-    console.log(svg)
+    console.log(svg);
 
     // Append a group for each series (i.e. for each class; the series are the 3 arrays contained in the outermost array called "series"), and a rect for each element in the series (element in the series = the innermost arrays of length 2).
     svg.append("g")
@@ -123,16 +159,15 @@
         .attr("x", d => xScale(d.data.x0) + 1)
         .attr("y", d => yScale(d[1]))
         .attr("height", d => yScale(d[0]) - yScale(d[1])) 
-        .attr("width", d => xScale(d.data.x1) - xScale(d.data.x0) - 1); // originally: - 1
-      // tooltips
-      // .append("title")
-      //   .text(d => `${featureName} = ${d.data.x0}\n${d.key}: ${d.data[d.key]}`
-      //            + `\ntotal: ${d3.sum(filterObjectByKeys(d.data, targetValues), e => e[1])}`);
+        .attr("width", d => xScale(d.data.x1) - xScale(d.data.x0) - 1) // originally: - 1
+      .append("title")
+        .text(d => `${featureName} = ${d.data.x0}\n${d.key}: ${d.data[d.key]}`
+                 + `\ntotal: ${d3.sum(filterObjectByKeys(d.data, targetValues), e => e[1])}`);
     
     // Append the x-xis.
     svg.append("g")
         .attr("transform", `translate(0,${height - margin.bottom})`)
-        .call(d3.axisBottom(xScale).ticks(width/50).tickSizeOuter(0))
+        .call(d3.axisBottom(xScale).ticks(6).tickSize(0))
         .call(g => g.selectAll(".domain").remove());
         // .call((g) => g.append("text")
         //     .attr("x", width/2)
