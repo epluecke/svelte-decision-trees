@@ -185,7 +185,12 @@
           "setosa",
           "versicolor",
           "virginica"
-        ]
+        ], 
+        "color": {
+          "setosa": "#4269d0",
+          "versicolor": "#efb118",
+          "virginica": "#ff725c"
+        }
       },
       "hierarchy": [
         {
@@ -528,7 +533,7 @@
         "color": {
           "brickface": "#ff725c",
           "cement": "#9498a0",
-          "foliage": "#6cc5b0",
+          "foliage": "#efb118",
           "grass": "#3ca951",
           "path": "#9c6b4e",
           "sky": "#97bbf5",

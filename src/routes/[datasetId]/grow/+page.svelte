@@ -1277,7 +1277,7 @@
   .node {
     stroke-width: 1; 
     stroke: dimgrey;
-    opacity: 0.7; 
+    opacity: 0.75; 
     fill: whitesmoke;
   }
 
