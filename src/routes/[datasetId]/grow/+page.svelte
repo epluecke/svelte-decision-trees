@@ -586,18 +586,10 @@
 <div class="flex-column" style="width: 100%; height: 100%;">
 
   <div class="flex-row">
-
-    
-
-    <div class="flex-item" style="display: flex; justify-content: center;">
+    <div class="flex-item border-1px" style="display: flex; justify-content: center;">
       <!-- Title -->
       <h1>{title}</h1>
     </div>
-
-    
-    
-
-    
   </div>
 
   <!-- Everything below the title -->
@@ -631,7 +623,7 @@
       </div>
       
 
-      <div id="split-preview" class="flex-item">
+      <div id="split-preview" class="flex-item border-1px">
 
         <!-- Current split info -->
         {#if splitPreviewVisible}
@@ -786,13 +778,13 @@
           <!-- <ul class="split-preview"> -->
             {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
               <!-- <li> -->
-                {featureName} &ndash; {featureTypes[featureName]} &ndash; weighted Gini: {roundToMax3DecimalPlaces(weightedGini)}
-              
+                <text class="plot-heading">{featureName} &ndash; {featureTypes[featureName]} &ndash; weighted Gini: {roundToMax3DecimalPlaces(weightedGini)}
+              </text>
                 {#if featureTypes[featureName] === "numerical"}
                   <!-- thresholds[featureName] contains a number -->
                   <!-- <li>suggested threshold: {roundToMax3DecimalPlaces(thresholds[featureName])}</li> -->
 
-                  <div class="flex-item">
+                  <div class="flex-item border-1px plot-container">
                     <NumericalAttributePlot
                       data = {currentTrainSamples}
                       featureName = {featureName} 
@@ -809,7 +801,7 @@
                   <!-- <li>suggested threshold: {thresholds[featureName]}</li> -->
 
                   <!-- Attribute Plot (categorical var.) -->
-                  <div class="flex-item">
+                  <div class="flex-item border-1px plot-container">
                     <CategoricalAttributePlot 
                       data = {currentTrainSamples}
                       featureName = {featureName} 
@@ -846,8 +838,8 @@
           <path
             style={`fill: none; stroke: ${color(link.classLabel)}; stroke-width: ${link.value * treeLayout.linkWidthFactor};`}
             d={`M${link.x0},${link.y0} C${link.x0},${(link.y1+link.y0)/2} ${link.x1},${(link.y1+link.y0)/2} ${link.x1},${link.y1}`}
-            use:visTools.tooltip={() => link.value ? `${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`:''}
           />
+          <!-- use:visTools.tooltip={() => link.value ? `${link.decisionInSource}<br>${link.value} ${link.value===1?"sample":"samples"}`:''}-->
           {#if link.value > 0}
             <text text-anchor="middle" x={link.x1} y={link.y1} dy=-10 >
               {link.classLabel.slice(0,3)}
@@ -960,7 +952,7 @@
     </div>
 
     <!-- Evaluation View (performance measures computed on test set: accuracy, confusion matrix, ...) -->
-    <div class="flex-column">
+    <div class="flex-column border-1px">
 
       <!-- Confusion Matrix: Training Set -->
       <div class="flex-item"> 
@@ -1101,6 +1093,10 @@
     font-size: 14px;
   }
 
+  .border-1px {
+    border: solid 1px black;
+  }
+
   .flex-column {
     margin: 0;
     display: flex;
@@ -1125,7 +1121,7 @@
 
   .flex-item {
     flex: 1;
-    border: solid 1px black;
+    /* border: solid 1px black; */
     padding: 2px;
     margin: 0px;
     /* background-color: whitesmoke; */
@@ -1243,6 +1239,14 @@
     justify-self: end;
   }
 
+  .plot-container {
+    margin: 2px 0px 8px 0px;
+  }
+
+  .plot-heading {
+    font-weight: bold;
+  }
+
   .container {
     display: grid;
     grid-template-columns: auto auto; /* Creates two columns */
@@ -1287,7 +1291,7 @@
   }
 
   .node-id {
-    font: 16px; 
+    font-size: 18px; 
     text-align: left; 
     fill: dimgrey; 
   }

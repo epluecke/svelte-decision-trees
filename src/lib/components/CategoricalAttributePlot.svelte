@@ -23,9 +23,9 @@
   const width = chartWidth; // 928
   const height = chartHeight; // 300
   const margin = { 
-    top: 15, 
-    right: 0, 
-    bottom: 45, 
+    top: 10, 
+    right: 10, 
+    bottom: 50, 
     left: 15 
   };
 
@@ -79,7 +79,8 @@
 
   onMount(() => {
     
-    const svg = d3.select(chartSVG);
+    const svg = d3.select(chartSVG)
+        .attr("viewBox", [0, 0, width, height]);
 
     console.log("---------------- selection: -----------------");
     console.log(svg);
@@ -159,8 +160,8 @@
 
   <!-- width={width} height={height} -->
 
-  <svg bind:this={chartSVG} width="100%" height={height} style="max-width: 100%; height: auto;">  <!-- viewBox={[0,0,width,height]} -->
-
+  <svg bind:this={chartSVG} width="100%" style="max-width: 100%; height: auto;">
+  <!-- <svg bind:this={chartSVG} width="100%" height={height} style="max-width: 100%;"> -->
     <!-- y-axis -->
     <!-- <g transform="translate({margin.left},0)">
 

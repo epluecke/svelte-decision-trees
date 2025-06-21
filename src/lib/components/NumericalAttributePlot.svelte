@@ -33,9 +33,9 @@
 
     // const { width, height } = containerEl.getBoundingClientRect();
     const margin = { 
-      top: 15, 
+      top: 10, 
       right: 10, // 25, 
-      bottom: 20, 
+      bottom: 15, 
       left: 10 // 35 
     };
 
@@ -138,9 +138,9 @@
     // Create the SVG container.
     const svg = d3.select(chartSVG)
         // .attr("width", width)
-        .attr("height", height)
-        .attr("viewBox", [0, 0, width, height])
-        .attr("style", "max-width: 100%; height: auto;");
+        // .attr("height", height)
+        .attr("viewBox", [0, 0, width, height]);
+        // .attr("style", "max-width: 100%; height: auto;");
 
     console.log(svg);
 
@@ -213,5 +213,6 @@
 </script>
 
 <!-- <div bind:this={containerEl}> -->
-  <svg bind:this={chartSVG} width="100%" height={chartHeight}></svg>
+  <svg bind:this={chartSVG} width="100%" style="max-width: 100%; height: auto;"></svg>
+  <!-- <svg bind:this={chartSVG} width="100%" height={chartHeight}></svg> -->
 <!-- </div> -->
