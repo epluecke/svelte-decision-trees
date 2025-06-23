@@ -143,6 +143,8 @@ export class DecisionTree {
     it only uses the training samples.)
   */
   CARTEvaluateFeatures(splitNodeId, binaryCatSplits=true) { 
+
+    console.log(`Called CARTEvaluateFeatures(${splitNodeId}, ${binaryCatSplits})`);
     
     const currentNode = this.findNode(splitNodeId);
     const features = this.features;

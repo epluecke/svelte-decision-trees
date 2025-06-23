@@ -10,7 +10,7 @@ export function d3TreeLayout( hierarchy, trainSamples, targetValues, nodeWidth =
   const root = d3.hierarchy(hierarchy);
   const dx = nodeWidth * 1.15; // distance in x-direction between left edge of a node and left edge of its right neighbour
   // flexible height drawing
-  const dy = 2*nodeHeight; // distance in y-direction between the top of the parent and the top of each child
+  const dy = 2.3*nodeHeight; // distance in y-direction between the top of the parent and the top of each child
 
   // Create a tree layout.
   const tree = d3.tree()

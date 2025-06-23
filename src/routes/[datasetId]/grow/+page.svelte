@@ -143,11 +143,14 @@
     // Save splitNodeId in splitHistory to facilitate Cancel and Undo
     splitHistory.push(splitNodeId);
 
+    
     // "Pretend" to do a CART splitting step: only do the first part, i.e. determine the Objects thresholds,
     // weightedGinis(, and splitResults), without making the updates to the tree.
     // If/Else to choose method for handling categorical attributes ("special" binary vs. multiway splits)
     ({ weightedGinis, thresholds, trainSplitResults, testSplitResults, suggestedSplit, possibleSplits } = 
                                   decisionTree.CARTEvaluateFeatures(splitNodeId, binaryCatSplits));
+
+    console.log("binaryCatSplits: " + binaryCatSplits);
 
     console.log("Possible Splits Object:");
     console.log($state.snapshot(possibleSplits));
@@ -164,7 +167,7 @@
     console.log("suggestedSplit:");
     console.log($state.snapshot(suggestedSplit));
     console.log(`selectedSplitFeatureName: ${$state.snapshot(selectedSplitFeatureName)}`);
-    console.log(`selectedSplitPoint.threshold === suggestedSplit.threshold: ${selectedSplitPoint.threshold === suggestedSplit.threshold}`);
+    // console.log(`selectedSplitPoint.threshold === suggestedSplit.threshold: ${selectedSplitPoint.threshold === suggestedSplit.threshold}`);
 
     
     // Actually do the CART splitting step (preliminary, i.e. just preview until confirmed by the user)
@@ -367,7 +370,7 @@
       child.data.isPreview = false;
     });
     
-    console.log(`Confirmed split of node ${selectedSplitNode} on feature "${selectedSplitFeatureName}" with threshold ${selectedSplitPoint.threshold}.`);
+    // console.log(`Confirmed split of node ${selectedSplitNode} on feature "${selectedSplitFeatureName}" with threshold ${selectedSplitPoint.threshold}.`);
    
     // Reset selectedSplitNode and selectedSplitFeatureName.
     selectedSplitNode = null;
@@ -983,7 +986,7 @@
                       <!-- {trainSetEval.confMatTrainSet[predictedClass][trueClass]} -->
                       {trainSetEval.confMat[predictedClass][trueClass]}
                       <br>
-                      F: {roundToMax2DecimalPlaces(trainSetEval.fScoreDict[trueClass])}
+                      F: {roundToMax3DecimalPlaces(trainSetEval.fScoreDict[trueClass])}
                     </td>
                   {:else}
                     <td>
@@ -993,7 +996,7 @@
                   {/if}  
                 {/each}
                 <td>
-                  P: {roundToMax2DecimalPlaces(trainSetEval.precisionDict[predictedClass])}
+                  P: {roundToMax3DecimalPlaces(trainSetEval.precisionDict[predictedClass])}
                 </td>
               </tr>
             {/each}
@@ -1003,13 +1006,13 @@
               <th scope="col">Recall</th>
               {#each targetValues as trueClass}
                 <td>
-                  R: {roundToMax2DecimalPlaces(trainSetEval.recallDict[trueClass])}
+                  R: {roundToMax3DecimalPlaces(trainSetEval.recallDict[trueClass])}
                 </td>
               {/each}
               <td style="font-weight: bold;">
                 Accuracy
                 <br>
-                {roundToMax2DecimalPlaces(trainSetEval.accuracy)}
+                {roundToMax3DecimalPlaces(trainSetEval.accuracy)}
               </td>
             </tr>
           </tfoot>
@@ -1045,7 +1048,7 @@
                       <!-- {testSetEval.confMatTestSet[predictedClass][trueClass]} -->
                       {testSetEval.confMat[predictedClass][trueClass]}
                       <br>
-                      F: {roundToMax2DecimalPlaces(testSetEval.fScoreDict[trueClass])}
+                      F: {roundToMax3DecimalPlaces(testSetEval.fScoreDict[trueClass])}
                     </td>
                   {:else}
                     <td>
@@ -1055,7 +1058,7 @@
                   {/if}     
                 {/each}
                 <td>
-                  P: {roundToMax2DecimalPlaces(testSetEval.precisionDict[predictedClass])}
+                  P: {roundToMax3DecimalPlaces(testSetEval.precisionDict[predictedClass])}
                 </td>
               </tr>
             {/each}
@@ -1065,13 +1068,13 @@
               <th scope="col">Recall</th>
               {#each targetValues as trueClass}
                 <td>
-                  R: {roundToMax2DecimalPlaces(testSetEval.recallDict[trueClass])}
+                  R: {roundToMax3DecimalPlaces(testSetEval.recallDict[trueClass])}
                 </td>
               {/each}
               <td style="font-weight: bold;">
                 Accuracy
                 <br>
-                {roundToMax2DecimalPlaces(testSetEval.accuracy)}
+                {roundToMax3DecimalPlaces(testSetEval.accuracy)}
               </td>
             </tr>
           </tfoot>
