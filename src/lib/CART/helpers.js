@@ -1,4 +1,8 @@
 /* Some general helper functions used by CART itself and the functions called by CART */
+export function roundToMax1DecimalPlace(number) {
+  return Math.round(number*10)/10;
+}
+
 export function roundToMax2DecimalPlaces(number) {
   return Math.round(number*100)/100;
 }

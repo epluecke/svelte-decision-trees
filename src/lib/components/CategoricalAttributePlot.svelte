@@ -61,29 +61,10 @@
       .domain([0, d3.max(stackedData, d => d3.max(d, d => d[1]))])
       .rangeRound([height - margin.bottom, margin.top]);
 
-  
-  // const color = d3.scaleOrdinal()
-  //     .domain(stackedData.map(d => d.key))
-  //     .range(d3.schemeObservable10)
-  //     .unknown("#ccc");
-
-
-
-
-  // Create the SVG container.
-  // const svg = d3.create("svg")
-  //     .attr("width", width)
-  //     .attr("height", height)
-  //     .attr("viewBox", [0, 0, width, height])
-  //     .attr("style", "max-width: 100%; height: auto;");
-
   onMount(() => {
     
     const svg = d3.select(chartSVG)
         .attr("viewBox", [0, 0, width, height]);
-
-    console.log("---------------- selection: -----------------");
-    console.log(svg);
 
     // Append the x-axis.
     svg.append("g")
@@ -96,114 +77,41 @@
 					.attr('text-anchor', 'end')
 					.attr('transform', 'rotate(-45)')
         .call(g => g.selectAll(".domain").remove());
-        // .call((g) => g.append("text")
-        //     .attr("x", margin.left+(width-margin.left-margin.right)/2) // centers the x-axis label
-        //     .attr("y", margin.bottom - 4)
-        //     .attr("fill", "currentColor")
-        //     .attr("text-anchor", "middle")
-        //     .text(`${featureName}`));
-
-    // Append the y-axis.
-    // svg.append("g")
-    //     .attr("transform", `translate(${margin.left},0)`)
-    //     .call(d3.axisLeft(yScale)
-    //             .ticks(null, "s")
-    //             .tickFormat(d => Number.isInteger(d) ? d : '')
-    //             //.tickValues(d3.range( Math.ceil(yScale.domain()[0]) , Math.floor(yScale.domain()[1]) + 1))
-    //             //.tickFormat(d3.format("d")) // removes decimal places
-    //     )
-    //     .call(g => g.selectAll(".domain").remove())
-    //     .call((g) => g.append("text")
-    //         .attr("x", -margin.left)
-    //         .attr("y", 10)
-    //         .attr("fill", "currentColor")
-    //         .attr("text-anchor", "start")
-    //         .text("↑ No. of samples"));
 
   });
 
-  // Return the chart with the color scale as a property (for the legend).
-  // return Object.assign(svg.node(), {scales: {color}});
-// }
 
-
-// Append a group for each series (i.e. for each targetValue; the series are the 2 arrays contained in the outermost array called "series"), and a rect for each element in the series (element in the series = the innermost arrays of length 2).
-  // svg.append("g")
-  //   .selectAll()
-  //   .data(stackedData)
-  //   // one group per targetValue (true/false)
-  //   .join("g")
-  //     // fill color according to target label/ color scale defined above
-  //     .attr("fill", d => color(d.key))
-  //   .selectAll("rect")
-  //   // one rect per element in the series (key function needed here)
-  //   .data(D => D.map(d => (d.key = D.key, d)))
-  //   .join("rect")
-  //     .attr("x", d => xScale(d.data[0])) 
-  //     // in current example: d.data[0] is the value of the feature (e.g. "sunny" for feature "outlook" in 
-  //     // Tennis dataset), xScale(d.data[0]) is thus the resulting coordinate value on the x-axis
-  //     .attr("y", d => yScale(d[1])) 
-  //     // in current example: d[1] is the population value, yScale(d[1]) is thus the resulting coordinate value on the y-axis (i.e. the top of the respective bar in the chart)
-  //     .attr("height", d => yScale(d[0]) - yScale(d[1])) 
-  //     // yScale(d[0]) is the lower end/bottom of the respective bar, so the difference yScale(d[0]) - yScale(d[1]) is a negative number (since y-coordinates have 0 at the top)
-  //     .attr("width", xScale.bandwidth())
-  //   // tooltips, probably
-  //   .append("title")
-  //     .text(d => `${featureName} = ${d.data[0]}\n${d.key}: ${d.data[1].get(d.key)}`
-  //              + `\ntotal: ${d3.sum(d.data[1].values())}`);
-      // e.g.: `outlook = sunny \n true: 2`
 
 </script>
 
 
-<!-- <div> -->
+<svg bind:this={chartSVG} width="100%" style="max-width: 100%; height: auto;">
 
-  <!-- width={width} height={height} -->
+  <!-- 
+  Append a group for each series (i.e. for each targetValue; the series are 
+                    the 2 arrays contained in the outermost array called "stackedData").
+  -->
+  {#each stackedData as series}
+    <g fill={color(series.key)}>
 
-  <svg bind:this={chartSVG} width="100%" style="max-width: 100%; height: auto;">
-  <!-- <svg bind:this={chartSVG} width="100%" height={height} style="max-width: 100%;"> -->
-    <!-- y-axis -->
-    <!-- <g transform="translate({margin.left},0)">
+      <!-- Append a rect for each element in the series (element in the series = the inner arrays of length 2). -->                               
+      {#each series as d}
 
-    </g> -->
-
-    <!-- x-axis -->
-    <!-- <g>
-
-    </g> -->
-
-    <!-- 
-    Append a group for each series (i.e. for each targetValue; the series are 
-                      the 2 arrays contained in the outermost array called "stackedData").
-    -->
-    {#each stackedData as series}
-      <g fill={color(series.key)}>
-
-        <!-- Append a rect for each element in the series (element in the series = the inner arrays of length 2). -->                               
-        {#each series as d}
-
-          <rect
-            x={xScale(d.data[0])}
-            y={yScale(d[1])}
-            width={xScale.bandwidth()}
-            height={yScale(d[0]) - yScale(d[1])}
-          />
+        <rect
+          x={xScale(d.data[0])}
+          y={yScale(d[1])}
+          width={xScale.bandwidth()}
+          height={yScale(d[0]) - yScale(d[1])}
+        />
 
 
-        {/each}
+      {/each}
 
 
-      </g>
-    <!-- Render all stacks -->
-    
-      
-    {/each}
-
-  </svg>
-
-
-
-<!-- </div> -->
-
+    </g>
+  <!-- Render all stacks (done in code above)-->
   
+    
+  {/each}
 
+</svg>

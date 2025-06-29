@@ -18,7 +18,6 @@
   } = $props();
 
   let chartSVG;
-  // let containerEl;
 
   // Helper function for tooltips
   function filterObjectByKeys(object, keysToKeep) {
@@ -31,7 +30,6 @@
     const width = chartWidth; // 928
     const height = chartHeight; // 300
 
-    // const { width, height } = containerEl.getBoundingClientRect();
     const margin = { 
       top: 10, 
       right: 10, // 25, 
@@ -69,9 +67,6 @@
     );
 
     const numValues = getAttributeValues(data, featureName).length;
-
-    console.log(`numThresholds: ${numThresholds}`);
-    console.log(`ǹumValues : ${numValues}`)
 
     // Function that bins data using the valueRange/scale defined above.
     const binGen = d3.bin()
@@ -125,14 +120,6 @@
                 // d3.max(stackedData, d => d3.sum(targetValues, c => d[c]))])
         .range([height - margin.bottom, margin.top]);
 
-    // Declare the color scale for the targetValues.
-    // const color = d3.scaleOrdinal()
-    //     .domain(targetValues)
-    //     .range(d3.schemeObservable10) // careful, this only has 10 colours!
-    //     //.range(d3.schemeSpectral[series.length])
-    //     .unknown("#ccc");
-
-
     /********* Actual SVG incl. children starts here ************/
 
     // Create the SVG container.
@@ -141,8 +128,6 @@
         // .attr("height", height)
         .attr("viewBox", [0, 0, width, height]);
         // .attr("style", "max-width: 100%; height: auto;");
-
-    console.log(svg);
 
     // Append a group for each series (i.e. for each class; the series are the 3 arrays contained in the outermost array called "series"), and a rect for each element in the series (element in the series = the innermost arrays of length 2).
     svg.append("g")
@@ -169,50 +154,14 @@
         .attr("transform", `translate(0,${height - margin.bottom})`)
         .call(d3.axisBottom(xScale).ticks(6).tickSize(0))
         .call(g => g.selectAll(".domain").remove());
-        // .call((g) => g.append("text")
-        //     .attr("x", width/2)
-        //     .attr("y", margin.bottom - 4)
-        //     .attr("fill", "currentColor")
-        //     .attr("text-anchor", "middle")
-        //     .text(`value (${featureName}) →`));
-
-    // Append the y-axis.
-    // svg.append("g")
-    //     .attr("transform", `translate(${margin.left},0)`)
-    //     .call(d3.axisLeft(yScale)
-    //             .ticks(null, "s")
-    //             // since the y-axis only shows sample counts, we only need integer ticks
-    //             .tickFormat(d => Number.isInteger(d) ? d : '')
-    //     )
-    //     .call(g => g.selectAll(".domain").remove())
-    //     .call((g) => g.append("text")
-    //         .attr("x", -margin.left)
-    //         .attr("y", 10)
-    //         .attr("fill", "currentColor")
-    //         .attr("text-anchor", "start")
-    //         .text("↑ No. of samples"));
   
   }
 
   // Initial render on mount
   onMount(() => {
     renderChart();
-    console.log("rendered chart")
   });
-
-  // Re-render when the prop changes
-  // $effect(() => {
-  //   if (featureName) {
-  //     console.log("re-rendered chart!")
-  //     renderChart();
-  //   }
-  // });
-
-
 
 </script>
 
-<!-- <div bind:this={containerEl}> -->
-  <svg bind:this={chartSVG} width="100%" style="max-width: 100%; height: auto;"></svg>
-  <!-- <svg bind:this={chartSVG} width="100%" height={chartHeight}></svg> -->
-<!-- </div> -->
+<svg bind:this={chartSVG} width="100%" style="max-width: 100%; height: auto;"></svg>

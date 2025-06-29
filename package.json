@@ -8,7 +8,7 @@
 		"preview": "vite preview",
 		"format": "prettier --write .",
 		"lint": "prettier --check .",
-		"serve-json": "json-server db.json --port 4000"
+		"serve-json": "json-server static/db.json --port 4000"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^3.0.0",

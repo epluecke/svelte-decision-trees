@@ -11,16 +11,7 @@ const shiftLinksAtTarget = ( node, targetValues ) => {
 
   let shifts = new Object();
 
-  // console.log(`targetValues: ${targetValues}`)
-
-  // for (let index = 0; index < targetValues.length; index++) {
-  //   console.log(`node.data.trainClassDistribution[targetValues[${index}]]: ${node.data.trainClassDistribution[targetValues[index]]}`);
-  // }    
-  // console.log(`node.data.numTrainSamples: ${node.data.numTrainSamples}`);
-
   shifts[targetValues[0]] = (node.data.trainClassDistribution[targetValues[0]] - node.data.numTrainSamples)/ 2;
-
-  // console.log(`shifts[targetValues[0]]: ${shifts[targetValues[0]]}`)
   
   // first (leftmost) link is shifted to the right by half its width; for all others
   // the shift amount is computed as the shift amount of the previous (left "neighbour") 
@@ -31,9 +22,6 @@ const shiftLinksAtTarget = ( node, targetValues ) => {
                               + node.data.trainClassDistribution[targetValues[k-1]]
                             ) / 2;
   }
-
-  // console.log(`shifts dict: values ${Object.values(shifts)}`)
-
   return shifts;
 };
 
@@ -74,9 +62,6 @@ const shiftLinksAtSource_groupByClassLabel = ( node, targetValues ) => {
       }
     }    
   }
-  // console.log("-------- SHIFTS ---------");
-  // console.log(shifts);
-
   return shifts;
 };
 
@@ -118,9 +103,6 @@ const shiftLinksAtSource_groupByTargetNode = ( node, targetValues ) => {
       }
     }    
   }
-  // console.log("-------- SHIFTS ---------");
-  // console.log(shifts);
-
   return shifts;
 };
 
@@ -135,18 +117,6 @@ export const computeShiftedLinks = ( root, targetValues, linkWidthFactor ) => {
 
   root.links().forEach( (link) => {
     targetValues.forEach( (cn) => {
-
-      // console.log(`link.source.x: ${link.source.x}, linkWidthFactor: ${linkWidthFactor}, shiftLinksAtSource_groupByTargetNode(link.source,targetValues)[link.target.data.id][cn]: ${shiftLinksAtSource_groupByTargetNode(link.source,targetValues)[link.target.data.id][cn]}`);
-      // console.log("link.source");
-      // console.log(link.source);
-      // console.log("targetValues");
-      // console.log(targetValues);
-      // console.log(typeof(targetValues[0]))
-      // console.log(`link.target.data.id: ${link.target.data.id}`);
-      // console.log("shiftLinksAtTarget(link.target,targetValues):");
-      // console.log(shiftLinksAtTarget(link.target,targetValues));
-      // console.log(Object.keys(shiftLinksAtTarget(link.target,targetValues)))
-
       linksShifted.push({ 
         // source coordinates, shifted x
         x0: link.source.x
@@ -161,14 +131,6 @@ export const computeShiftedLinks = ( root, targetValues, linkWidthFactor ) => {
         classLabel: cn,
         // link width -- trainClassDistribution: {class0: value0, class1: value1, class2: value2, ...}
         value: link.target.data.trainClassDistribution[cn], 
-        // partial data from source node
-        /* source: {
-          feature: link.source.data.feature,
-          featureType: link.source.data.featureType,
-          threshold: link.source.data.threshold,
-          classLabel: link.source.data.classLabel,
-          numTrainSamples: link.source.data.numTrainSamples
-        }, */
         // split / decision made in source node of this link
         decisionInSource: `${link.source.data.feature}` 
           + (
@@ -178,20 +140,10 @@ export const computeShiftedLinks = ( root, targetValues, linkWidthFactor ) => {
                   link.source.children.findIndex((d) => d === link.target) === 0 ? " ≤ " : " > "
                 ) + `${link.source.data.threshold}`
           )
-        /* // partial data from target node
-        target: {
-          feature: link.target.data.feature,
-          featureType: link.target.data.featureType,
-          threshold: link.target.data.threshold,
-          classLabel: link.target.data.classLabel,
-          numTrainSamples: link.target.data.numTrainSamples
-        } */
       });
     }
     );  
   });
-  // console.log("linksShifted: ");
-  // console.log(linksShifted);
   return linksShifted;
 };
 
@@ -220,14 +172,6 @@ export const computeShiftedLinks_Grow = ( root, targetValues, nodeHeight, linkWi
         classLabel: cn,
         // link width -- trainClassDistribution: {class0: value0, class1: value1, class2: value2, ...}
         value: link.target.data.trainClassDistribution[cn], 
-        // partial data from source node
-        /* source: {
-          feature: link.source.data.feature,
-          featureType: link.source.data.featureType,
-          threshold: link.source.data.threshold,
-          classLabel: link.source.data.classLabel,
-          numTrainSamples: link.source.data.numTrainSamples
-        }, */
         // split / decision made in source node of this link
         decisionInSource: `${link.source.data.feature}` 
           + (
@@ -237,14 +181,6 @@ export const computeShiftedLinks_Grow = ( root, targetValues, nodeHeight, linkWi
                   link.source.children.findIndex((d) => d === link.target) === 0 ? " ≤ " : " > "
                 ) + `${link.source.data.threshold}`
           )
-        /* // partial data from target node
-        target: {
-          feature: link.target.data.feature,
-          featureType: link.target.data.featureType,
-          threshold: link.target.data.threshold,
-          classLabel: link.target.data.classLabel,
-          numTrainSamples: link.target.data.numTrainSamples
-        } */
       });
     }
     );  

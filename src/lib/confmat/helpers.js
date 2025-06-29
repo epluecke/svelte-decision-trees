@@ -10,7 +10,6 @@
     for (const tv of targetValues) {
       accuracy += confusionMatrix[tv][tv];
     }
-    
     accuracy /= numSamples;
 
     return accuracy;
@@ -29,12 +28,6 @@
       for (const j of targetValues) {
         sumAlongRow[k] += confusionMatrix[k][j]; 
       }
-
-      // console.log("Computing precision for class " + k);
-      // console.log("- sum along row: " + sumAlongRow[k]);
-      // console.log("- diagonal entry " + confusionMatrix[k][k]);
-      // console.log("-> resulting precision: " + confusionMatrix[k][k] + " divided by " + sumAlongRow[k])
-      
       precisions[k] = confusionMatrix[k][k] / sumAlongRow[k];
     }
     return precisions;
@@ -52,12 +45,6 @@
       for (const i of targetValues) {
         sumAlongCol[k] += confusionMatrix[i][k]; 
       }
-
-      // console.log("Computing recall for class " + k);
-      // console.log("- sum along column: " + sumAlongCol[k]);
-      // console.log("- diagonal entry " + confusionMatrix[k][k]);
-      // console.log("-> resulting precision: " + confusionMatrix[k][k] + " divided by " + sumAlongCol[k])
-      
       recalls[k] = confusionMatrix[k][k] / sumAlongCol[k];
     }
     return recalls;
@@ -68,11 +55,8 @@
     // F-scores: make array of same length as targetValues, populate with F-score value per class
     const targetValues = Object.keys(precisionDict);
 
-    // console.log(targetValues);
-    // console.log(Object.keys(recallDict));
-    
     const fscores = new Object();
-    
+  
     for (const k of targetValues) {
       fscores[k] = 2 * ( (precisionDict[k]*recallDict[k]) / (precisionDict[k]+recallDict[k]) );      
     }

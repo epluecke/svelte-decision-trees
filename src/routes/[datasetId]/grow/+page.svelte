@@ -21,7 +21,7 @@
     title, 
     properties, 
     trainingSet, 
-    testSet, 
+    testSet
   } = data;
 
   // parsedCSVtrain.data: an array of objects, each of which corresponds to one row in the CSV file of training data
@@ -567,14 +567,9 @@
 	let selectedSplitPoint = $state();
   console.log("selectedSplitPoint: " + $state.snapshot(selectedSplitPoint));
 
-  // let selectedSplitValueNum = $state();
-  // console.log("selectedSplitValueNum: " + $state.snapshot(selectedSplitValueNum));
-
   /* End of declarations for dropdown menues. */
 
   // Initialise contents of confusion matrix (training set):
-  // let trainSetEval = $state(updateConfMatTrainSet());
-  // let testSetEval = $state(updateConfMatTestSet());
   let trainSetEval = $state(updateConfusionMatrix(true));
   let testSetEval = $state(updateConfusionMatrix(false));
 
@@ -586,46 +581,52 @@
 
 
 <!-- HTML -->
-<div class="flex-column" style="width: 100%; height: 100%;">
+<div class="flex-column border-1px" style="width: 100%; height: 100%;">
 
-  <div class="flex-row">
-    <div class="flex-item border-1px" style="display: flex; justify-content: center;">
+  <div class="flex-row border-1px" 
+       style="margin: 5px; padding: 12px; align-items: center;" >
+
+    <div class="flex-row" style="margin-left: 5px;">
+
+      <div class="undo-button-container">
+        <input id="catsplit-checkbox"
+                type="checkbox"
+                bind:checked={binaryCatSplits} 
+                disabled={splitHistory.length !== 0} />
+        <label for="catsplit-checkbox">Binary splits on cat. attr.</label>
+      </div>
+      <!-- </div> -->
+      <div class="undo-button-container">
+        <!-- Undo button -->
+        <button type="button" 
+                disabled={splitHistory.length === 0 || splitPreviewVisible }
+                onclick={() => {
+                  undoLastSplit();
+                  trainSetEval = updateConfusionMatrix(true);
+                  testSetEval = updateConfusionMatrix(false);
+                }}>
+          Undo last split
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-item center-text" style="display: flex; justify-content: center;">
       <!-- Title -->
       <h1>{title}</h1>
     </div>
+
   </div>
 
   <!-- Everything below the title -->
   <div class="flex-row flex-item">
 
     <!-- Column containing the Dropdown and the info about the current split -->
-    <div class="flex-column">
+    <div class="flex-column" style="margin-left: 5px; margin-bottom: 5px;">
 
-      <div style="display: flex; justify-content: left;">
-        <!-- Undo button -->
-        <button style="margin: 2px; align-self: flex-start;"
-                type="button" 
-                disabled={splitHistory.length === 0 || splitPreviewVisible }
-                onclick={() => {
-                  undoLastSplit();
-                  // trainSetEval = updateConfMatTrainSet();
-                  // testSetEval = updateConfMatTestSet();
-                  trainSetEval = updateConfusionMatrix(true);
-                  testSetEval = updateConfusionMatrix(false);
-                }}>
-          Undo last split
-        </button>
-        <!--  -->
-        <div>
-          <input id="catsplit-checkbox" 
-                 type="checkbox" 
-                 bind:checked={binaryCatSplits} 
-                 disabled={splitHistory.length !== 0} />
-          <label for="catsplit-checkbox">Do binary splits on cat. attr.</label>
-        </div>
-      </div>
+      
       
 
+      {#if splitPreviewVisible}
       <div id="split-preview" class="flex-item border-1px">
 
         <!-- Current split info -->
@@ -642,8 +643,6 @@
               <button type="button" id="cancel-button" 
                       onclick={() => {
                           cancelSplit(); 
-                          // trainSetEval = updateConfMatTrainSet();
-                          // testSetEval = updateConfMatTestSet();
                           trainSetEval = updateConfusionMatrix(true);
                           testSetEval = updateConfusionMatrix(false);
                         } 
@@ -652,20 +651,6 @@
               </button>
             </div>
           </div>
-
-          <!-- Selected options:
-          <ul class="selected-options">
-            <li>Feature name: {selectedSplitFeatureName}</li>
-            <li>Feature type: {featureTypes[selectedSplitFeatureName]}</li>
-            {#if featureTypes[selectedSplitFeatureName] === "numerical" || binaryCatSplits}
-              <li>Split point: {thresholds[selectedSplitFeatureName]}</li>
-            {:else}
-              <li>Split categories: {thresholds[selectedSplitFeatureName].join("/")}</li>
-            {/if}
-          </ul> -->
-
-            <!-- Dropdown -->
-        <!-- <div class="flex-item"> -->
 
           <!-- Dropdown menu w/ split-button -->
           <div id="splitFeatureSelector">
@@ -716,10 +701,7 @@
                   testSetEval = updateConfusionMatrix(false);
                 }}
                 style="text-align: center; text-align-last: center; font-size: 12px;">
-                <!-- {#if splitNodeOptions.length === 0}
-                  <option value={null}>---</option>
-                {/if} -->
-                <!-- <option value={null}>Select...</option> -->
+
                 {#each splitValueCatOptions as splitValueObject}
                 <!-- {#each possibleSplits[selectedSplitFeatureName] as splitValueObject} -->
                   <!-- onclick={previewSplit(selectedSplitNode)} -->
@@ -731,8 +713,6 @@
             
             {:else if featureTypes[selectedSplitFeatureName] === "numerical"}
 
-              <!-- max={getAttributeValues(currentTrainSamples, selectedSplitFeatureName).sort((a,b) => b-a)[1]} 
-                   -->
               <!-- computation of MAX in the following only works because there must be at least 2 training examples in a split node -->
               <label for="splitValueNum">Choose a split value 
                   ({Math.min(...getAttributeValues(currentTrainSamples, selectedSplitFeatureName))} -
@@ -750,7 +730,7 @@
                       selectedSplitPoint.weightedGini = null;
                       console.log("MAX: ");
                       console.log(getAttributeValues(currentTrainSamples, selectedSplitFeatureName).sort((a,b) => b-a));
-                      console.log("!!!!!!!!!!!!!!!!!!!selectedSplitPoint: ")
+                      console.log("selectedSplitPoint: ")
                       console.log($state.snapshot(selectedSplitPoint));
                       previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitPoint.threshold);
                       trainSetEval = updateConfusionMatrix(true);
@@ -778,55 +758,47 @@
           </div>
 
           <!-- Features: -->
-          <!-- <ul class="split-preview"> -->
-            {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
-              <!-- <li> -->
-                <text class="plot-heading">{featureName} &ndash; {featureTypes[featureName]} &ndash; weighted Gini: {roundToMax3DecimalPlaces(weightedGini)}
-              </text>
-                {#if featureTypes[featureName] === "numerical"}
-                  <!-- thresholds[featureName] contains a number -->
-                  <!-- <li>suggested threshold: {roundToMax3DecimalPlaces(thresholds[featureName])}</li> -->
+          {#each Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]) as [featureName, weightedGini]}
+            
+            <text class="plot-heading">{featureName} &ndash; {featureTypes[featureName]} &ndash; weighted Gini: {roundToMax3DecimalPlaces(weightedGini)}</text>
+              {#if featureTypes[featureName] === "numerical"}
+                <!-- thresholds[featureName] contains a number -->
+                
+                <div class="flex-item plot-container">
+                  <NumericalAttributePlot
+                    data = {currentTrainSamples}
+                    featureName = {featureName} 
+                    targetName = {properties.target}
+                    targetValues = {properties.targetValues} 
+                    color = {color}
+                    chartWidth = 300
+                    chartHeight = 150
+                  ></NumericalAttributePlot>
+                </div>
 
-                  <div class="flex-item border-1px plot-container">
-                    <NumericalAttributePlot
-                      data = {currentTrainSamples}
-                      featureName = {featureName} 
-                      targetName = {properties.target}
-                      targetValues = {properties.targetValues} 
-                      color = {color}
-                      chartWidth = 300
-                      chartHeight = 150
-                    ></NumericalAttributePlot>
-                  </div>
+              {:else if featureTypes[featureName] === "categorical"}
+                <!-- thresholds[featureName] contains a string (1 category) -->
 
-                {:else if featureTypes[featureName] === "categorical"}
-                  <!-- thresholds[featureName] contains a string (1 category) -->
-                  <!-- <li>suggested threshold: {thresholds[featureName]}</li> -->
-
-                  <!-- Attribute Plot (categorical var.) -->
-                  <div class="flex-item border-1px plot-container">
-                    <CategoricalAttributePlot 
-                      data = {currentTrainSamples}
-                      featureName = {featureName} 
-                      featureValues = {properties.catFeatureValues[featureName]}
-                      targetName = {properties.target}
-                      targetValues = {properties.targetValues} 
-                      color = {color}
-                      chartWidth = 300
-                      chartHeight = 150
-                    ></CategoricalAttributePlot>
-                  </div>
-                  <!-- {:else} -->
-                    <!-- thresholds[featureName] contains a list of strings (categories) -->
-                    <!-- <li>values: {thresholds[featureName].join("/")}</li> -->
-                {/if}
-              <!-- </li> -->
-            {/each}
-          <!-- </ul> -->
+                <div class="flex-item plot-container">
+                  <CategoricalAttributePlot 
+                    data = {currentTrainSamples}
+                    featureName = {featureName} 
+                    featureValues = {properties.catFeatureValues[featureName]}
+                    targetName = {properties.target}
+                    targetValues = {properties.targetValues} 
+                    color = {color}
+                    chartWidth = 300
+                    chartHeight = 150
+                  ></CategoricalAttributePlot>
+                </div>
+                
+              {/if}
+          {/each}
 
         {/if}
 
       </div>
+      {/if}
       
     </div>
 
@@ -929,10 +901,7 @@
                    transform={`translate(-25,${nodeHeight-40})`} 
                    onclick={() => {
                       console.log(`previewSplitFromNode(${node.data.id})`);
-
                       previewSplitFromNode(node.data.id);
-                      // trainSetEval = updateConfMatTrainSet();
-                      // testSetEval = updateConfMatTestSet();
                       trainSetEval = updateConfusionMatrix(true);
                       testSetEval = updateConfusionMatrix(false);
                    }}
@@ -955,10 +924,10 @@
     </div>
 
     <!-- Evaluation View (performance measures computed on test set: accuracy, confusion matrix, ...) -->
-    <div class="flex-column border-1px">
+    <div class="flex-column border-1px" style="margin-right: 5px; margin-bottom: 5px; padding: 20px 15px;">
 
       <!-- Confusion Matrix: Training Set -->
-      <div class="flex-item"> 
+      <div class="flex-item confusion-matrix-container"> 
         <table>
           <caption>Training Set Performance</caption>
           <thead>
@@ -983,21 +952,15 @@
                     the corresponding F1-score (harmonic mean of Precision and Recall of the class) -->
                   {#if predictedClass === trueClass}
                     <td>
-                      <!-- {trainSetEval.confMatTrainSet[predictedClass][trueClass]} -->
                       {trainSetEval.confMat[predictedClass][trueClass]}
                       <br>
                       F: {roundToMax3DecimalPlaces(trainSetEval.fScoreDict[trueClass])}
                     </td>
                   {:else}
-                    <td>
-                      <!-- {trainSetEval.confMatTrainSet[predictedClass][trueClass]} -->
-                      {trainSetEval.confMat[predictedClass][trueClass]}
-                    </td>
+                    <td> {trainSetEval.confMat[predictedClass][trueClass]} </td>
                   {/if}  
                 {/each}
-                <td>
-                  P: {roundToMax3DecimalPlaces(trainSetEval.precisionDict[predictedClass])}
-                </td>
+                <td> P: {roundToMax3DecimalPlaces(trainSetEval.precisionDict[predictedClass])} </td>
               </tr>
             {/each}
           </tbody>
@@ -1005,9 +968,7 @@
             <tr>
               <th scope="col">Recall</th>
               {#each targetValues as trueClass}
-                <td>
-                  R: {roundToMax3DecimalPlaces(trainSetEval.recallDict[trueClass])}
-                </td>
+                <td> R: {roundToMax3DecimalPlaces(trainSetEval.recallDict[trueClass])} </td>
               {/each}
               <td style="font-weight: bold;">
                 Accuracy
@@ -1020,7 +981,7 @@
       </div>
         
       <!-- Confusion Matrix: Test Set -->
-      <div class="flex-item">
+      <div class="flex-item confusion-matrix-container">
         <table>
           <caption>Test Set Performance</caption>
           <thead>
@@ -1045,21 +1006,15 @@
                     the corresponding F1-score (harmonic mean of Precision and Recall of the class) -->
                   {#if predictedClass === trueClass}
                     <td>
-                      <!-- {testSetEval.confMatTestSet[predictedClass][trueClass]} -->
                       {testSetEval.confMat[predictedClass][trueClass]}
                       <br>
                       F: {roundToMax3DecimalPlaces(testSetEval.fScoreDict[trueClass])}
                     </td>
                   {:else}
-                    <td>
-                      <!-- {testSetEval.confMatTestSet[predictedClass][trueClass]} -->
-                      {testSetEval.confMat[predictedClass][trueClass]}
-                    </td>
+                    <td> {testSetEval.confMat[predictedClass][trueClass]} </td>
                   {/if}     
                 {/each}
-                <td>
-                  P: {roundToMax3DecimalPlaces(testSetEval.precisionDict[predictedClass])}
-                </td>
+                <td> P: {roundToMax3DecimalPlaces(testSetEval.precisionDict[predictedClass])} </td>
               </tr>
             {/each}
           </tbody>
@@ -1067,9 +1022,7 @@
             <tr>
               <th scope="col">Recall</th>
               {#each targetValues as trueClass}
-                <td>
-                  R: {roundToMax3DecimalPlaces(testSetEval.recallDict[trueClass])}
-                </td>
+                <td> R: {roundToMax3DecimalPlaces(testSetEval.recallDict[trueClass])} </td>
               {/each}
               <td style="font-weight: bold;">
                 Accuracy
@@ -1082,9 +1035,7 @@
       </div>
       
     </div>
-
   </div>
-
 </div>
 
 <!--CSS-->
@@ -1097,14 +1048,14 @@
   }
 
   .border-1px {
-    border: solid 1px black;
+    border: 2px solid rgb(105,105,105,0.75);
+    border-radius: 15px;
   }
 
   .flex-column {
     margin: 0;
     display: flex;
     flex-direction: column;
-    /*gap: 10px;*/
     box-sizing: border-box;
 
     & > .flex-item {
@@ -1117,66 +1068,53 @@
     margin: 0;
     display: flex;
     flex-direction: row;
-    /*gap: 10px;*/
-    /* padding: 8px; */
     box-sizing: border-box;
   }
 
   .flex-item {
     flex: 1;
-    /* border: solid 1px black; */
-    padding: 2px;
+    padding: 0px;
     margin: 0px;
-    /* background-color: whitesmoke; */
+  }
+
+  .center-text {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    pointer-events: none; /* optional, lets clicks pass through */
   }
 
   #split-preview {
     align-content: flex-start;
     padding: 10px 10px 10px 10px;
+    z-index: 10;
   }
 
   /* All elements of class "split-preview", affects <b> and <ul> in split preview column. */
   .split-preview {
-
     align-self: center;
-    /* font-size: 12px; */
     text-align: left;
-    fill: black;
-    
-
-    
+    fill: black;    
   }
 
-  ul {
-    padding-left: 12px;
-    padding-bottom: 4px;
-    padding-top: 2px;
-    margin-left: 10px;   /* Adds indentation for the list */
-    margin-top: 10px;     /* Controls the top margin of the list */
-    margin-bottom: 10px;  /* Controls the bottom margin of the list */
-    font-weight: 600;
-    
-  }
-  .selected-options {
-    padding-bottom: 2px;
-    padding-top: 2px;
-    font-weight: 400; 
+  .undo-button-container {
+    padding: 5px 10px;
+    max-height: 100px; 
+    display: flex;
+    justify-content: center; /* centres horizontally */
+    align-items: center;     /* centres vertically */
   }
 
-  li {
-    list-style-type: circle;
-    font-size: 12px;                 /* Change font size */
-    color: black;                     /* Text color */
-    line-height: 1;                /* Line spacing */
-    margin-bottom: 10px;             /* Space between list items */
-    /* padding-left: 10px; */
-
-    & > ul {
-      margin-left: 4px;
-      padding-bottom: 0px;
-      padding-top: 0px;
-      font-weight: 400;
-    }
+  .confusion-matrix-container {
+    flex: 0 1 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* align-self: flex-end; */
+    margin: 0px;
+    padding-top: 20px;
+    padding-bottom: 20px;
   }
 
   .button-group {
@@ -1186,7 +1124,7 @@
     margin: 12px;
   }
 
-  /* The pseudo-buttons (imitated by SVG <rect> elements with click-handler) */
+  /* The pseudo-buttons (imitated by SVG <rect> elements with a click-handler) */
   .button {
 
     & > rect {
@@ -1201,10 +1139,6 @@
       font-size: 13px;
       text-align: left;
       fill: black;
-      /* margin-bottom: 2px;
-      margin-left: 2px;
-      margin-right: 2px;
-      margin-top: 2px; */
     }
   }
 
@@ -1228,7 +1162,6 @@
     /* padding: 10px 10px 0px 10px; */
   }
 
-
   #cancel-button {
     width: 20px; 
     height: 20px; 
@@ -1243,17 +1176,15 @@
   }
 
   .plot-container {
-    margin: 2px 0px 8px 0px;
+    margin: 4px 0px 6px 0px;
+    padding: 1px;
+    border: 1px solid rgb(105,105,105,0.75);
+    border-radius: 10px;
   }
 
   .plot-heading {
+    padding: 10px 0px 6px 0px;
     font-weight: bold;
-  }
-
-  .container {
-    display: grid;
-    grid-template-columns: auto auto; /* Creates two columns */
-    /* column-gap: 60px; Adds space between the elements */
   }
 
   h1 {
@@ -1264,15 +1195,9 @@
 
   p {
     /* text-align: center; */
-    font-size: 18px;
+    font-size: 22px;
     font-weight: 600;
     margin: 0px 0px 12px 0px;
-  }
-
-  #splitNodeSelector {
-    /* box-sizing: border-box; */
-    padding-right: 0;
-    width: auto;
   }
 
   rect {
@@ -1322,18 +1247,20 @@
 
   /* Table (Confusion Matrix) */
   caption {
-    font-size: larger;
-    font-weight: bold;
-    padding: 8px 0px;
+    font-size: 22px;
+    font-weight: 600;
+    padding: 10px 0px;
   }
 
   th,
   td {
-    border: 1px solid rgb(160 160 160);
-    padding: 8px 10px;
+    border: 1px solid rgb(105,105,105,0.75);
+    padding: 5px 5px;
     text-align: center;
+    min-width: 40px;
     width: fit-content;
     height: fit-content;
+    background-color: white;
   }
 
 </style>
