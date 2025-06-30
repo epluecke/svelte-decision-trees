@@ -4,7 +4,6 @@
   import { getAttributeValues, roundToMax2DecimalPlaces, roundToMax3DecimalPlaces, getStepSize } from '$lib/CART/helpers.js';
   import * as visTools from '$lib/vis/visToolbox.svelte.js'; // zoom and tooltips
   import { computeAccuracy, computePrecision, computeRecall, computeFScores } from '$lib/confmat/helpers.js';
-  // import { computeShiftedLinks } from '$lib/linkShifting.js';
   import { d3TreeLayout } from './d3TreeLayout.js';
   import { DecisionTree } from './CARTstep.svelte.js';
   import Papa from 'papaparse'; // library for parsing CSV data 
@@ -46,27 +45,18 @@
   const featureTypes = {};  
   Object.values(properties.features).forEach(
     (feature) => {
-      console.log(`(${feature.name}, ${feature.type})`);
+      // console.log(`(${feature.name}, ${feature.type})`);
       featureTypes[feature.name] = feature.type;
     }
   );
-  /* console.log(featureTypes);
-  console.log(properties.features); */
 
   const [ nodeWidth, nodeHeight ] = [ 250, 150 ];
 
   // number of classes in the data set
   const targetValues = properties.targetValues;
-  // const nClasses = targetValues.length;
 
   // Color scheme for nodes/links (according to class/label)
   let color;
-  // if (targetValues.length === 2) {
-  //   color = (i) => properties.color[i];
-  // } else {
-  //   color = d3.scaleOrdinal(d3.schemeObservable10);
-  //   color.domain(targetValues);
-  // }
   color = (i) => properties.color[i];
 
   // Extract the node positions from the tree layout.
@@ -105,9 +95,6 @@
     }
     return shifts;
   };
-
-   
-
 
   /* JUST SOME INSPECTION STUFF */
   console.log("Loaded training data:");
@@ -152,23 +139,18 @@
 
     console.log("binaryCatSplits: " + binaryCatSplits);
 
-    console.log("Possible Splits Object:");
+    console.log("Possible Splits:");
     console.log($state.snapshot(possibleSplits));
 
     // Set selectedSplitFeatureName to be the current optimal feature (the one that yields the lowest Weighted Gini Impurity).                                                    
     selectedSplitFeatureName = suggestedSplit.featureName;
     selectedSplitPoint = possibleSplits[selectedSplitFeatureName][0];
 
-    console.log("Previewing split on node: " + splitNodeId);
-    console.log("Object.entries(weightedGinis).toSorted((a,b)=>a[1]-b[1]): ");
-    console.log(Object.entries($state.snapshot(weightedGinis)).toSorted((a, b) => a[1] - b[1]));
     console.log("thresholds:");
     console.log($state.snapshot(thresholds));
     console.log("suggestedSplit:");
     console.log($state.snapshot(suggestedSplit));
     console.log(`selectedSplitFeatureName: ${$state.snapshot(selectedSplitFeatureName)}`);
-    // console.log(`selectedSplitPoint.threshold === suggestedSplit.threshold: ${selectedSplitPoint.threshold === suggestedSplit.threshold}`);
-
     
     // Actually do the CART splitting step (preliminary, i.e. just preview until confirmed by the user)
     // with the default parameters, i.e. split feature and threshold taken from suggestedSplit, i.e. 
@@ -188,9 +170,6 @@
                   nodeWidth,
                   nodeHeight
     ); 
-
-    // console.log("d3TreeLayout finished - updated treeLayout:");
-    // console.log($state.snapshot(treeLayout));
 
   }
 
@@ -238,39 +217,6 @@
   }
 
 
-  // Fallunterscheidung nach splitPreviewVisible:
-  //   • Falls getriggert durch Klick in Knoten (<=> splitPreviewVisible === false):
-  //       ◦ öffne Split Preview links (splitPreviewVisible = true)
-  //   • Falls getriggert durch onchange in split feature selection (<=> splitPreviewVisible === true):
-  //       ◦ (split preview links ist schon offen)
-  //       ◦ rufe undoLastSplit() auf
-  //   • macht das, was jetzt split(…) macht (abgesehen von erster und letzter Zeile), inkl. push von selectedSplitNode auf splitHistory
-  //   • setzt zusätzlich Flag isPreview in den Kindern auf 1
-
-  // function previewSplit2(splitNodeId, splitFeature, threshold) {
-
-  //   console.log(`Called previewSplit2(${splitNodeId}, ${splitFeature}, ${threshold})`);
-
-  //   // Check from where the preview was triggered:
-  //   // - by clicking button inside node splitNodeId? <=> splitPreviewVisible === false, or
-  //   // - by change of selectedSplitFeatureName in the corresponding dropdown? <=> splitPreviewVisible === true.
-  //   if (splitPreviewVisible === false) { // function triggered by clicking button inside node
-  //     splitPreviewVisible = true;
-  //   } else { // function triggered by change of selectedSplitFeatureName
-  //     // "Clear the slate" - delete the previously previewed split
-  //     undoLastSplit(); 
-  //   }
-
-  //   // .... MERGE THIS FUNCTION WITH THE ONE ABOVE!
-
-  //   selectedSplitNode = splitNodeId;
-  //   // currentTrainSamples = decisionTree.findNode(selectedSplitNode).trainSamples;
-
-
-  //   console.log(`UPDATED currentTrainSamples: ${$state.snapshot(currentTrainSamples)}`);
-
-  // }
-
   // Undo the last Split 
   // -- is called when user clicks the undo button
   // -- can only be called when split preview is closed, i.e. no new split is currently under construction
@@ -278,8 +224,6 @@
 
     console.log("Called undoLastSplit()");
     console.log("splitHistory: " + splitHistory);
-    // console.log("decisionTree.root:")
-    // console.log(decisionTree.root);
     console.log("decisionTree.nextFreeId:")
     console.log(decisionTree.nextFreeId);
     console.log("Node ids in treeLayout: " + treeLayout.root.descendants().map(node => node.data.id));
@@ -310,10 +254,7 @@
     ); 
     
     console.log("Node ids in treeLayout after undoing last split: " + treeLayout.root.descendants().map(node => node.data.id));
-
-    
     console.log("Undo Last Split finished ... selectedSplitNode: " + selectedSplitNode);
-    console.log(currentTrainSamples);
   }
 
   // Cancel the split that is currently under construction 
@@ -332,7 +273,6 @@
     selectedSplitNode = null;
 
     console.log("Split cancelled... selectedSplitNode: " + selectedSplitNode);
-    console.log(currentTrainSamples);
   }
 
   // Confirm the split that is currently under construction 
@@ -347,10 +287,7 @@
     // change flags in children of splitNodeId in decisionTree:
     const splitNode = decisionTree.findNode(splitNodeId);
 
-    console.log(`Changing 'isPreview' flags in children of node ${splitNodeId} in decisionTree to false`);
-
     splitNode.children.forEach(child => {
-      // console.log(`- setting 'isPreview' = false for node ${child.id}`);
       child.isPreview = false;
     });
 
@@ -361,25 +298,18 @@
     const childIds = splitNode.children.map(child => child.id);
     const childrenOfSplitNode = treeLayout.root.descendants().filter(node => childIds.includes(node.data.id));
 
-    // console.log(`childIds: ${childIds}, children of split Node: ${childrenOfSplitNode}`);
-
-    console.log(`Changing 'isPreview' flags in children of node ${splitNodeId} in treeLayout to false (node ids ${childIds})`);
-
     childrenOfSplitNode.forEach( child => {
-      // console.log(`- setting 'isPreview' = false for node ${child.data.id}`);
       child.data.isPreview = false;
     });
-    
-    // console.log(`Confirmed split of node ${selectedSplitNode} on feature "${selectedSplitFeatureName}" with threshold ${selectedSplitPoint.threshold}.`);
-   
+       
     // Reset selectedSplitNode and selectedSplitFeatureName.
     selectedSplitNode = null;
     selectedSplitFeatureName = null;
     console.log(`selectedSplitFeatureName reset to ${selectedSplitFeatureName} by Confirm function`);
 
-
     // currentTrainSamples = decisionTree.findNode(selectedSplitNode).trainSamples;
-    console.log(`UPDATED currentTrainSamples: ${$state.snapshot(currentTrainSamples)}`);
+    console.log("Updated currentTrainSamples: ");
+    console.log($state.snapshot(currentTrainSamples));
 
     // Close split preview, manipulating split parameters is done.
     splitPreviewVisible = false;
@@ -407,9 +337,6 @@
     // property of node.data is needed (for train or test set confusion matrix).
     const classDistr = `${train?"train":"test"}ClassDistribution`;
     
-    // const classDistr = (train ? "train" : "test") + "classDistribution";
-    // console.log(`classDistr: ${classDistr}`);
-
     // Populate "inner" cells (# of (mis)classifications) with actual values by iterating over 
     // all leaves of the current tree and over all targetValues (classes)
     for (const node of treeLayout.root.leaves()) {
@@ -418,8 +345,6 @@
         confMat[predClass][tv] += node.data[classDistr][tv];
       }
     }
-
-    // console.log(confMat);
 
     // Compute accuracy from entries:
     const totalSamples = train ? properties.trainSamples : properties.testSamples;
@@ -430,12 +355,6 @@
     const recallDict = computeRecall(confMat);
     // Compute F-score for each diagonal cell:
     const fScoreDict = computeFScores(precisionDict, recallDict);      
-
-    // console.log(totalSamples);
-    // console.log("Precisions:");
-    // console.log(precisionDict);
-    // console.log("Recalls:");
-    // console.log(recallDict);
     
     // Return object that contains the confusion matrix (inner entries) and all derived measures:
     // accuracy (float number), precisions, recalls, and fscores (all of same length as targetValues)
@@ -459,27 +378,10 @@
       properties.targetValues,      // param: targetValues; list of possible values of the target variable (= classes)
     )
   );
-
-  // let decisionTreePreview = cloneDeep(decisionTree);
   
   console.log("Initialised decisionTree:");
   console.log(decisionTree);
   
-  /* console.log("decisionTreePreview:");
-  console.log($state.snapshot(decisionTreePreview.nextFreeId));*/
-  
-  /* console.log("Changing nextFreeId to 5 in decisionTreePreview to see if decisionTree is also affected:");
-  decisionTreePreview.nextFreeId = 5;
-  console.log($state.snapshot(decisionTreePreview.nextFreeId));
-  console.log($state.snapshot(decisionTree.nextFreeId)); */
-  
-  // $inspect(decisionTree);
-  /* console.log(decisionTree.root);
-  console.log(decisionTree.nextFreeId);
-  console.log(decisionTree.findNode(0)); // should return the root
-  console.log(decisionTree.findNode(3)); // should return null */
-
-
   // Compute initial tree layout.
   let treeLayout = $state(
     d3TreeLayout( 
@@ -493,16 +395,10 @@
 
   console.log("Initialised treeLayout:");
   console.log($state.snapshot(treeLayout));
-  // $inspect(treeLayout);
-
-  // console.log(treeLayout.root.descendants().map(node => node.data.id));
-
+ 
   // Build template literal for SVG viewBox dimensions
   let viewBoxDimensions = $derived(`${treeLayout.x0-(treeLayout.dx/2)} ${-treeLayout.dy/4} ${treeLayout.width} ${treeLayout.height+(treeLayout.dx)}`);
-  // console.log("viewBoxDimensions: ");
-  // console.log($state.snapshot(viewBoxDimensions));
-  // $inspect(viewBoxDimensions);
-
+  
   /* Declarations for dropdown menu (split node selection): */
   let splitNodeOptions = $derived(
     treeLayout.root.descendants()
@@ -521,7 +417,8 @@
     decisionTree.findNode(selectedSplitNode).trainSamples :
     null
   );
-  console.log(`Initialised currentTrainSamples: ${$state.snapshot(currentTrainSamples)}`);
+  console.log("Initialised currentTrainSamples:");
+  console.log($state.snapshot(currentTrainSamples));
   
   /* Track the splits that were done --> Undo button */
   const splitHistory = $state([]);
@@ -530,6 +427,7 @@
   let weightedGinis = $state({});
   console.log("Initialised weightedGinis:");
   console.log($state.snapshot(weightedGinis));
+
   let thresholds = $state();
   let trainSplitResults = $state();
   let testSplitResults = $state();
@@ -541,16 +439,12 @@
   let binaryCatSplits = $state(true);
 
   /* Declarations for dropdown menu (split node selection): */
-  // let splitFeatureOptions = properties.features;
-  // console.log(splitFeatureOptions);
   let splitFeatureOptions = $derived(Object.entries(weightedGinis).toSorted((a,b) => a[1]-b[1]));
-  // $inspect(splitFeatureOptions);
   console.log("Initialised splitFeatureOptions:");
   console.log($state.snapshot(splitFeatureOptions));
 
 	let selectedSplitFeatureName = $state();
   console.log("selectedSplitFeatureName: " + $state.snapshot(selectedSplitFeatureName));
-  //$inspect(selectedSplitFeatureName);
 
   /* Declarations for dropdown menu (split value selection -- cat. feature, binary split): */
   let possibleSplits = $state();
@@ -560,7 +454,6 @@
       possibleSplits[selectedSplitFeatureName] :
       []
     );
-  // let splitValueCatOptions = $state();
   console.log("Initialised splitValueCatOptions:");
   console.log($state.snapshot(splitValueCatOptions));
 
@@ -572,10 +465,6 @@
   // Initialise contents of confusion matrix (training set):
   let trainSetEval = $state(updateConfusionMatrix(true));
   let testSetEval = $state(updateConfusionMatrix(false));
-
-
-
-
   
 </script>
 
@@ -623,16 +512,10 @@
     <!-- Column containing the Dropdown and the info about the current split -->
     <div class="flex-column" style="margin-left: 5px; margin-bottom: 5px;">
 
-      
-      
-
       {#if splitPreviewVisible}
-      <div id="split-preview" class="flex-item border-1px">
+        <div id="split-preview" class="flex-item border-1px">
 
-        <!-- Current split info -->
-        {#if splitPreviewVisible}
-          
-          
+          <!-- Current split info -->         
           <div class="flex-row">
 
             <div id="split-preview-header-container">
@@ -662,21 +545,14 @@
               onchange={() => {
                 console.log(selectedSplitFeatureName);
                 selectedSplitPoint = possibleSplits[selectedSplitFeatureName][0];
-                console.log("!!!!!!!!!!!!!!!!selectedSplitPoint: ");
+                console.log("selectedSplitPoint: ");
                 console.log($state.snapshot(selectedSplitPoint));
                 previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, thresholds[selectedSplitFeatureName]);
-                // trainSetEval = updateConfMatTrainSet();
-                // testSetEval = updateConfMatTestSet();
                 trainSetEval = updateConfusionMatrix(true);
                 testSetEval = updateConfusionMatrix(false);
               }}
               style="text-align: center; text-align-last: center; font-size: 12px;">
-              <!-- {#if splitNodeOptions.length === 0}
-                <option value={null}>---</option>
-              {/if} -->
-              <!-- <option value={null}>Select...</option> -->
               {#each splitFeatureOptions as splitFeature}
-                <!-- onclick={previewSplit(selectedSplitNode)} -->
                 <option value={splitFeature[0]}>
                   {splitFeature[0]} - {roundToMax3DecimalPlaces(splitFeature[1])}
                 </option>
@@ -692,19 +568,16 @@
 
               <!-- Dropdown menu of possible categories to split off-->
               Select which value to split off:
-              <!-- disabled={splitFeatureOptions.length === 0} -->
               <select bind:value={selectedSplitPoint}
-                  onchange={() => {
-                  console.log(selectedSplitPoint);
-                  previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitPoint.threshold);
-                  trainSetEval = updateConfusionMatrix(true);
-                  testSetEval = updateConfusionMatrix(false);
-                }}
+                  onchange={ () => {
+                    console.log(selectedSplitPoint);
+                    previewSplitFromFeatureSelection(selectedSplitNode, selectedSplitFeatureName, selectedSplitPoint.threshold);
+                    trainSetEval = updateConfusionMatrix(true);
+                    testSetEval = updateConfusionMatrix(false);
+                  }}
                 style="text-align: center; text-align-last: center; font-size: 12px;">
 
                 {#each splitValueCatOptions as splitValueObject}
-                <!-- {#each possibleSplits[selectedSplitFeatureName] as splitValueObject} -->
-                  <!-- onclick={previewSplit(selectedSplitNode)} -->
                   <option value={splitValueObject}>
                     {splitValueObject.threshold} - {roundToMax3DecimalPlaces(splitValueObject.weightedGini)}
                   </option>
@@ -736,11 +609,9 @@
                       trainSetEval = updateConfusionMatrix(true);
                       testSetEval = updateConfusionMatrix(false);
                   }}
-                  style="text-align: center; text-align-last: center; font-size: 12px;"
-              />
-
+                  style="text-align: center; text-align-last: center; font-size: 12px;" />
+            
             {/if}
-
           </div>
 
           <div class="button-group">
@@ -749,12 +620,6 @@
                     disabled={selectedSplitFeatureName === null} >
               Confirm
             </button>
-            
-            <!-- 
-            <button type="button" onclick={() => cancelSplit() } >
-              Cancel
-            </button>
-            -->
           </div>
 
           <!-- Features: -->
@@ -795,9 +660,7 @@
               {/if}
           {/each}
 
-        {/if}
-
-      </div>
+        </div>
       {/if}
       
     </div>
@@ -899,13 +762,13 @@
                 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
                 <g class="button"
                    transform={`translate(-25,${nodeHeight-40})`} 
-                   onclick={() => {
+                   onclick={ () => {
                       console.log(`previewSplitFromNode(${node.data.id})`);
                       previewSplitFromNode(node.data.id);
                       trainSetEval = updateConfusionMatrix(true);
                       testSetEval = updateConfusionMatrix(false);
                    }}
-                ><!-- use:visTools.tooltip={"Click to preview the split"} -->
+                >
                   <rect rx=3 x=-25 y=0 width=100 height=20 fill="grey"/>
                   <text class="unselectable" unselectable="on" 
                         text-anchor="middle" dominant-baseline="hanging" 

@@ -1,6 +1,7 @@
 <script>
   import Papa from 'papaparse'; // library for parsing CSV data 
   import { computeValueCounts, roundToMax1DecimalPlace } from "$lib/CART/helpers";
+  import { base } from '$app/paths';
 
   let { dataset } = $props();
   const { id, title, properties, trainingSet } = dataset;
@@ -27,9 +28,9 @@
 
 <!-- <div> -->
   <h2>{title}</h2>
-  <a href="/{id}/grow">grow tree</a> &nbsp;&nbsp;&nbsp;
-  <a href="/{id}/trainingSet">show training data</a>&nbsp;&nbsp;&nbsp;
-  <a href="/{id}/testSet">show test data</a>
+  <a href="{base}/{id}/grow">grow tree</a> &nbsp;&nbsp;&nbsp;
+  <a href="{base}/{id}/trainingSet">show training data</a>&nbsp;&nbsp;&nbsp;
+  <a href="{base}/{id}/testSet">show test data</a>
 
   <div style="margin-top: 32px;">
 
