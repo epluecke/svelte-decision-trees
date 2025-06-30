@@ -1,17 +1,19 @@
 # sv
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Svelte application for interactive construction of decision trees.
 
-## Creating a project
+## Running the production build
 
-If you're seeing this, you've probably already done this step. Congrats!
+To preview the production build, first start the JSON Server with:
 
 ```bash
-# create a new project in the current directory
-npx sv create
+npm run serve-json
+```
 
-# create a new project in my-app
-npx sv create my-app
+and then:
+
+```bash
+npm run preview
 ```
 
 ## Developing
@@ -32,7 +34,3 @@ To create a production version of your app:
 ```bash
 npm run build
 ```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
